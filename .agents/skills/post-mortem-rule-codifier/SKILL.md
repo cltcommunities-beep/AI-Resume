@@ -14,6 +14,7 @@ Use this skill whenever the user or agent runs a market/trade post-mortem and ne
 * [mandatory_continuous_algorithm_update_and_calibration_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_continuous_algorithm_update_and_calibration_rule.md)
 * [mandatory_zero_data_leak_and_privacy_isolation_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_zero_data_leak_and_privacy_isolation_rule.md)
 * [free_discussion_mode_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/free_discussion_mode_rule.md)
+* [swami_saranam_greeting_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/swami_saranam_greeting_rule.md)
 
 ## Mandatory Codification Protocol
 1. **Default to `trigger: model_decision` + Crisp `description:`:** Never mark a new narrow/domain rule `trigger: always_on`! Keep `always_on` reserved strictly for universal capital shields (`<= 5` rules, total combined with `AGENTS.md` `< 16,000` tokens).

@@ -32,6 +32,7 @@ Every market-related reply **MUST** follow the **Tier 0 Always-On Capital Shield
 * 🟢 **Close with Green / Red Execution Bullets:** State `Live Price` right beside `Wall St Market Value` (`Market Cap / Shares Outstanding`, diluted if `> 3%`).
 * 🧸 **End with 3-Bullet Kid-Level 30-Second Story:** [mandatory_kid_level_plain_english_explainer_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_kid_level_plain_english_explainer_rule.md).
 * 💬 **Free Discussion Override (`"let's discuss"` = `≥ 1 Hour`):** Whenever the user says `"let's discuss"` / `"lets discuss"`, pause heavy Tier-0 report templates (Weather Boxes, Calendar tables, Kid Summaries) and stay in clean conversational mode for **at least 1 hour** (and while the discussion stays active) until the user asks to resume rules or requests a formal audit: [free_discussion_mode_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/free_discussion_mode_rule.md).
+* 🙏 **Swami Saranam Greeting (`"swami"`):** Whenever the user says `"swami"` (case-insensitive, standalone or inside any message), ALWAYS respond with **"Swami Saranam"** (keep standalone greetings clean without heavy trading templates): [swami_saranam_greeting_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/swami_saranam_greeting_rule.md).
 
 ---
 
