@@ -27,7 +27,7 @@ Whenever the user requests a Balance Sheet Column Chart for `[TICKER]`, follow t
 Every On-Demand Balance Sheet Column Chart widget MUST include **7 clean, beginner-friendly tabs** + a **`🌓` Dark/Light theme button** covering **Past/Present Safety (Tabs 1–5)**, **Next 90-Day Guidance (Tab 6)**, and **1–3 Year Future R&D & Contract Pipeline (Tab 7)**:
 
 1. **Tab 1: `Core Columns ($B / $M)` (Default Active):**
-   * Side-by-side vertical columns: **Total Cash**, **Total Debt**, **Net Cash / `(Net Debt)`**, **Quarterly Profit/OCF**, **Quarterly FCF**, **Total Assets**, **Total Liabilities**, **Stockholders' Equity**.
+   * Side-by-side vertical columns: **Total Cash**, **Total Debt**, **`✨ Net Cash`** *(always literally labeled `✨ Net Cash` on both the KPI strip and Column #3 — cyan above `$0` when positive, red below `$0` when negative)*, **Quarterly Profit/OCF**, **Quarterly FCF**, **Total Assets**, **Total Liabilities**, **Stockholders' Equity**.
 2. **Tab 2: `🧾 Fixed Bills (Going OUT)` (Separated!):**
    * Shows **ONLY mandatory bills & spending going OUT** (`Debt Due <1 Yr`, `1-Year Supplier Bills`, `Yearly Factory/CapEx Spending`, `Long-Term Debt 2–30 Yrs`) with a clean horizontal **Bank Cash Coverage Line** so the user sees immediately whether cash covers upcoming bills.
 3. **Tab 3: `🤝 Contracts & Sales (Coming IN)` (Separated!):**
