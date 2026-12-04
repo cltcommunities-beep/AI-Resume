@@ -18,6 +18,13 @@ Before recommending, evaluating, or deploying even **one penny** on **ANY stock 
 
 **Output Hygiene Law (Zero Clutter):** Present findings concisely in the **1-Glance 4-Row Summary Card** below so the user is never overwhelmed with walls of clumsy text. **ZERO EXCEPTIONS PERMITTED.**
 
+### ⚡ 0. Line-1 Primary Catalyst & Portfolio Basket Contagion First (Dec 4, 2026 Post-Mortem)
+* **Never Bury the #1 Headline Behind Macro/Yields:** On `Dec 4, 2026`, an overnight *WSJ* report that OpenAI's annualized revenue stalled at `$50B` (`~20%` below internal Q4 targets) drove `NVDA`, `NBIS`, and `CRWV` down `-4%` to `-7.7%` pre-market — yet macro yields/NFP were listed first and the linked basket (`CRWV`, `NBIS`) was not surfaced on Turn 1.
+* **Mandatory Turn-1 Standard:** Whenever any stock or sector drops `>= 2%` (even on a chart request or quick market check):
+  1. **Lead Line 1** with the single biggest breaking company/customer/sector news catalyst causing the move.
+  2. **Immediately pull live quotes for the linked ecosystem & portfolio basket** (e.g., if an AI customer/chip headline hits, check `NVDA`, `NBIS`, `CRWV`, `AMD`, `AVGO`, `TSM`, `BE`, `AMKR` in the same first call).
+  3. **Separate Real Balance-Sheet Risk vs. Sympathy Splash:** Explicitly distinguish debt-free toll-bridge monopolies from leveraged/customer-concentrated peers so the user knows *who* is actually hurt vs. *who* is just caught in basket contagion.
+
 ---
 
 ## 🏛️ The 5 Universal Laws for Every Penny & Stock Evaluation

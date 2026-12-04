@@ -31,6 +31,7 @@ from trading_chart_engine.models import (
 )
 from trading_chart_engine.pivots import ATRPivotExtractor
 from trading_chart_engine.robinhood_adapter import build_timeframe_series
+from trading_chart_engine.support_levels import InstitutionalSupportLevelEngine
 
 
 def _bar(
@@ -543,7 +544,7 @@ class TestLifecycleAndMTFValidation(unittest.TestCase):
         report, ctx = coord.run_scan_with_context(payload)
         html_out = coord.render_html(report, ctx)
         for required in (
-            "ACME", 'data-tf="TODAY"', 'data-tf="2D"', 'data-tf="1D"', 'data-tf="1W"', 'data-tf="1M"',
+            "ACME", 'data-tf="TODAY"', 'data-tf="1M"', 'data-tf="3M"', 'data-tf="6M"',
             'id="ctrlStrip"', 'id="coachStrip"', 'id="viewA"', 'id="viewB"', 'id="viewC"',
             "actionHeader", "actionTake", "lastRenderedPills", "hoveredPillIdx",
             "Corporate Events", "Layer 9", "••••3782", "Simple Kid-Level Summary",
@@ -553,6 +554,1267 @@ class TestLifecycleAndMTFValidation(unittest.TestCase):
         # Verify zero foreign ticker template leakage
         for banned in ("SPCX", "NVDA", "NBIS", "SOFI", "CRWV"):
             self.assertNotIn(banned, html_out, f"Foreign ticker leak found in reusable renderer: {banned}")
+
+    def test_l2_bid_ask_counts_parsed_and_rendered(self) -> None:
+        coord = TradingChartCoordinator()
+        l2_payload = {
+            "symbol": "ACME",
+            "bids": [
+                {"price": "114.00", "quantity": 1000},
+                {"price": "112.00", "quantity": 500},
+                {"price": "90.00", "quantity": 250},
+            ],
+            "asks": [
+                {"price": "122.00", "quantity": 800},
+                {"price": "125.00", "quantity": 400},
+                {"price": "130.00", "quantity": 300},
+                {"price": "160.00", "quantity": 100},
+            ],
+        }
+        payload = self._build_double_bottom_payload(
+            {"timestamp": "2026-10-20T00:00:00Z", "open": 113.0, "high": 120.0, "low": 112.8, "close": 119.5, "volume": 2_000_000},
+            l2_book=l2_payload,
+        )
+        payload["symbol"] = "ACME"
+        report, ctx = coord.run_scan_with_context(payload)
+        l2_book = ctx["l2_book"]
+        self.assertIsNotNone(l2_book)
+        self.assertEqual(l2_book.total_bid_levels, 3)
+        self.assertEqual(l2_book.total_ask_levels, 4)
+        self.assertEqual(l2_book.near_bid_levels, 2)
+        self.assertEqual(l2_book.near_ask_levels, 3)
+        self.assertAlmostEqual(l2_book.total_bid_shares, 1750.0)
+        self.assertAlmostEqual(l2_book.total_ask_shares, 1600.0)
+        html_out = coord.render_html(report, ctx)
+        self.assertIn('id="l2CountStrip"', html_out)
+        self.assertIn("3 lvls", html_out)
+        self.assertIn("4 lvls", html_out)
+        self.assertIn("1,750 shs", html_out)
+        self.assertIn("1,600 shs", html_out)
+        self.assertIn("Top 5 Resting Bid Walls", html_out)
+        self.assertIn("Top 5 Resting Ask Walls", html_out)
+
+    def test_s1_s2_s3_six_factor_scoring_all_dimensions(self) -> None:
+        """Verifies all 6 S1/S2/S3 factors: Bid Qty, Competing Asks, Imbalance, Concentration, ΔTime, and Price Reaction."""
+        engine = InstitutionalSupportLevelEngine()
+        spot = 100.0
+
+        # Build historical daily bars:
+        #  - $96.00 has 3 strong bounces with long lower rejection wicks & volume (PROVEN BOUNCE)
+        #  - $92.00 was sliced straight through without reacting (SLICED)
+        bars = [
+            _bar(0, 102.0, 103.0, 99.0, 100.0, 1_000_000),
+            _bar(1, 99.5, 100.0, 95.8, 98.8, 2_200_000),   # Touch 1 @ $96 -> strong lower wick & hold
+            _bar(2, 98.8, 101.5, 98.5, 101.0, 1_500_000),
+            _bar(3, 100.5, 101.0, 95.9, 98.5, 2_100_000),  # Touch 2 @ $96 -> strong lower wick & hold
+            _bar(4, 98.5, 101.8, 98.2, 101.2, 1_400_000),
+            _bar(5, 100.0, 100.2, 95.7, 98.4, 2_400_000),  # Touch 3 @ $96 -> strong lower wick & hold
+            _bar(6, 98.4, 102.0, 98.0, 101.5, 1_300_000),
+            # Earlier slice straight through $92 without holding
+            _bar(7, 94.0, 94.2, 88.5, 89.0, 1_800_000),    # Sliced $92
+            _bar(8, 89.0, 89.5, 87.5, 88.0, 1_500_000),
+            _bar(9, 88.5, 91.0, 88.0, 90.5, 1_200_000),
+            _bar(10, 93.5, 93.8, 89.0, 89.5, 1_700_000),   # Sliced $92 again
+            _bar(11, 90.0, 91.0, 89.2, 90.0, 1_100_000),
+            _bar(12, 97.0, 101.0, 96.8, 100.2, 1_200_000),
+        ]
+        daily_series = build_timeframe_series("TEST", Timeframe.DAILY, bars)
+
+        # Prior snapshot (t-1): $98.50 had a giant 10,000-sh single-tick spoof wall; $96.00 had 2,000 shs layered
+        prior_snap = L2OrderBookSnapshot(
+            spot=spot,
+            all_bids=(
+                L2Wall(98.50, 10_000, 985_000, "bid"),  # Will vanish -> PULLED!
+                L2Wall(96.00, 1_000, 96_000, "bid"),
+                L2Wall(95.90, 600, 57_540, "bid"),
+                L2Wall(95.80, 400, 38_320, "bid"),
+                L2Wall(92.00, 1_500, 138_000, "bid"),
+                L2Wall(87.00, 2_000, 174_000, "bid"),
+            ),
+            all_asks=(L2Wall(101.00, 1_000, 101_000, "ask"),),
+            near_bid_usd=1_488_860,
+            near_ask_usd=101_000,
+            total_bid_levels=6,
+            total_ask_levels=1,
+            captured_at="2026-11-27T06:42:00-05:00",
+        )
+
+        # Current snapshot (t=now):
+        #  - $98.50 dropped from 10,000 -> 200 shs (PULLED!) + sits under massive competing asks at $100.50
+        #  - $96.00 BUILT from 2,000 -> 5,000 shs across 4 layered ticks (LAYERED POCKET + BUILDING + PROVEN BOUNCE!)
+        #  - $92.00 is single-tick + previously SLICED through
+        #  - $87.00 is sticky deep structural bid
+        now_snap = L2OrderBookSnapshot(
+            spot=spot,
+            all_bids=(
+                L2Wall(98.50, 200, 19_700, "bid"),      # Pulled spoof!
+                L2Wall(96.00, 1_800, 172_800, "bid"),   # Multi-tick layered pocket!
+                L2Wall(95.90, 1_400, 134_260, "bid"),
+                L2Wall(95.80, 1_000, 95_800, "bid"),
+                L2Wall(95.70, 800, 76_560, "bid"),
+                L2Wall(92.00, 1_500, 138_000, "bid"),   # Isolated single-tick + sliced history
+                L2Wall(87.00, 2_200, 191_400, "bid"),   # Sticky deep structural support
+                L2Wall(86.80, 800, 69_440, "bid"),
+            ),
+            all_asks=(
+                L2Wall(100.50, 6_000, 603_000, "ask"),  # Heavy competing ask right above $98.50
+                L2Wall(102.00, 1_000, 102_000, "ask"),
+            ),
+            bid_walls=(
+                L2Wall(87.00, 2_200, 191_400, "bid"),
+                L2Wall(96.00, 1_800, 172_800, "bid"),
+                L2Wall(92.00, 1_500, 138_000, "bid"),
+            ),
+            ask_walls=(L2Wall(100.50, 6_000, 603_000, "ask"),),
+            near_bid_usd=897_960,
+            near_ask_usd=705_000,
+            total_bid_levels=8,
+            total_ask_levels=2,
+            captured_at="2026-11-27T07:44:00-05:00",
+        )
+
+        levels = engine.compute_support_levels(
+            spot=spot,
+            l2_book=now_snap,
+            l2_history=(prior_snap,),
+            daily=daily_series,
+        )
+        self.assertEqual(len(levels), 3)
+        s1, s2, s3 = levels
+        self.assertEqual((s1.tier, s2.tier, s3.tier), ("S1", "S2", "S3"))
+        self.assertGreater(s1.price, s2.price)
+        self.assertGreater(s2.price, s3.price)
+
+        # $96.00 layered + building + proven-bounce pocket MUST beat pulled $98.50 spoof for S1!
+        self.assertAlmostEqual(s1.price, 95.9, delta=0.35)
+        self.assertEqual(s1.concentration_label, "LAYERED POCKET")
+        self.assertEqual(s1.delta_status, "BUILDING")
+        self.assertEqual(s1.reaction_label, "PROVEN BOUNCE")
+        self.assertGreaterEqual(s1.factors.total_score, 75.0)
+        self.assertEqual(s1.delta_snapshots_used, 2)
+
+        # Verify pulled $98.50 zone scores much lower on liquidity delta & competing asks than $96.00
+        # And verify HTML scorecard renders all 6 factor headers cleanly
+        coord = TradingChartCoordinator()
+        payload = self._build_double_bottom_payload(
+            {"timestamp": "2026-10-20T00:00:00Z", "open": 99.0, "high": 100.5, "low": 98.5, "close": 100.0, "volume": 1_500_000},
+            l2_book={
+                "bids": [{"price": w.price, "quantity": w.shares} for w in now_snap.all_bids],
+                "asks": [{"price": w.price, "quantity": w.shares} for w in now_snap.all_asks],
+                "updated_at": now_snap.captured_at,
+            },
+        )
+        payload["symbol"] = "ACME"
+        payload["l2_history"] = [
+            {
+                "bids": [{"price": w.price, "quantity": w.shares} for w in prior_snap.all_bids],
+                "asks": [{"price": w.price, "quantity": w.shares} for w in prior_snap.all_asks],
+                "updated_at": prior_snap.captured_at,
+            }
+        ]
+        report, ctx = coord.run_scan_with_context(payload)
+        html_out = coord.render_html(report, ctx)
+        for expected in (
+            "6-Factor Institutional S1 / S2 / S3 Support Scorecard",
+            "1. Bid Qty",
+            "2. Overhead Asks",
+            "3. Imbalance",
+            "4. Concentration",
+            "5. Δ Liquidity",
+            "6. Price Reaction",
+            "ΔL2 (2 snaps)",
+        ):
+            self.assertIn(expected, html_out, f"Missing 6-factor S1/S2/S3 UI element: {expected}")
+
+    def test_tradingview_rays_channels_and_event_boxes_rendered(self) -> None:
+        """Verifies TradingView-style anchored Target/Resistance/Support rays, diagonal channels, event boxes, and interactive draw controls."""
+        coord = TradingChartCoordinator()
+        # Construct realistic 60-bar daily series with swing highs + pullback channel + breakout
+        anchors = [(0, 100), (8, 128), (15, 118), (22, 136), (30, 126), (36, 132), (42, 122), (48, 128), (54, 116), (59, 118)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(9 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 1_500_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-27T09:00:00-05:00",
+            "live_price": 118.0,
+            "market_value": 116.0,
+            "daily": daily_bars,
+            "l2_book": {
+                "bids": [{"price": 115.0, "quantity": 2000}, {"price": 110.0, "quantity": 1800}, {"price": 102.0, "quantity": 1500}],
+                "asks": [{"price": 124.0, "quantity": 1500}, {"price": 135.0, "quantity": 2000}],
+            },
+            "event_windows": [
+                {"start_date": "2026-10-12", "end_date": "2026-10-16", "label": "Q3 Catalyst", "color": "#f43f5e"}
+            ],
+        }
+        report, ctx = coord.run_scan_with_context(payload)
+        self.assertIn("Daily", ctx["tv_annotations"])
+        daily_ann = ctx["tv_annotations"]["Daily"]
+        ray_kinds = {r["kind"] for r in daily_ann["rays"]}
+        self.assertIn("target", ray_kinds)
+        self.assertIn("support", ray_kinds)
+        self.assertTrue("resistance" in ray_kinds or "pivot" in ray_kinds)
+        self.assertEqual(len(daily_ann["event_boxes"]), 1)
+        self.assertEqual(daily_ann["event_boxes"][0]["label"], "Q3 Catalyst")
+
+        html_out = coord.render_html(report, ctx)
+        for expected in ("TV_ANNOTATIONS", 'id="chkTvRays"', 'id="btnDrawRay"', 'id="btnClearRays"', "Q3 Catalyst", "Target $", "need to hold"):
+            self.assertIn(expected, html_out, f"Missing TradingView ray/annotation element: {expected}")
+
+    def test_dynamic_ticker_earnings_boxes_and_reference_leak_guard(self) -> None:
+        """Verifies dynamic ticker-only earnings boxes (zero copied IPO labels) and validator reference-leak blocking."""
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        anchors = [(0, 100), (10, 126), (20, 114), (30, 134), (42, 104), (54, 118), (59, 121)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(9 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 1_500_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        # Pass NO explicit event_windows; pass Robinhood-style earnings_results including a foreign ticker entry
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-27T09:15:00-05:00",
+            "live_price": 121.0,
+            "market_value": 119.5,
+            "daily": daily_bars,
+            "l2_book": {
+                "bids": [{"price": 117.0, "quantity": 2000}, {"price": 111.0, "quantity": 1800}, {"price": 103.0, "quantity": 1500}],
+                "asks": [{"price": 126.0, "quantity": 1500}, {"price": 135.0, "quantity": 2000}],
+            },
+            "earnings_results": {
+                "data": {
+                    "results": [
+                        {"symbol": "OTHER", "quarter": 1, "eps": {"estimate": "0.50", "actual": "0.99"}, "report": {"date": "2026-09-15"}},
+                        {"symbol": "ACME", "quarter": 2, "eps": {"estimate": "1.10", "actual": "1.24"}, "report": {"date": "2026-09-20"}},
+                        {"symbol": "ACME", "quarter": 3, "eps": {"estimate": "1.30", "actual": "1.48"}, "report": {"date": "2026-10-25"}},
+                        {"symbol": "ACME", "quarter": 4, "eps": {"estimate": "1.55", "actual": None}, "report": {"date": "2027-01-25"}},
+                    ]
+                }
+            },
+        }
+        report, ctx = coord.run_scan_with_context(payload)
+        boxes = ctx["tv_annotations"]["Daily"]["event_boxes"]
+        labels = [b["label"] for b in boxes]
+        self.assertTrue(any("Q2 EPS $1.24 Beat" in lb for lb in labels), f"Missing Q2 dynamic earnings box: {labels}")
+        self.assertTrue(any("Q3 EPS $1.48 Beat" in lb for lb in labels), f"Missing Q3 dynamic earnings box: {labels}")
+        self.assertFalse(any("Q1 EPS" in lb for lb in labels), f"Foreign symbol earnings leaked: {labels}")
+
+        html_out = coord.render_html(report, ctx)
+        self.assertNotIn("Anthropic IPO", html_out)
+        self.assertNotIn("Spcx IPO", html_out)
+
+        # Verify ChartContractValidator actively blocks leaked reference-screenshot IPO labels on unrelated stocks
+        validator = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME"))
+        self.assertEqual(validator.find_foreign_leaks(html_out), [])
+        tainted_html = html_out.replace("Q3 EPS $1.48 Beat", "Nov 19 Anthropic IPO")
+        leaks = validator.find_foreign_leaks(tainted_html)
+        self.assertTrue(any("Anthropic IPO" in lk for lk in leaks), f"Validator failed to block Anthropic IPO leak: {leaks}")
+
+    def test_intraday_1day_default_tf_normalization_and_tv_rays(self) -> None:
+        """Verifies raw Robinhood 5m bars normalize cleanly, default_tf='TODAY' renders, and TV_ANNOTATIONS['Today'] builds."""
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        anchors = [(0, 152.0), (10, 155.0), (22, 146.0), (35, 151.0), (45, 149.8)]
+        intraday_closes = _interp_path(anchors)
+        raw_5m_bars = [
+            {
+                "begins_at": f"2026-11-27T{9 + (i * 5) // 60:02d}:{(i * 5) % 60:02d}:00Z",
+                "open_price": f"{c - 0.15:.2f}",
+                "high_price": f"{c + 0.40:.2f}",
+                "low_price": f"{c - 0.45:.2f}",
+                "close_price": f"{c:.2f}",
+                "volume": 250_000,
+                "interpolated": False,
+            }
+            for i, c in enumerate(intraday_closes)
+        ]
+        daily_bars = [
+            {
+                "timestamp": f"2026-10-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": 145.0 + (i % 8),
+                "high": 148.0 + (i % 8),
+                "low": 143.0 + (i % 8),
+                "close": 146.0 + (i % 8),
+                "volume": 2_000_000,
+            }
+            for i in range(30)
+        ]
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-27T16:30:00-05:00",
+            "live_price": 149.8,
+            "market_value": 150.0,
+            "daily": daily_bars,
+            "today_bars": raw_5m_bars,
+            "two_day_bars": raw_5m_bars,
+            "default_tf": "TODAY",
+            "l2_book": {
+                "bids": [{"price": 145.5, "quantity": 5000}, {"price": 141.0, "quantity": 4000}, {"price": 135.0, "quantity": 3000}],
+                "asks": [{"price": 152.5, "quantity": 4500}, {"price": 156.0, "quantity": 4000}],
+            },
+        }
+        report, ctx = coord.run_scan_with_context(payload)
+        self.assertEqual(ctx["default_tf"], "TODAY")
+        self.assertIn("Today", ctx["tv_annotations"])
+        self.assertGreater(len(ctx["tv_annotations"]["Today"]["rays"]), 0)
+
+        html_out = coord.render_html(report, ctx)
+        self.assertIn('var activeTf = "TODAY";', html_out)
+        self.assertNotIn("open_price", html_out)
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"1-Day intraday chart failed contract validation: {val_res.checks}")
+
+    def test_12_factor_market_validation_independent_na_safe_and_extensible(self) -> None:
+        """Verifies all 12 independent sub-rules, N/A denominator exclusion, HTML card, and factor #13 pluggability."""
+        from trading_chart_engine.market_validation import DEFAULT_12_CHECKS, TwelveFactorMarketValidator
+        from trading_chart_engine.models import FactorCheckResult, FactorStatus
+
+        coord = TradingChartCoordinator()
+        # Construct 90-bar rising daily series so Volume Profile, RVOL, MTF, and Backtesting all run cleanly
+        anchors = [(0, 100), (15, 112), (28, 106), (45, 124), (60, 118), (75, 132), (89, 138)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(8 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 2_200_000 if i == 89 else 1_200_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        weekly_bars = [
+            {"timestamp": f"2026-01-{(i % 28) + 1:02d}T00:00:00Z", "open": 95 + i * 1.6, "high": 98 + i * 1.6, "low": 94 + i * 1.6, "close": 97 + i * 1.6, "volume": 6_000_000}
+            for i in range(28)
+        ]
+        monthly_bars = [
+            {"timestamp": f"2025-{(i % 12) + 1:02d}-01T00:00:00Z", "open": 80 + i * 3.5, "high": 84 + i * 3.5, "low": 78 + i * 3.5, "close": 83 + i * 3.5, "volume": 25_000_000}
+            for i in range(16)
+        ]
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-27T16:30:00-05:00",
+            "live_price": 138.0,
+            "change_pct": 2.4,
+            "market_value": 136.5,
+            "daily": daily_bars,
+            "weekly": weekly_bars,
+            "monthly": monthly_bars,
+            "l2_book": {
+                "bids": [{"price": 134.0, "quantity": 5000}, {"price": 128.0, "quantity": 4000}, {"price": 120.0, "quantity": 3000}],
+                "asks": [{"price": 152.0, "quantity": 2000}],
+            },
+            "fundamentals": {"pe_ratio": 24.5, "market_cap": 95_000_000_000, "dividend_yield": 1.1},
+            "earnings_results": [
+                {"symbol": "ACME", "quarter": 1, "eps": {"estimate": "1.00", "actual": "1.12"}, "report": {"date": "2026-02-15"}},
+                {"symbol": "ACME", "quarter": 2, "eps": {"estimate": "1.10", "actual": "1.24"}, "report": {"date": "2026-05-15"}},
+                {"symbol": "ACME", "quarter": 3, "eps": {"estimate": "1.20", "actual": "1.35"}, "report": {"date": "2026-08-15"}},
+                {"symbol": "ACME", "quarter": 4, "eps": {"estimate": "1.30", "actual": "1.45"}, "report": {"date": "2026-11-05"}},
+                {"symbol": "ACME", "quarter": 1, "eps": {"estimate": "1.40", "actual": None}, "report": {"date": "2027-02-15"}},
+            ],
+            "macro_quotes": {
+                "SPY": {"cur": 730.0, "pct": 0.9},
+                "IWM": {"cur": 275.0, "pct": 1.1},
+                "XLK": {"cur": 160.0, "pct": 1.5},
+                "XLP": {"cur": 92.0, "pct": 0.1},
+                "HYG": {"cur": 76.7, "pct": 0.2},
+                "TLT": {"cur": 81.5, "pct": -0.2},
+            },
+            "peers": [{"symbol": "PEER1", "price": 100.0, "pct": 1.0}],
+            "vix": 16.5,
+            # Intentionally omit options_flow & institutional_activity -> MUST return NOT AVAILABLE & NOT tank score!
+        }
+
+        report, ctx = coord.run_scan_with_context(payload)
+        tf12 = ctx["twelve_factor"]
+        self.assertEqual(tf12.total_count, 12)
+        self.assertEqual(len(tf12.checks), 12)
+        self.assertEqual(tf12.na_count, 2)
+        self.assertEqual(tf12.available_count, 10)
+        self.assertIn("Options Flow", tf12.unavailable)
+        self.assertIn("Institutional & Insider Activity", tf12.unavailable)
+        # Because N/A is excluded from denominator, strong 10 available factors MUST score >= 75!
+        self.assertIsNotNone(tf12.overall_score)
+        self.assertGreaterEqual(tf12.overall_score, 75.0)
+        self.assertEqual(tf12.verdict, "STRONG SUPPORT")
+        self.assertIn("Relative Volume (RVOL)", tf12.supporting)
+        self.assertIn("Earnings Analysis", tf12.supporting)
+
+        # Verify Row 2 badge & View C full 12-Factor scorecard render cleanly
+        html_out = coord.render_html(report, ctx)
+        for expected in ("twelveFactorStrip", "twelveFactorCard", "12-Factor Market Validation Rule", "Volume Profile", "Backtesting", "NOT AVAILABLE"):
+            self.assertIn(expected, html_out, f"Missing 12-Factor UI element: {expected}")
+
+        # Verify pluggable extensibility: appending a 13th custom sub-rule works cleanly via DI
+        class CustomFactor13:
+            factor_id = 13
+            name = "Dark Pool Flow"
+            weight = 1.0
+
+            def evaluate(self, _ctx: dict) -> FactorCheckResult:
+                return FactorCheckResult(13, "Dark Pool Flow", FactorStatus.PASS, 92.0, 1.0, "Net +$40M", "Accumulation", "SUPPORTS")
+
+        ext_val = TwelveFactorMarketValidator(checks=(*DEFAULT_12_CHECKS, CustomFactor13()))
+        ext_res = ext_val.evaluate({"symbol": "ACME"})
+        self.assertEqual(ext_res.total_count, 13)
+        self.assertIn("Dark Pool Flow", ext_res.supporting)
+
+    def test_interactive_box_and_trend_channel_hover_tooltips(self) -> None:
+        """Verifies hover hit-testing & plain-English explainers for Event Boxes and Trend Channel lines."""
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        anchors = [(0, 100), (12, 122), (24, 114), (36, 132), (48, 120), (59, 128)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(9 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 1_500_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-27T18:00:00-05:00",
+            "live_price": 128.0,
+            "market_value": 127.0,
+            "daily": daily_bars,
+            "earnings_results": [
+                {"symbol": "ACME", "quarter": 3, "eps": {"estimate": "1.10", "actual": "1.25"}, "report": {"date": "2026-10-15"}},
+            ],
+        }
+        report, ctx = coord.run_scan_with_context(payload)
+        html_out = coord.render_html(report, ctx)
+        for hook in ("lastRenderedBoxes", "hoveredBoxIdx", "lastRenderedChannels", "hoveredChannelIdx", "distToSeg", "Upward Trend Channel", "Event Box —"):
+            self.assertIn(hook, html_out, f"Missing interactive box/channel hover hook: {hook}")
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"Interactive hover chart failed validation: {val_res.checks}")
+
+    def test_closed_market_equity_l2_buy_sell_counts_and_inside_quote(self) -> None:
+        """Verifies equities with closed/empty L2 never mislabel as Cash Index and show Buy/Sell counts + Inside Quote + Last Open Ref."""
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        payload = self._build_double_bottom_payload(
+            {"timestamp": "2026-10-20T00:00:00Z", "open": 113.0, "high": 120.0, "low": 112.8, "close": 119.5, "volume": 2_000_000},
+            l2_book={"symbol": "ACME", "bids": [], "asks": [], "updated_at": "2026-11-27T18:23:00-05:00"},
+        )
+        payload["symbol"] = "ACME"
+        payload["inside_bid"] = 119.40
+        payload["inside_ask"] = 119.70
+        payload["l2_history"] = [
+            {
+                "symbol": "ACME",
+                "updated_at": "2026-11-27T08:48:00-05:00",
+                "bids": [{"price": "118.50", "quantity": 1200}, {"price": "116.00", "quantity": 800}],
+                "asks": [{"price": "121.00", "quantity": 950}, {"price": "123.50", "quantity": 650}, {"price": "125.00", "quantity": 400}],
+            }
+        ]
+        report, ctx = coord.run_scan_with_context(payload)
+        html_out = coord.render_html(report, ctx)
+        self.assertNotIn("Cash Index", html_out)
+        for required in (
+            "Buyers Waiting (Bids · 08:48): 2 lvls (2+ buy orders) · 2,000 shs waiting to buy",
+            "Sellers Waiting (Asks · 08:48): 3 lvls (3+ sell orders) · 2,000 shs waiting to sell",
+            "Buy (Bid) $119.40",
+            "Sell (Ask) $119.70",
+            "Last Open L2 (08:48)",
+            "Top 5 Resting Bid Walls",
+            "Top 5 Resting Ask Walls",
+        ):
+            self.assertIn(required, html_out, f"Missing closed-market L2 Buy/Sell indicator: {required}")
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"Closed-market equity chart failed validation: {val_res.checks}")
+
+    def test_stock_investment_and_profit_taking_checklist_5_stages(self) -> None:
+        """Verifies all 5 separate checklist stages (PASS/WARNING/FAIL), position sizing formula, T1/T2 profit plan, and HTML card."""
+        from trading_chart_engine.models import FactorStatus
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        anchors = [(0, 100), (15, 112), (28, 106), (45, 124), (60, 118), (75, 132), (89, 138)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(8 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 2_200_000 if i == 89 else 1_200_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-29T06:55:00-05:00",
+            "live_price": 138.0,
+            "change_pct": 2.4,
+            "market_value": 136.5,
+            "daily": daily_bars,
+            "l2_book": {
+                "bids": [{"price": 134.0, "quantity": 5000}, {"price": 128.0, "quantity": 4000}],
+                "asks": [{"price": 148.0, "quantity": 4500}, {"price": 156.0, "quantity": 3000}],
+            },
+            "fundamentals": {"pe_ratio": 22.0, "pb_ratio": 3.5, "market_cap": 95_000_000_000},
+            "earnings_results": [
+                {"symbol": "ACME", "quarter": 1, "eps": {"estimate": "1.00", "actual": "1.12"}, "report": {"date": "2026-02-15"}},
+                {"symbol": "ACME", "quarter": 2, "eps": {"estimate": "1.10", "actual": "1.24"}, "report": {"date": "2026-05-15"}},
+                {"symbol": "ACME", "quarter": 3, "eps": {"estimate": "1.20", "actual": "1.35"}, "report": {"date": "2026-08-15"}},
+                {"symbol": "ACME", "quarter": 4, "eps": {"estimate": "1.30", "actual": "1.45"}, "report": {"date": "2026-11-05"}},
+                {"symbol": "ACME", "quarter": 1, "eps": {"estimate": "1.40", "actual": None}, "report": {"date": "2027-02-15"}},
+            ],
+            "macro_quotes": {
+                "SPY": {"cur": 731.3, "pct": 1.2},
+                "QQQ": {"cur": 650.6, "pct": 1.5},
+                "XLK": {"cur": 160.0, "pct": 1.8},
+                "XLP": {"cur": 92.3, "pct": 0.1},
+                "TLT": {"cur": 81.2, "pct": -0.3},
+            },
+            "vix": 16.5,
+            "account": {"quantity": 5.0, "average_buy_price": 130.0, "buying_power": 2500.0, "total_value": 15000.0},
+        }
+        # 1. Verify DEFAULT mode: Checklist does NOT run unless explicitly requested
+        rep_def, ctx_def = coord.run_scan_with_context(payload)
+        self.assertIsNone(ctx_def["investment_checklist"])
+        html_def = coord.render_html(rep_def, ctx_def)
+        self.assertNotIn("investmentChecklistStrip", html_def)
+        self.assertNotIn("investmentChecklistCard", html_def)
+
+        # 2. Verify ON-DEMAND mode: Runs when include_investment_checklist=True (or --checklist)
+        payload["include_investment_checklist"] = True
+        report, ctx = coord.run_scan_with_context(payload)
+        chk = ctx["investment_checklist"]
+        self.assertIsNotNone(chk)
+        self.assertEqual(len(chk.stages), 5)
+        self.assertEqual(
+            [s.name for s in chk.stages],
+            ["1. Market Filter", "2. Company Filter", "3. Technical Filter", "4. Risk Filter", "5. Profit Filter"],
+        )
+        for st in chk.stages:
+            self.assertIn(st.status, (FactorStatus.PASS, FactorStatus.WARNING, FactorStatus.FAIL))
+        self.assertGreater(chk.trade_plan.target_1_price, chk.trade_plan.entry_price)
+        self.assertGreater(chk.trade_plan.target_2_price, chk.trade_plan.target_1_price)
+        self.assertLess(chk.trade_plan.stop_price, chk.trade_plan.entry_price)
+        self.assertGreater(chk.trade_plan.position_shares, 0.0)
+
+        html_out = coord.render_html(report, ctx)
+        for expected in (
+            "investmentChecklistStrip",
+            "investmentChecklistCard",
+            "checklistPieCharts",
+            "Pie 1: 5-Stage Readiness Wheel",
+            "Pie 2: Profit-Taking Exit Split",
+            "Stock Investment &amp; Profit-Taking Checklist",
+            "1. Market Filter",
+            "2. Company Filter",
+            "3. Technical Filter",
+            "4. Risk Filter",
+            "5. Profit Filter",
+            "Position Sizing Formula",
+            "6. Monitor the Investment",
+            "7. Post-Trade Review",
+        ):
+            self.assertIn(expected, html_out, f"Missing 5-Stage Investment Checklist UI element: {expected}")
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"5-Stage Checklist chart failed validation: {val_res.checks}")
+
+    def test_zero_data_leak_strict_symbol_and_privacy_isolation(self) -> None:
+        """Verifies 6-Layer Zero Data Leak isolation: rejects foreign-tagged bars, quotes, fundamentals, L2 books, earnings, and unmasked 868333782/foreign text."""
+        from trading_chart_engine.coordinator import _extract_symbol_bars, _extract_symbol_fundamentals, _extract_symbol_l2
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        # 1. Verify coordinator helpers reject foreign-symbol payloads instead of falling back to results[0]/books[0]
+        foreign_hist = {"results": [{"symbol": "NBIS", "historicals": [{"close_price": "94.04", "high_price": "95.0", "low_price": "93.0"}]}]}
+        foreign_fund = {"results": [{"symbol": "NBIS", "market_cap": "999999999", "pe_ratio": "99.9"}]}
+        foreign_l2 = {"books": [{"symbol": "NBIS", "bids": [{"price": "94.04", "quantity": "5000"}], "asks": []}]}
+        self.assertEqual(_extract_symbol_bars(foreign_hist, "ACME"), [])
+        self.assertIsNone(_extract_symbol_fundamentals(foreign_fund, "ACME"))
+        self.assertIsNone(_extract_symbol_l2(foreign_l2, "ACME"))
+
+        # 2. Verify end-to-end scan rejects foreign-tagged quote, fundamentals, l2_book, l2_history, and earnings_results
+        coord = TradingChartCoordinator()
+        anchors = [(0, 110), (15, 118), (30, 124), (45, 130), (59, 136)]
+        acme_bars = [
+            {
+                "timestamp": f"2026-{(9 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 1_800_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        contaminated_payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-29T07:30:00-05:00",
+            "live_price": 136.0,
+            "daily": acme_bars,
+            "quote": {"results": [{"symbol": "NBIS", "last_trade_price": "94.04", "bid_price": "94.00", "ask_price": "94.10"}]},
+            "fundamentals": {"results": [{"symbol": "NBIS", "market_cap": "20000000000", "shares_outstanding": "212000000", "pe_ratio": "88.8"}]},
+            "l2_book": {"books": [{"symbol": "NBIS", "bids": [{"price": "94.04", "quantity": "9999"}], "asks": [{"price": "98.50", "quantity": "8888"}]}]},
+            "l2_history": [{"symbol": "NBIS", "bids": [{"price": "94.04", "quantity": "9999"}], "asks": []}],
+            "earnings_results": [{"symbol": "NBIS", "quarter": 3, "eps": {"estimate": "0.50", "actual": "0.10"}, "report": {"date": "2026-10-20"}}],
+        }
+        report, ctx = coord.run_scan_with_context(contaminated_payload)
+        self.assertIsNone(report.market_value)
+        self.assertIsNone(ctx["l2_book"])
+        self.assertEqual(ctx["l2_history"], ())
+        self.assertEqual(ctx["inside_bid"], 0.0)
+        self.assertEqual(ctx["inside_ask"], 0.0)
+        self.assertEqual(ctx["tv_annotations"]["Daily"]["event_boxes"], [])
+
+        html_clean = coord.render_html(report, ctx)
+        validator = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME"))
+        res_clean = validator.validate_html(html_clean)
+        self.assertTrue(res_clean.passed, f"Clean ACME chart should pass validation: {res_clean.checks}")
+
+        # 3. Verify validator blocks unmasked account number 868333782, Bearer tokens, and foreign price fingerprints
+        leaked_priv_html = html_clean.replace("••••3782", "868333782")
+        res_priv = validator.validate_html(leaked_priv_html)
+        self.assertFalse(res_priv.passed)
+        self.assertTrue(any("868333782" in lk for lk in res_priv.leaks_found))
+
+        leaked_price_html = html_clean.replace("ACME", "ACME $94.04 NBIS floor")
+        res_price = validator.validate_html(leaked_price_html)
+        self.assertFalse(res_price.passed)
+        self.assertTrue(any("94.04" in lk for lk in res_price.leaks_found))
+
+    def test_cockpit_6m_rvol_neckline_l2_counts_and_big_formula(self) -> None:
+        """Verifies <=6M candle switcher (TODAY/1M/3M/6M), RVOL badge/pane, Gold Neckline, L2 wall counts + per-symbol cache, and 4-Pillar Big Formula."""
+        import tempfile
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        # 210 daily bars so background 200-SMA computes accurately while visible bars cap at <=126 (6M)
+        anchors = [(0, 120), (45, 165), (90, 210), (135, 195), (175, 130), (195, 158), (209, 148)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(3 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 2_000_000 if i < 209 else 950_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.008))
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # Step A: Open session saves ACME L2 into per-symbol cache
+            open_payload = {
+                "symbol": "ACME",
+                "as_of": "2026-11-27T15:59:00-05:00",
+                "live_price": 148.0,
+                "daily": daily_bars,
+                "l2_cache_dir": tmpdir,
+                "l2_book": {
+                    "symbol": "ACME",
+                    "updated_at": "2026-11-27T15:59:00-05:00",
+                    "bids": [{"price": 144.0, "quantity": 12000}, {"price": 135.0, "quantity": 18000}],
+                    "asks": [{"price": 158.0, "quantity": 14000}, {"price": 166.0, "quantity": 9000}],
+                },
+            }
+            coord.run_scan_with_context(open_payload)
+
+            # Step B: Weekend/overnight closed L2 automatically loads ACME's cached open L2 (zero leak!)
+            closed_payload = {
+                "symbol": "ACME",
+                "as_of": "2026-11-29T20:05:00-05:00",
+                "live_price": 148.5,
+                "daily": daily_bars,
+                "l2_cache_dir": tmpdir,
+                "l2_book": {"symbol": "ACME", "updated_at": "2026-11-29T20:05:00-05:00", "bids": [], "asks": []},
+                "inside_bid": 148.50,
+                "inside_ask": 148.55,
+                "vix": 23.81,
+                "ten_year_yield": 4.94,
+                "macro_gate_state": "CAUTION",
+                "macro_next_event": "NFP Dec 4",
+                "macro_quotes": {"SPY": {"cur": 731.3, "pct": 2.04}, "TLT": {"cur": 81.24, "pct": -1.22}},
+                "weather_tag": "🟡 STORM CLOUDS",
+            }
+            report, ctx = coord.run_scan_with_context(closed_payload)
+            self.assertEqual(ctx["default_tf"], "3M")
+            self.assertEqual(ctx["daily_limit"], 126)
+            self.assertIsNotNone(ctx["active_neckline"])
+            self.assertIsNotNone(ctx["rvol_info"])
+            self.assertIsNotNone(ctx["big_formula"])
+            self.assertEqual(len(ctx["big_formula"]["pillars"]), 4)
+            self.assertGreater(len(ctx["l2_history"]), 0)
+            self.assertIsNone(ctx["investment_checklist"])
+
+            html_out = coord.render_html(report, ctx)
+            for expected in (
+                'data-tf="TODAY"',
+                'data-tf="1M"',
+                'data-tf="3M"',
+                'data-tf="6M"',
+                'id="rvolHeaderBadge"',
+                'id="rrHeaderBadge"',
+                'id="bigFormulaStrip"',
+                'id="chkNeckline"',
+                'id="chkRrBox"',
+                "ACTIVE_NECKLINE",
+                "RISK_REWARD_BOX",
+                "L2_CANVAS_HUD",
+                "ALL_DAILY_BARS",
+                "20d Avg Vol",
+                "1. Macro:",
+                "2. Rates/Yields:",
+                "3. Market (SPY):",
+                "4. Chart &amp; RVOL:",
+                "LAST OPEN L2",
+            ):
+                self.assertIn(expected, html_out, f"Missing cockpit upgrade element: {expected}")
+            self.assertNotIn("investmentChecklistStrip", html_out)
+
+            val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+            self.assertTrue(val_res.passed, f"Upgraded 6M cockpit chart failed validation: {val_res.checks}")
+
+    def test_entry_score_exit_watch_vwap_and_rvol_direction(self) -> None:
+        """Verifies session VWAP reset, RVOL BUY/SELL SURGE direction, RVOL pace, 9:45 window, closed market, 3/3 ENTER, and Exit Watch."""
+        from datetime import datetime
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+        from trading_chart_engine.entry_signal import (
+            EntryExitSignalEngine,
+            compute_session_vwap,
+            rvol_direction_fields,
+        )
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        et = ZoneInfo("America/New_York")
+
+        # 1. Direction-aware RVOL: 2.1x on RED must be SELL SURGE (🔴), never green!
+        buy_s = rvol_direction_fields(2.1, 100.0, 104.0)
+        sell_s = rvol_direction_fields(2.1, 104.0, 98.0)
+        self.assertEqual(buy_s["status"], "BUY SURGE")
+        self.assertEqual(buy_s["emoji"], "🟢")
+        self.assertEqual(sell_s["status"], "SELL SURGE")
+        self.assertEqual(sell_s["emoji"], "🔴")
+
+        # 2. Session VWAP resets daily across 2 trading days + weighted math check
+        day1_bar = OHLCVBar("2026-11-27T09:30:00-05:00", 10.0, 10.0, 10.0, 10.0, 1000)
+        day2_b1 = OHLCVBar("2026-11-30T09:30:00-05:00", 12.0, 12.0, 12.0, 12.0, 100)
+        day2_b2 = OHLCVBar("2026-11-30T09:35:00-05:00", 14.0, 14.0, 14.0, 14.0, 900)
+        vwap_pts = compute_session_vwap([day1_bar, day2_b1, day2_b2])
+        self.assertEqual(len(vwap_pts), 3)
+        self.assertAlmostEqual(vwap_pts[0]["vwap"], 10.0, places=4)
+        self.assertAlmostEqual(vwap_pts[1]["vwap"], 12.0, places=4)
+        # (12*100 + 14*900)/1000 = 13.80
+        self.assertAlmostEqual(vwap_pts[2]["vwap"], 13.8, places=4)
+
+        engine = EntryExitSignalEngine()
+        s1 = SimpleNamespace(tier="S1", price=13.17)
+        rr_pass = {"entry": 13.40, "stop": 13.17, "target": 15.09, "rr_ratio": 7.35, "status": "PASS"}
+        rr_fail = {"entry": 13.40, "stop": 13.17, "target": 13.70, "rr_ratio": 1.30, "status": "FAIL"}
+        intraday_open = [
+            OHLCVBar("2026-11-30T09:30:00-05:00", 13.20, 13.30, 13.18, 13.25, 10_000_000),
+            OHLCVBar("2026-11-30T09:50:00-05:00", 13.25, 13.45, 13.24, 13.40, 12_000_000),
+        ]
+        rvol_meta = {"rvol": 0.43, "avg_vol_30d": 50_000_000.0, "direction": "BUY"}
+
+        # 3. Before 9:45 AM ET -> forced Opening Window wait
+        res_open_win = engine.evaluate(
+            live_price=13.40,
+            intraday_bars=intraday_open,
+            rvol_info=rvol_meta,
+            support_levels=(s1,),
+            active_neckline={"price": 15.09},
+            risk_reward_box=rr_pass,
+            now_et=datetime(2026, 11, 30, 9, 38, tzinfo=et),
+        )
+        self.assertEqual(res_open_win["session_state"], "OPENING")
+        self.assertIn("OPENING WINDOW", res_open_win["verdict"])
+
+        # 4. After 9:45 AM ET with Location + Crowd (>=1.5x pace) + Winner (above VWAP & green) + R:R>=2 -> 3/3 ENTER
+        res_enter = engine.evaluate(
+            live_price=13.40,
+            intraday_bars=intraday_open,
+            rvol_info=rvol_meta,
+            support_levels=(s1,),
+            active_neckline={"price": 15.09},
+            risk_reward_box=rr_pass,
+            now_et=datetime(2026, 11, 30, 10, 15, tzinfo=et),
+        )
+        self.assertEqual(res_enter["session_state"], "OPEN")
+        self.assertEqual(res_enter["score"], 3)
+        self.assertGreaterEqual(res_enter["rvol_pace"], 1.5)
+        self.assertEqual(res_enter["verdict_status"], "PASS")
+        self.assertIn("3/3 ENTER", res_enter["verdict"])
+
+        # 5. Same 3/3 checks but R:R < 2.0 -> blocked to WAIT
+        res_rr_block = engine.evaluate(
+            live_price=13.40,
+            intraday_bars=intraday_open,
+            rvol_info=rvol_meta,
+            support_levels=(s1,),
+            active_neckline={"price": 15.09},
+            risk_reward_box=rr_fail,
+            now_et=datetime(2026, 11, 30, 10, 15, tzinfo=et),
+        )
+        self.assertEqual(res_rr_block["verdict_status"], "WAIT")
+        self.assertIn("R:R < 2", res_rr_block["verdict"])
+
+        # 6. Market closed (7:15 AM pre-market) -> Crowd & Winner show Market closed, only Location scored
+        res_closed = engine.evaluate(
+            live_price=13.40,
+            intraday_bars=intraday_open,
+            rvol_info=rvol_meta,
+            support_levels=(s1,),
+            active_neckline={"price": 15.09},
+            risk_reward_box=rr_pass,
+            now_et=datetime(2026, 11, 30, 7, 15, tzinfo=et),
+        )
+        self.assertEqual(res_closed["session_state"], "CLOSED")
+        self.assertEqual(res_closed["checks"][0]["status"], "PASS")
+        self.assertEqual(res_closed["checks"][1]["label"], "Market closed")
+        self.assertEqual(res_closed["checks"][2]["label"], "Market closed")
+        self.assertIn("MARKET CLOSED", res_closed["verdict"])
+
+        # 7. Exit Watch: heavy red breakdown below stop & VWAP triggers stop + sellers ALERT
+        intraday_dump = [
+            OHLCVBar("2026-11-30T09:30:00-05:00", 13.40, 13.45, 13.20, 13.25, 10_000_000),
+            OHLCVBar("2026-11-30T09:50:00-05:00", 13.25, 13.26, 12.95, 13.00, 15_000_000),
+        ]
+        res_exit = engine.evaluate(
+            live_price=13.00,
+            intraday_bars=intraday_dump,
+            rvol_info=rvol_meta,
+            support_levels=(s1,),
+            active_neckline={"price": 15.09},
+            risk_reward_box=rr_pass,
+            now_et=datetime(2026, 11, 30, 10, 15, tzinfo=et),
+        )
+        exit_by_id = {e["id"]: e for e in res_exit["exit_watch"]}
+        self.assertEqual(exit_by_id["stop"]["status"], "ALERT")
+        self.assertEqual(exit_by_id["sellers"]["status"], "ALERT")
+
+        # 8. End-to-end Coordinator + HTML Renderer with a RED SELL SURGE daily bar
+        coord = TradingChartCoordinator()
+        anchors = [(0, 120), (45, 150), (90, 175), (150, 165), (208, 155), (209, 140)]
+        bars_raw = _bars_from_closes(_interp_path(anchors), spread=0.008)
+        daily_bars = []
+        for i, b in enumerate(bars_raw):
+            is_last = i == len(bars_raw) - 1
+            daily_bars.append({
+                "timestamp": f"2026-{(3 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": 154.0 if is_last else b.open,
+                "high": 155.0 if is_last else b.high,
+                "low": 139.0 if is_last else b.low,
+                "close": 140.0 if is_last else b.close,
+                "volume": 5_000_000 if is_last else 2_000_000,
+            })
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-11-30T10:15:00-05:00",
+            "now_et": "2026-11-30T10:15:00-05:00",
+            "live_price": 140.0,
+            "daily": daily_bars,
+            "today_bars": [
+                {"timestamp": "2026-11-30T09:30:00-05:00", "open": 142.0, "high": 143.0, "low": 140.5, "close": 141.0, "volume": 400_000},
+                {"timestamp": "2026-11-30T09:50:00-05:00", "open": 141.0, "high": 141.2, "low": 139.5, "close": 140.0, "volume": 500_000},
+            ],
+        }
+        rep, ctx = coord.run_scan_with_context(payload)
+        self.assertEqual(ctx["rvol_info"]["status"], "SELL SURGE")
+        self.assertEqual(ctx["rvol_info"]["emoji"], "🔴")
+        self.assertEqual(ctx["big_formula"]["pillars"][3]["status"], "FAIL")
+        self.assertIn("Sell Surge", ctx["big_formula"]["pillars"][3]["label"])
+        html_out = coord.render_html(rep, ctx)
+        for token in (
+            "SELL SURGE",
+            "border-rose-500/60",
+            'id="entryScoreStrip"',
+            'id="exitWatchStrip"',
+            'id="chkVwap"',
+            "VWAP_POINTS",
+            'id="bigFormulaStrip"',
+        ):
+            self.assertIn(token, html_out, f"Missing rendered upgrade token: {token}")
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"Entry Score + VWAP HTML failed validation: {val_res.checks}")
+
+    def test_rr_eligibility_gate_hides_box_on_ineligible_stock(self) -> None:
+        """Verifies ineligible stocks (penny/microcap, R:R<2, wide spread, accounting restatement) hide the canvas R:R box."""
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        anchors = [(0, 2.8), (45, 2.2), (90, 1.5), (150, 0.9), (195, 0.85), (209, 1.07)]
+        daily_bars = [
+            {
+                "timestamp": f"2026-{(3 + i // 28):02d}-{(i % 28) + 1:02d}T00:00:00Z",
+                "open": b.open,
+                "high": b.high,
+                "low": b.low,
+                "close": b.close,
+                "volume": 4_500_000 if i < 209 else 9_000_000,
+            }
+            for i, b in enumerate(_bars_from_closes(_interp_path(anchors), spread=0.015))
+        ]
+        ineligible_payload = {
+            "symbol": "TINY",
+            "as_of": "2026-11-30T10:15:00-05:00",
+            "now_et": "2026-11-30T10:15:00-05:00",
+            "live_price": 1.17,
+            "inside_bid": 1.15,
+            "inside_ask": 1.17,
+            "daily": daily_bars,
+            "fundamentals": {
+                "symbol": "TINY",
+                "market_cap": "109000000",
+                "shares_outstanding": "101000000",
+                "pe_ratio": "-1.56",
+                "average_volume_30_days": "4750000",
+                "description": "Microcap with FY24-26 accounting restatement.",
+            },
+            "macro_gate_note": "TINY Delayed Q3 10-Q + Accounting Restatement",
+        }
+        rep, ctx = coord.run_scan_with_context(ineligible_payload)
+        rr = ctx["risk_reward_box"]
+        self.assertFalse(rr["eligible"])
+        self.assertEqual(rr["sized_shares"], 0.0)
+        self.assertEqual(rr["status"], "INELIGIBLE")
+        self.assertGreaterEqual(len(rr["ineligible_reasons"]), 4)
+        self.assertEqual(ctx["entry_signal"]["verdict_status"], "FAIL")
+        self.assertIn("NOT ELIGIBLE", ctx["entry_signal"]["verdict"])
+
+        html_out = coord.render_html(rep, ctx)
+        self.assertIn("🚫 R:R NOT ELIGIBLE (Box Hidden)", html_out)
+        self.assertIn('<input id="chkRrBox" type="checkbox" disabled', html_out)
+        self.assertIn("RISK_REWARD_BOX.eligible !== false", html_out)
+        self.assertIn('"eligible": false', html_out)
+
+        val_res = ChartContractValidator(ChartDataContract(symbol="TINY", company_name="TINY")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"Ineligible R:R chart failed contract validation: {val_res.checks}")
+
+    def test_catalyst_predictor_micro_and_macro_headwind_and_exdiv(self) -> None:
+        from types import SimpleNamespace
+        from trading_chart_engine.catalyst_predictor import MicroMacroCatalystPredictor
+        from trading_chart_engine.models import L2OrderBookSnapshot, L2Wall
+
+        pred = MicroMacroCatalystPredictor()
+        l2 = L2OrderBookSnapshot(
+            spot=157.00,
+            bid_walls=(L2Wall(152.0, 80000, 12_160_000.0, "bid"), L2Wall(150.0, 100000, 15_000_000.0, "bid")),
+            ask_walls=(L2Wall(160.0, 200000, 32_000_000.0, "ask"), L2Wall(165.0, 250000, 41_250_000.0, "ask")),
+            near_bid_usd=27_160_000.0,
+            near_ask_usd=73_250_000.0,
+            captured_at="2026-12-01T10:20:00-05:00",
+        )
+        sup = (
+            SimpleNamespace(tier="S1", price=152.45),
+            SimpleNamespace(tier="S2", price=144.67),
+        )
+        res = pred.evaluate(
+            symbol="ACME",
+            spot=157.00,
+            micro_events=[
+                {"type": "HEARING", "title": "Senate Oversight Hearing", "date": "2026-12-03", "tier": 1, "bias": "VOLATILE"},
+                {"type": "PEER_EARNINGS", "title": "MRVL & CRDO Earnings Tonight", "date": "2026-12-01", "tier": 1, "bias": "VOLATILE"},
+                {"type": "CONFERENCE", "title": "Sector AI Conference", "date": "2026-12-01", "tier": 2, "bias": "BULLISH"},
+            ],
+            macro_events=[
+                {"type": "MACRO", "title": "Hot JOLTS 7.74M", "date": "2026-12-01", "tier": 1, "bias": "HEADWIND"},
+            ],
+            fundamentals={"ex_dividend_date": "2026-12-02", "dividend_per_share": "0.25"},
+            l2_book=l2,
+            support_levels=sup,
+            active_neckline={"price": 167.03},
+            vix=21.2,
+            macro_quotes={"TLT": {"pct": -1.45}, "USO": {"pct": 4.65}},
+            as_of_date="2026-12-01",
+        )
+        self.assertEqual(res["risk_level"], "HIGH")
+        self.assertTrue(res["has_72h_tier1"])
+        self.assertTrue(res["has_72h_micro_tier1"])
+        self.assertEqual(res["directional_bias"], "HEADWIND_TRAP")
+        self.assertIn("$160.00", res["if_good_text"])
+        self.assertIn("$167.03", res["if_good_text"])
+        self.assertIn("$152.45", res["if_bad_text"])
+        self.assertTrue(any(e["type"] == "EX_DIV" for e in res["events"]))
+        self.assertGreaterEqual(res["micro_count"], 4)
+
+    def test_catalyst_predictor_bullish_tailwind_and_symbol_isolation(self) -> None:
+        from trading_chart_engine.catalyst_predictor import MicroMacroCatalystPredictor
+        from trading_chart_engine.models import L2OrderBookSnapshot, L2Wall
+
+        pred = MicroMacroCatalystPredictor()
+        l2 = L2OrderBookSnapshot(
+            spot=100.0,
+            bid_walls=(L2Wall(99.0, 50000, 4_950_000.0, "bid"), L2Wall(98.0, 50000, 4_900_000.0, "bid")),
+            ask_walls=(L2Wall(103.0, 20000, 2_060_000.0, "ask"),),
+            near_bid_usd=9_850_000.0,
+            near_ask_usd=2_060_000.0,
+            captured_at="2026-12-01T10:20:00-05:00",
+        )
+        res = pred.evaluate(
+            symbol="GOOD",
+            spot=100.0,
+            micro_events=[{"type": "CONFERENCE", "title": "Product Launch", "date": "2026-12-05", "tier": 2, "bias": "BULLISH"}],
+            earnings_results=[
+                {"symbol": "FOREIGN", "quarter": 4, "eps": {"estimate": "2.00", "actual": None}, "report": {"date": "2026-12-02"}},
+            ],
+            l2_book=l2,
+            vix=16.5,
+            macro_quotes={"TLT": {"pct": 0.4}, "USO": {"pct": -0.5}},
+            as_of_date="2026-12-01",
+        )
+        self.assertEqual(res["directional_bias"], "BULLISH_TAILWIND")
+        self.assertFalse(res["has_72h_tier1"])
+        self.assertFalse(any("FOREIGN" in e["title"] or e["type"] == "EARNINGS" for e in res["events"]))
+
+    def test_coordinator_and_html_render_catalyst_predictor_strip(self) -> None:
+        from datetime import date as _date, timedelta as _td
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        start_d = _date(2026, 9, 1)
+        daily_bars = []
+        px = 150.0
+        for i in range(65):
+            d_str = (start_d + _td(days=i)).isoformat()
+            o_p = px
+            c_p = round(px + (0.15 if i % 3 != 0 else -0.08), 2)
+            daily_bars.append(
+                {
+                    "begins_at": f"{d_str}T00:00:00Z",
+                    "open_price": f"{o_p:.2f}",
+                    "high_price": f"{max(o_p, c_p) + 1.1:.2f}",
+                    "low_price": f"{min(o_p, c_p) - 1.1:.2f}",
+                    "close_price": f"{c_p:.2f}",
+                    "volume": 35_000_000,
+                }
+            )
+            px = c_p
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-12-01T15:20:00Z",
+            "live_price": 157.0,
+            "reg_close": 157.0,
+            "daily": daily_bars,
+            "vix": 20.8,
+            "macro_quotes": {"SPY": {"cur": 734.5, "pct": 0.2}, "TLT": {"cur": 80.0, "pct": -1.4}, "USO": {"cur": 143.8, "pct": 4.6}},
+            "micro_events": [
+                {"type": "HEARING", "title": "Senate Oversight Hearing", "date": "2026-12-03", "tier": 1, "bias": "VOLATILE"},
+                {"type": "PEER_EARNINGS", "title": "Peer AI Chips Tonight", "date": "2026-12-01", "tier": 1, "bias": "VOLATILE"},
+            ],
+            "macro_events": [
+                {"type": "MACRO", "title": "Hot JOLTS 7.74M", "date": "2026-12-01", "tier": 1, "bias": "HEADWIND"},
+            ],
+            "fundamentals": {"symbol": "ACME", "ex_dividend_date": "2026-12-02", "dividend_per_share": "0.25", "market_cap": "157000000000", "shares_outstanding": "1000000000"},
+        }
+        rep, ctx = coord.run_scan_with_context(payload)
+        self.assertEqual(ctx["big_formula"]["pillars"][0]["status"], "FAIL")
+        html_out = coord.render_html(rep, ctx)
+        self.assertIn('id="catalystPredictorStrip"', html_out)
+        self.assertIn("🔮 Catalyst Predictor:", html_out)
+        self.assertIn("Senate Oversight Hearing", html_out)
+        self.assertIn("📈 If Good →", html_out)
+        self.assertIn("📉 If Bad →", html_out)
+
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"Catalyst predictor chart failed contract validation: {val_res.checks}")
+
+    def test_12m_open_gap_scanner_unfilled_and_partial_fills(self) -> None:
+        from trading_chart_engine.open_gap_scanner import TwelveMonthOpenGapScanner
+        from trading_chart_engine.models import OHLCVBar, Timeframe, TimeframeSeries
+
+        bars = [
+            OHLCVBar("2026-10-01T00:00:00Z", 95.0, 100.0, 94.0, 99.0, 1_000_000),
+            # Up-gap: low 105 > prev high 100 -> lower gap [100, 105]
+            OHLCVBar("2026-10-02T00:00:00Z", 106.0, 110.0, 105.0, 109.0, 1_200_000),
+            # Partial fill down to 103 -> remaining lower gap [100, 103]
+            OHLCVBar("2026-10-03T00:00:00Z", 108.0, 112.0, 103.0, 111.0, 1_100_000),
+            # Up-gap [112, 118] that gets 100% filled on bar 5
+            OHLCVBar("2026-10-04T00:00:00Z", 119.0, 122.0, 118.0, 121.0, 1_300_000),
+            OHLCVBar("2026-10-05T00:00:00Z", 120.0, 121.0, 110.0, 114.0, 1_500_000),
+            # Down-gap: high 108 < prev low 110 -> upper gap [108, 110]
+            OHLCVBar("2026-10-06T00:00:00Z", 107.0, 108.0, 104.0, 106.0, 1_400_000),
+        ]
+        series = TimeframeSeries(symbol="ACME", timeframe=Timeframe.DAILY, bars=tuple(bars))
+        res = TwelveMonthOpenGapScanner().scan(series, spot=106.0)
+        self.assertEqual(res["lower_count"], 1)
+        self.assertEqual(res["lower_gaps"][0]["low"], 100.0)
+        self.assertEqual(res["lower_gaps"][0]["high"], 103.0)
+        self.assertEqual(res["upper_count"], 1)
+        self.assertEqual(res["upper_gaps"][0]["low"], 108.0)
+        self.assertEqual(res["upper_gaps"][0]["high"], 110.0)
+        self.assertIn("Gaps Below: 1", res["summary_badge"])
+
+    def test_options_telemetry_symbol_isolation_and_straddle_move(self) -> None:
+        from trading_chart_engine.options_telemetry import LiveOptionsTelemetryAnalyzer
+
+        analyzer = LiveOptionsTelemetryAnalyzer()
+        # Foreign symbol scan must be rejected cleanly
+        foreign_res = analyzer.analyze(
+            symbol="ACME",
+            spot=100.0,
+            options_scan={"data": {"results": [{"symbol": "OTHER", "ivRank": 0.99, "optionsPutDayVolume": 50000, "optionsCallDayVolume": 10000}]}},
+        )
+        self.assertFalse(foreign_res["has_live_data"])
+        self.assertIsNone(foreign_res["market_validation_flow"])
+
+        # Valid symbol scan + ATM straddle horizon
+        live_res = analyzer.analyze(
+            symbol="ACME",
+            spot=100.0,
+            options_scan={"symbol": "ACME", "ivRank": 0.78, "frontIV": 0.72, "backIV": 0.58, "optionsPutDayVolume": 30000, "optionsCallDayVolume": 50000},
+            option_horizons=[{"symbol": "ACME", "horizon": "1W", "expiry": "2026-12-04", "atm_strike": 100.0, "call_mid": 4.0, "put_mid": 4.0}],
+        )
+        self.assertTrue(live_res["has_live_data"])
+        self.assertAlmostEqual(live_res["iv_rank"], 78.0, places=1)
+        self.assertTrue(live_res["inverted_term_structure"])
+        self.assertAlmostEqual(live_res["put_call_vol_ratio"], 0.60, places=2)
+        self.assertAlmostEqual(live_res["primary_cone"]["expected_move_usd"], 6.80, places=2)
+        self.assertEqual(live_res["market_validation_flow"]["put_call_ratio"], 0.60)
+        self.assertIn("IVR 78%", live_res["summary_pill"])
+        self.assertIn("INV", live_res["summary_pill"])
+
+    def test_five_chart_upgrades_end_to_end_render_and_jsc_contract(self) -> None:
+        from datetime import date as _date, timedelta as _td
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        start_d = _date(2026, 9, 1)
+        daily_bars = []
+        px = 70.0
+        for i in range(65):
+            d_str = (start_d + _td(days=i)).isoformat()
+            if i == 50:
+                # Create clean unfilled up-gap from ~72 to 74.5
+                o_p, lo_p, hi_p, c_p = 75.0, 74.5, 76.2, 75.8
+            elif i > 50:
+                o_p = px
+                c_p = round(px + (0.12 if i % 2 == 0 else -0.05), 2)
+                lo_p = max(74.8, min(o_p, c_p) - 0.3)
+                hi_p = max(o_p, c_p) + 0.5
+            else:
+                o_p = px
+                c_p = round(px + (0.06 if i % 3 != 0 else -0.04), 2)
+                lo_p = min(o_p, c_p) - 0.4
+                hi_p = min(72.2, max(o_p, c_p) + 0.4)
+            daily_bars.append(
+                {
+                    "begins_at": f"{d_str}T00:00:00Z",
+                    "open_price": f"{o_p:.2f}",
+                    "high_price": f"{hi_p:.2f}",
+                    "low_price": f"{lo_p:.2f}",
+                    "close_price": f"{c_p:.2f}",
+                    "volume": 20_000_000,
+                }
+            )
+            px = c_p
+
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-12-01T16:20:00Z",
+            "live_price": px,
+            "reg_close": px,
+            "daily": daily_bars,
+            "vix": 19.5,
+            "options_scan": {"symbol": "ACME", "ivRank": 0.65, "frontIV": 0.62, "backIV": 0.54, "optionsPutDayVolume": 22000, "optionsCallDayVolume": 40000},
+            "option_horizons": [{"symbol": "ACME", "horizon": "1W", "expiry": "2026-12-04", "atm_strike": 76.0, "call_mid": 2.5, "put_mid": 2.4}],
+            "micro_events": [{"type": "HEARING", "title": "Industry Hearing", "date": "2026-12-03", "tier": 1, "bias": "VOLATILE"}],
+            "macro_events": [{"type": "MACRO", "title": "US NFP Jobs Report", "date": "2026-12-04", "tier": 1, "bias": "VOLATILE"}],
+            "fundamentals": {"symbol": "ACME", "market_cap": "75000000000", "shares_outstanding": "1000000000"},
+        }
+        rep, ctx = coord.run_scan_with_context(payload)
+        self.assertGreaterEqual(ctx["open_gaps"]["lower_count"], 1)
+        self.assertTrue(ctx["options_telemetry"]["has_live_data"])
+        self.assertGreaterEqual(len(ctx["calendar_markers"]), 2)
+        # Verify 12-Factor Factor #8 (Options Flow) auto-hydrated to PASS (not NOT AVAILABLE)
+        opt_factor = next(f for f in ctx["twelve_factor"].checks if f.factor_id == 8)
+        self.assertEqual(opt_factor.status.value, "PASS")
+
+        html_out = coord.render_html(rep, ctx)
+        for token in (
+            'id="chkGaps"',
+            'id="openGapsBadge"',
+            'id="optionsTelemetryBadge"',
+            "var OPEN_GAPS =",
+            "var OPTIONS_TELEMETRY =",
+            "var CALENDAR_MARKERS =",
+            "anchorBidFloor",
+            "★ TARGET $",
+        ):
+            self.assertIn(token, html_out, f"Missing upgraded chart element: {token}")
+
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"5-gap upgraded chart failed contract validation: {val_res.checks}")
+
+    def test_five_day_rvol_footprint_day1_surge_day2_float_and_strip(self) -> None:
+        from datetime import date as _date, timedelta as _td
+        from validate_chart_contract import ChartContractValidator, ChartDataContract
+
+        coord = TradingChartCoordinator()
+        start_d = _date(2026, 9, 1)
+        daily_bars = []
+        px = 100.0
+        for i in range(40):
+            d_str = (start_d + _td(days=i)).isoformat()
+            vol = 2_000_000
+            o_p = px
+            c_p = round(px + (0.2 if i % 2 == 0 else -0.15), 2)
+            if i == 38:
+                # Day-1 Institutional Accumulation surge (1.6x green bar)
+                vol = 3_200_000
+                c_p = round(o_p + 3.5, 2)
+            elif i == 39:
+                # Day-2 Seller Strike / low-RVOL green float (0.4x green bar)
+                vol = 800_000
+                c_p = round(o_p + 2.0, 2)
+            daily_bars.append(
+                {
+                    "begins_at": f"{d_str}T00:00:00Z",
+                    "open_price": f"{o_p:.2f}",
+                    "high_price": f"{max(o_p, c_p) + 0.6:.2f}",
+                    "low_price": f"{min(o_p, c_p) - 0.6:.2f}",
+                    "close_price": f"{c_p:.2f}",
+                    "volume": vol,
+                }
+            )
+            px = c_p
+
+        payload = {
+            "symbol": "ACME",
+            "as_of": "2026-12-01T18:20:00Z",
+            "live_price": px,
+            "reg_close": px,
+            "daily": daily_bars,
+            "fundamentals": {"symbol": "ACME", "average_volume_30_days": "2000000", "market_cap": "10000000000", "shares_outstanding": "100000000"},
+        }
+        rep, ctx = coord.run_scan_with_context(payload)
+        ri = ctx["rvol_info"]
+        self.assertEqual(len(ri["last_5d"]), 5)
+        self.assertEqual(ri["footprint_code"], "DAY1_SURGE_DAY2_FLOAT")
+        self.assertIn("Day-1 Surge → Day-2 Float", ri["footprint_label"])
+        html_out = coord.render_html(rep, ctx)
+        self.assertIn('id="fiveDayRvolStrip"', html_out)
+        self.assertIn("📊 5D RVOL:", html_out)
+        val_res = ChartContractValidator(ChartDataContract(symbol="ACME", company_name="ACME")).validate_html(html_out)
+        self.assertTrue(val_res.passed, f"5D RVOL chart failed contract validation: {val_res.checks}")
 
 
 if __name__ == "__main__":

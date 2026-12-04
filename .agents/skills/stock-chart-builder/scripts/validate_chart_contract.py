@@ -38,6 +38,19 @@ FOREIGN_PRICE_SIGNATURES: dict[str, tuple[str, ...]] = {
     "BE": ("14.85", "18.30", "22.40"),
 }
 
+# Static reference-screenshot event labels that must NEVER leak into unrelated ticker charts
+REFERENCE_LEAK_SIGNATURES: dict[str, tuple[str, ...]] = {
+    "ANT": ("Anthropic IPO", "Nov 19 Anthropic"),
+    "SPCX": ("June 9 Spcx IPO", "Spcx IPO"),
+}
+
+# Privacy & credential signatures that must NEVER appear unmasked in any chart HTML or artifact
+PRIVACY_LEAK_PATTERNS: tuple[tuple[str, str], ...] = (
+    ("Unmasked Account 868333782", r"\b868333782\b"),
+    ("Unmasked Bearer Token", r"Bearer\s+[A-Za-z0-9_\-\.]{12,}"),
+    ("Private API/Secret Key", r"(?:api_key|secret_key|access_token)\s*[:=]\s*['\"][A-Za-z0-9_\-]{12,}['\"]"),
+)
+
 
 @dataclass(frozen=True)
 class ChartDataContract:
@@ -80,13 +93,29 @@ class ChartContractValidator:
                 if re.search(rf"\b{re.escape(phrase)}\b", html, flags=re.IGNORECASE):
                     leaks.append(f"Foreign signature for {other_sym}: '{phrase}'")
 
+        for ref_sym, ref_phrases in REFERENCE_LEAK_SIGNATURES.items():
+            if ref_sym.upper() in allowed:
+                continue
+            for phrase in ref_phrases:
+                if re.search(re.escape(phrase), html, flags=re.IGNORECASE):
+                    leaks.append(f"Reference-screenshot event leak ({ref_sym}): '{phrase}'")
+
+        for priv_label, priv_pattern in PRIVACY_LEAK_PATTERNS:
+            if re.search(priv_pattern, html, flags=re.IGNORECASE):
+                leaks.append(f"Privacy/Credential leak detected: {priv_label}")
+
         # Automatically check for foreign price fingerprints in UI, prose, pills, and JS constants
-        # (exclude raw historical OHLC bar arrays so legitimate 5Y candles crossing e.g. $14.85 don't false-positive)
+        # (exclude raw historical OHLC bar arrays and verified target-ticker Level-2 resting wall rows)
         html_no_bars = re.sub(
             r"var\s+(?:TODAY|TWO_DAY|DAILY|ALL_DAILY|WEEKLY|MONTHLY|FIVE_YEAR)_BARS\s*=\s*\[.*?\];",
             "",
             html,
             flags=re.DOTALL,
+        )
+        html_no_bars = re.sub(
+            r">\$[0-9.]+</span><span>[0-9,]+ shs waiting to (?:buy|sell)</span>",
+            "",
+            html_no_bars,
         )
         for other_sym, prices in FOREIGN_PRICE_SIGNATURES.items():
             if other_sym.upper() in allowed:
@@ -131,7 +160,7 @@ class ChartContractValidator:
         mock_dom = (
             "var window={devicePixelRatio:1,addEventListener:function(){}};"
             "var document={body:{classList:{toggle:function(){},contains:function(){return true;}}},"
-            "getElementById:function(){return{getContext:function(){return{scale:function(){},fillRect:function(){},"
+            "getElementById:function(){return{getContext:function(){return{scale:function(){},save:function(){},restore:function(){},rect:function(){},clip:function(){},roundRect:function(){},fillRect:function(){},"
             "strokeRect:function(){},beginPath:function(){},moveTo:function(){},lineTo:function(){},stroke:function(){},"
             "fill:function(){},closePath:function(){},arc:function(){},setLineDash:function(){},fillText:function(){},"
             "measureText:function(){return{width:50};}};},getBoundingClientRect:function(){return{width:800,height:400};},"
@@ -168,7 +197,11 @@ class ChartContractValidator:
             ),
             (
                 "1. Header Bar: 4-Timeframe Switcher + Target Ticker Symbol",
-                sym in html and all(x in html for x in ('data-tf="TODAY"', 'data-tf="2D"', 'data-tf="1D"', 'data-tf="1W"')),
+                sym in html
+                and (
+                    all(x in html for x in ('data-tf="TODAY"', 'data-tf="1M"', 'data-tf="3M"', 'data-tf="6M"'))
+                    or all(x in html for x in ('data-tf="TODAY"', 'data-tf="2D"', 'data-tf="1D"', 'data-tf="1W"'))
+                ),
                 f"Ticker {sym} & 4 TF buttons present",
             ),
             (

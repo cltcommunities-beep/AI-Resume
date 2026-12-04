@@ -22,30 +22,24 @@ Whenever the user requests a Balance Sheet Column Chart for `[TICKER]`, follow t
 
 ---
 
-## 📊 2. The 4 Interactive Column Chart Modes Inside the Widget
+## 📊 2. The 7 Interactive Column Chart Modes Inside the Widget (Separated & Beginner-Clear)
 
-Every On-Demand Balance Sheet Column Chart widget MUST include **4 interactive Column Mode tabs** + a **`🌓` Dark/Light theme button**:
+Every On-Demand Balance Sheet Column Chart widget MUST include **7 clean, beginner-friendly tabs** + a **`🌓` Dark/Light theme button** covering **Past/Present Safety (Tabs 1–5)**, **Next 90-Day Guidance (Tab 6)**, and **1–3 Year Future R&D & Contract Pipeline (Tab 7)**:
 
-1. **Tab 1: `Core Balance Sheet Columns ($B / $M)` (Default Active):**
-   * Plots side-by-side vertical columns with exact dollar labels (`$B` or `$M`) printed above each bar:
-     * **Column 1 — Total Cash & Short-Term Liquidity** (Emerald `#10b981`)
-     * **Column 2 — Total Debt (`Short-Term + Long-Term Debt`)** (Rose `#f43f5e`)
-     * **Column 3 — Net Cash / `(Net Debt)` Position** (Cyan `#06b6d4` if positive / Red `#ef4444` below zero line if negative)
-     * **Column 4 — Operating Cash Flow (`OCF`) & Free Cash Flow (`FCF`)** (Blue `#3b82f6` / Teal `#14b8a6`)
-     * **Column 5 — Total Assets vs. Total Liabilities vs. Stockholders' Equity** (Purple `#a855f7` / Amber `#f59e0b` / Indigo `#6366f1`)
-     * **Column 6 — Next-12M Fixed Commitments & F1/F2 Net Surplus** (Slate/Gold)
-2. **Tab 2: `Fixed Contracts: Inbound Customer RPO vs. Outbound Supplier Bills ($B & Years)`:**
-   * Explicitly compares **how many years and dollars of fixed contracts customers are locked in to pay the company** (`Inbound RPO Backlog` & `Upfront Deferred Revenue`, with exact contract years e.g. `1–3 Yrs`) against **how many years and dollars of fixed contracts the company is locked in to pay suppliers/landlords** (`Next 12M Fixed Bills`, `4-Yr Fixed Bills`, `Partner-Specific Fixed Contracts` with exact years e.g. `7.25 Yrs / 10 Yrs`, and `Total Multi-Year Outbound Commitments` e.g. `19 Yrs through 2045`) plus the **Total Cash Pool** for visual coverage comparison.
-3. **Tab 3: `Multi-Period Balance Sheet Trend (4Q / 3Y Columns)`:**
-   * Grouped vertical columns across the last **4 Quarters (or 3 Fiscal Years)** comparing **Cash Pool vs. Total Debt vs. Revenue vs. Free Cash Flow (`FCF`)** so the user can see at a glance whether cash is compounding or burning.
-4. **Tab 4: `Per-Share & Dilution Columns ($/Share)`:**
-   * Vertical columns denominated in **`$/Share`**:
-     * **Live Share Price (`$XX.XX`)**
-     * **Basic Wall St Market Value (`Market Cap / Basic Shares`)**
-     * **Fully Diluted Fair Value (`Market Cap / Fully Diluted Shares`)**
-     * **Total Cash Per Share (`Cash / Shares`)**
-     * **Total Debt Per Share (`Debt / Shares`)**
-     * **Book Value Per Share (`Equity / Shares`)**
+1. **Tab 1: `Core Columns ($B / $M)` (Default Active):**
+   * Side-by-side vertical columns: **Total Cash**, **Total Debt**, **Net Cash / `(Net Debt)`**, **Quarterly Profit/OCF**, **Quarterly FCF**, **Total Assets**, **Total Liabilities**, **Stockholders' Equity**.
+2. **Tab 2: `🧾 Fixed Bills (Going OUT)` (Separated!):**
+   * Shows **ONLY mandatory bills & spending going OUT** (`Debt Due <1 Yr`, `1-Year Supplier Bills`, `Yearly Factory/CapEx Spending`, `Long-Term Debt 2–30 Yrs`) with a clean horizontal **Bank Cash Coverage Line** so the user sees immediately whether cash covers upcoming bills.
+3. **Tab 3: `🤝 Contracts & Sales (Coming IN)` (Separated!):**
+   * Shows **ONLY money & customer contracts coming IN** (`Cash Already in Bank`, `Yearly Sales Run-Rate`, `Inbound Customer RPO / Backlog`, `Key Growth Segment Run-Rate`, `Forward Cash Surplus`) so inbound strength is never mixed with outbound debt.
+4. **Tab 4: `4Q Trend (4-Quarter Columns)`:**
+   * Grouped vertical columns across the last **4 Quarters** comparing **Cash+STI vs. Total Debt vs. Quarterly Revenue vs. Net Cash/(Debt)** so the user sees immediately whether the balance sheet is healing or burning.
+5. **Tab 5: `Per-Share Simple ($/Share)`:**
+   * Plain everyday labels (zero jargon): **`Today's Price`**, **`Fair Value`**, **`After Extra Shares`** *(diluted)*, **`Asset Value / Sh`** *(book value)*, **`Bank Cash / Sh`**, and **`Debt / Sh`**, plus a 1-line plain-English guide right above the chart.
+6. **Tab 6: `🔮 Next-Qtr Guidance (Company vs. Wall St)`:**
+   * 3 side-by-side properly scaled mini-panels comparing **Last Quarter Actual** vs. **Company Next-Qtr Guidance** vs. **Wall Street Consensus Expected** for **(A) Revenue (`$B`/`$M`)**, **(B) EPS (`$`)**, and **(C) Gross Margin (`%`)**, showing clearly whether management guided **above** or **below** Wall Street expectations and what needs to beat on the next earnings date.
+7. **Tab 7: `🚀 Future R&D & Pipeline (1–3 Yr Growth)`:**
+   * 3 clean visual columns cleanly separating **(A) 🔬 R&D Spending & Tech Roadmap** (upcoming products/nodes/milestones), **(B) 🟢 Signed & Confirmed Multi-Year Deals** (real locked-in growth), and **(C) 🟡 In Discussion / Rumored Pipeline** (explicitly tagged *"Not Signed Yet"* so hype is never confused with signed revenue).
 
 ---
 

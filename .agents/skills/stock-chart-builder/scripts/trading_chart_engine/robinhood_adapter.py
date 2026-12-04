@@ -156,29 +156,51 @@ class RobinhoodMarketDataAdapter:
             return raw["data"]
         return raw
 
+    @staticmethod
+    def _symbol_matches(item: dict[str, Any], symbol: str) -> bool:
+        t_sym = (symbol or "").strip().upper()
+        if not t_sym or t_sym == "UNKNOWN":
+            return True
+        i_sym = str(item.get("symbol", "")).strip().upper()
+        return not i_sym or i_sym == t_sym
+
     @classmethod
-    def _extract_raw_bars(cls, raw: Any) -> list[dict[str, Any]]:
+    def _extract_raw_bars(cls, raw: Any, symbol: str = "") -> list[dict[str, Any]]:
         raw = cls._unwrap_data(raw)
         if raw is None:
             return []
         if isinstance(raw, list):
             return raw
         if isinstance(raw, dict):
+            if not cls._symbol_matches(raw, symbol):
+                return []
             for key in ("bars", "historicals", "data_points", "candles"):
                 if isinstance(raw.get(key), list):
                     return raw[key]
             results = raw.get("results")
             if isinstance(results, list) and results:
+                t_sym = (symbol or "").strip().upper()
+                if t_sym and t_sym != "UNKNOWN":
+                    for item in results:
+                        if isinstance(item, dict) and str(item.get("symbol", "")).strip().upper() == t_sym:
+                            for key in ("bars", "historicals", "data_points"):
+                                if isinstance(item.get(key), list):
+                                    return item[key]
                 first = results[0]
-                if isinstance(first, dict):
+                if isinstance(first, dict) and cls._symbol_matches(first, symbol):
                     for key in ("bars", "historicals", "data_points"):
                         if isinstance(first.get(key), list):
                             return first[key]
+                return []
             # Map of symbol -> bars list (from Robinhood MCP multi-symbol response)
-            for val in raw.values():
+            t_sym = (symbol or "").strip().upper()
+            for k, val in raw.items():
+                k_up = str(k).strip().upper()
+                if t_sym and t_sym != "UNKNOWN" and k_up.isalpha() and k_up not in ("BARS", "HISTORICALS", "DATA", "RESULTS") and k_up != t_sym:
+                    continue
                 if isinstance(val, list) and val and isinstance(val[0], dict):
                     return val
-                if isinstance(val, dict):
+                if isinstance(val, dict) and cls._symbol_matches(val, symbol):
                     for key in ("bars", "historicals"):
                         if isinstance(val.get(key), list):
                             return val[key]
@@ -211,28 +233,42 @@ class RobinhoodMarketDataAdapter:
         )
 
     @classmethod
-    def _normalize_quote(cls, raw_quote: Any) -> dict[str, Any] | None:
+    def _normalize_quote(cls, raw_quote: Any, symbol: str = "") -> dict[str, Any] | None:
         raw_quote = cls._unwrap_data(raw_quote)
         if not isinstance(raw_quote, dict):
             return None
         if isinstance(raw_quote.get("results"), list) and raw_quote["results"]:
+            t_sym = (symbol or "").strip().upper()
+            if t_sym and t_sym != "UNKNOWN":
+                for item in raw_quote["results"]:
+                    if isinstance(item, dict):
+                        q_cand = item.get("quote", item) if isinstance(item.get("quote", item), dict) else item
+                        if str(item.get("symbol", q_cand.get("symbol", ""))).strip().upper() == t_sym:
+                            return q_cand
             first = raw_quote["results"][0]
             if isinstance(first, dict):
                 q = first.get("quote", first)
-                if isinstance(q, dict):
+                if isinstance(q, dict) and cls._symbol_matches(first, symbol) and cls._symbol_matches(q, symbol):
                     return q
-        return raw_quote
+            return None
+        return raw_quote if cls._symbol_matches(raw_quote, symbol) else None
 
     @classmethod
-    def _normalize_fundamentals(cls, raw_fund: Any) -> dict[str, Any] | None:
+    def _normalize_fundamentals(cls, raw_fund: Any, symbol: str = "") -> dict[str, Any] | None:
         raw_fund = cls._unwrap_data(raw_fund)
         if not isinstance(raw_fund, dict):
             return None
         if isinstance(raw_fund.get("results"), list) and raw_fund["results"]:
+            t_sym = (symbol or "").strip().upper()
+            if t_sym and t_sym != "UNKNOWN":
+                for item in raw_fund["results"]:
+                    if isinstance(item, dict) and str(item.get("symbol", "")).strip().upper() == t_sym:
+                        return item
             first = raw_fund["results"][0]
-            if isinstance(first, dict):
+            if isinstance(first, dict) and cls._symbol_matches(first, symbol):
                 return first
-        return raw_fund
+            return None
+        return raw_fund if cls._symbol_matches(raw_fund, symbol) else None
 
     @staticmethod
     def _latest_quote_price_and_ts(quote: dict[str, Any]) -> tuple[float, str]:
@@ -299,20 +335,37 @@ class RobinhoodMarketDataAdapter:
         return bars
 
     @classmethod
-    def _parse_l2_book(cls, raw_l2: dict[str, Any] | None, spot: float) -> L2OrderBookSnapshot | None:
+    def _parse_l2_book(cls, raw_l2: dict[str, Any] | None, spot: float, symbol: str = "") -> L2OrderBookSnapshot | None:
         raw_l2 = cls._unwrap_data(raw_l2)
         if not isinstance(raw_l2, dict) or spot <= 0:
             return None
         if isinstance(raw_l2.get("books"), list) and raw_l2["books"]:
-            raw_l2 = raw_l2["books"][0]
-        if not isinstance(raw_l2, dict):
+            t_sym = (symbol or "").strip().upper()
+            matched_book = None
+            if t_sym and t_sym != "UNKNOWN":
+                for b in raw_l2["books"]:
+                    if isinstance(b, dict) and str(b.get("symbol", "")).strip().upper() == t_sym:
+                        matched_book = b
+                        break
+            if matched_book is not None:
+                raw_l2 = matched_book
+            elif isinstance(raw_l2["books"][0], dict) and cls._symbol_matches(raw_l2["books"][0], symbol):
+                raw_l2 = raw_l2["books"][0]
+            else:
+                return None
+        if not isinstance(raw_l2, dict) or not cls._symbol_matches(raw_l2, symbol):
             return None
 
-        def _extract_side(entries: Any, side: str) -> tuple[list[L2Wall], float]:
-            walls: list[L2Wall] = []
+        def _extract_side(entries: Any, side: str) -> tuple[list[L2Wall], list[L2Wall], int, int, float, float, float, float]:
+            all_walls: list[L2Wall] = []
+            total_levels = 0
+            near_levels = 0
+            total_shares = 0.0
+            near_shares = 0.0
+            total_usd = 0.0
             near_usd = 0.0
             if not isinstance(entries, list):
-                return walls, near_usd
+                return [], [], total_levels, near_levels, total_shares, near_shares, total_usd, near_usd
             for e in entries:
                 if not isinstance(e, dict):
                     continue
@@ -321,33 +374,87 @@ class RobinhoodMarketDataAdapter:
                 if price <= 0 or shares <= 0:
                     continue
                 notional = _to_float(e.get("notional_usd"), price * shares)
+                total_levels += 1
+                total_shares += shares
+                total_usd += notional
                 if abs(price - spot) / spot <= 0.15:
+                    near_levels += 1
+                    near_shares += shares
                     near_usd += notional
-                walls.append(L2Wall(price=price, shares=shares, notional_usd=notional, side=side))
-            walls.sort(key=lambda w: w.notional_usd, reverse=True)
-            return walls[:15], near_usd
+                all_walls.append(L2Wall(price=price, shares=shares, notional_usd=notional, side=side))
+            top_walls = sorted(all_walls, key=lambda w: w.notional_usd, reverse=True)[:15]
+            return top_walls, all_walls, total_levels, near_levels, total_shares, near_shares, total_usd, near_usd
 
         bids_raw = raw_l2.get("bids", raw_l2.get("bid_walls", []))
         asks_raw = raw_l2.get("asks", raw_l2.get("ask_walls", []))
-        bid_walls, near_bid = _extract_side(bids_raw, "bid")
-        ask_walls, near_ask = _extract_side(asks_raw, "ask")
+        (
+            bid_walls,
+            all_bids,
+            total_bid_levels,
+            near_bid_levels,
+            total_bid_shares,
+            near_bid_shares,
+            total_bid_usd,
+            near_bid,
+        ) = _extract_side(bids_raw, "bid")
+        (
+            ask_walls,
+            all_asks,
+            total_ask_levels,
+            near_ask_levels,
+            total_ask_shares,
+            near_ask_shares,
+            total_ask_usd,
+            near_ask,
+        ) = _extract_side(asks_raw, "ask")
         near_bid = _to_float(raw_l2.get("near_bid_usd"), near_bid)
         near_ask = _to_float(raw_l2.get("near_ask_usd"), near_ask)
+        captured_at = str(raw_l2.get("updated_at", raw_l2.get("captured_at", "")))
         return L2OrderBookSnapshot(
             spot=spot,
             bid_walls=tuple(bid_walls),
             ask_walls=tuple(ask_walls),
             near_bid_usd=near_bid,
             near_ask_usd=near_ask,
+            total_bid_levels=total_bid_levels,
+            total_ask_levels=total_ask_levels,
+            near_bid_levels=near_bid_levels,
+            near_ask_levels=near_ask_levels,
+            total_bid_shares=total_bid_shares,
+            total_ask_shares=total_ask_shares,
+            near_bid_shares=near_bid_shares,
+            near_ask_shares=near_ask_shares,
+            total_bid_usd=total_bid_usd,
+            total_ask_usd=total_ask_usd,
+            all_bids=tuple(all_bids),
+            all_asks=tuple(all_asks),
+            captured_at=captured_at,
         )
+
+    @classmethod
+    def parse_l2_history(
+        cls, raw_history: Any, spot: float, symbol: str = ""
+    ) -> tuple[L2OrderBookSnapshot, ...]:
+        """Normalizes a chronological sequence of prior raw L2 snapshots for liquidity-over-time tracking."""
+        if not isinstance(raw_history, (list, tuple)) or spot <= 0:
+            return ()
+        snaps: list[L2OrderBookSnapshot] = []
+        for item in raw_history:
+            if isinstance(item, L2OrderBookSnapshot):
+                snaps.append(item)
+            elif isinstance(item, dict):
+                snap = cls._parse_l2_book(item, spot, symbol=symbol)
+                if snap is not None:
+                    snaps.append(snap)
+        return tuple(snaps)
 
     def build_series_bundle(
         self, payload: dict[str, Any]
     ) -> tuple[str, str, float, float | None, dict[Timeframe, TimeframeSeries], L2OrderBookSnapshot | None]:
         symbol = str(payload.get("symbol", "UNKNOWN")).upper()
         as_of = str(payload.get("as_of", datetime.now(timezone.utc).isoformat()))
-        quote = self._normalize_quote(payload.get("quote"))
-        fundamentals = self._normalize_fundamentals(payload.get("fundamentals"))
+        quote = self._normalize_quote(payload.get("quote"), symbol=symbol)
+        fundamentals = self._normalize_fundamentals(payload.get("fundamentals"), symbol=symbol)
 
         tf_map = {
             Timeframe.DAILY: payload.get("daily", payload.get("day", payload.get("1D"))),
@@ -357,7 +464,7 @@ class RobinhoodMarketDataAdapter:
 
         series_dict: dict[Timeframe, TimeframeSeries] = {}
         for tf, raw_tf in tf_map.items():
-            raw_list = self._extract_raw_bars(raw_tf)
+            raw_list = self._extract_raw_bars(raw_tf, symbol=symbol)
             parsed = [b for item in raw_list if (b := self._parse_bar(item)) is not None]
             parsed = self._maybe_append_live_bar(parsed, quote, fundamentals, tf)
             if parsed:
@@ -383,5 +490,5 @@ class RobinhoodMarketDataAdapter:
             if mcap > 0 and shs > 0:
                 market_value = mcap / shs
 
-        l2_book = self._parse_l2_book(payload.get("l2_book"), live_price)
+        l2_book = self._parse_l2_book(payload.get("l2_book"), live_price, symbol=symbol)
         return symbol, as_of, live_price, market_value, series_dict, l2_book

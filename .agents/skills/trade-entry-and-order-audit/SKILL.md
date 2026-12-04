@@ -38,6 +38,8 @@ Execute these **4 Sequential Gates** before recommending or placing any buy, sel
   * [mandatory_great_company_wrong_price_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_great_company_wrong_price_rule.md)
   * [mandatory_friday_pre_catalyst_degrossing_and_s1_trap_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_friday_pre_catalyst_degrossing_and_s1_trap_rule.md)
   * [headline_spike_fade_and_dynamic_harvest_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/headline_spike_fade_and_dynamic_harvest_rule.md)
+  * [mandatory_pre_sell_momentum_and_breakeven_exit_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_pre_sell_momentum_and_breakeven_exit_rule.md)
+  * [mandatory_5day_rvol_footprint_and_green_points_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_5day_rvol_footprint_and_green_points_rule.md)
   * [mandatory_dual_scenario_technical_matrix_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_dual_scenario_technical_matrix_rule.md)
   * [mandatory_retail_trap_and_stop_hunt_protection_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_retail_trap_and_stop_hunt_protection_rule.md)
   * [best_stocks_roster_and_entry_timing_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/best_stocks_roster_and_entry_timing_rule.md)
@@ -49,7 +51,8 @@ Execute these **4 Sequential Gates** before recommending or placing any buy, sel
   * [mandatory_agentic_investment_rules.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_agentic_investment_rules.md)
   * [7_risk_management_principles_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/7_risk_management_principles_rule.md)
 
-## Optional On-Demand Module: 15-Section Stock Investment Checklist (New Stock Investments Only)
-* **Strict On-Demand Scope:** Invoke **ONLY** when the user explicitly wants to evaluate a stock to invest in (e.g., `"I want to invest in [TICKER]"`, `"run the Stock Investment Checklist"`). **SKIP completely** on daily regular market updates, quick news checks, or routine order checks.
-* Linked Rule:
+## Optional On-Demand Modules (Run STRICTLY When Explicitly Requested by User — NEVER by Default)
+* **Strict On-Demand Scope:** Invoke these rules **ONLY** when the user explicitly requests them by name (e.g., `"run the Stock investment and profit-taking checklist on [TICKER]"` or `"run the 15-Section Stock Investment Checklist on [TICKER]"`). **SKIP completely** by default on standard charts, daily market updates, quick news checks, or routine order checks.
+* Linked On-Demand Rules:
+  * [mandatory_stock_investment_and_profit_taking_checklist_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_stock_investment_and_profit_taking_checklist_rule.md)
   * [stock_investment_checklist_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/stock_investment_checklist_rule.md)

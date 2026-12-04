@@ -32,7 +32,8 @@ Before outputting **any** stock analysis or investment plan, the assistant **MUS
 * **What Must Be Verified & Stated:**
   1. **Top-Tier Wire Scoops:** Any breaking Reuters, Bloomberg, WSJ, or FT investigative pieces over the last 24–48 hours.
   2. **Wall Street Analyst Actions Today:** Did any investment bank raise or cut its price target or rating today?
-  3. **Today & 72-Hour Earnings Contagion:** Does the stock or its direct competitor (`CRWV` <-> `NBIS`) report earnings today or within 72 hours?
+  3. **Today & 72-Hour Earnings Contagion:** Does the stock or its direct competitor/ecosystem peer (`CRWV` <-> `NBIS`, `MRVL`/`CRDO` -> `NVDA`/`AVGO`) report earnings today or within 72 hours?
+  4. **Major Same-Day Sector Conferences, Congressional Hearings & Ex-Div Dates:** Check whether major industry conferences (`NVIDIA GTC`, `AWS re:Invent`, `CES`, `Computex`), Capitol Hill / regulatory hearings, or upcoming ex-dividend dates fall today or within 72 hours — and pass them into the chart engine's `micro_events` and `macro_events` payload arrays so the interactive chart renders predictive **If Good / If Bad** price paths (`MicroMacroCatalystPredictor`).
 
 ### Query C: 🛡️ Adversarial, Regulatory, Export-Control & Supply-Chain Sweep
 * **Search Pattern:** `"[Company Name]" OR "[TICKER]" export China military DOJ SEC investigation lawsuit delay Reuters [Current Month Year]`

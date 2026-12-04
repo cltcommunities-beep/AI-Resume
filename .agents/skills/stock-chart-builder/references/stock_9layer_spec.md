@@ -35,34 +35,32 @@ Before writing any chart HTML, execute ALL live data fetches (zero static memory
 * **Separation of Concerns Mandate (No Bloated Banners in Chart):** Bloated top banners (Row 0 Red Alert/Cash Vault/Weather box, Row 1B Market Value banner, and Row 2B Target Slider & Presets) are **EXCLUDED from the chart UI**. They clutter the canvas and cause template leaks. Their data (Market Weather Light, Inflation Trinity, Macro Calendar Gate, and Valuation) is delivered directly in the written executive text report.
 
 ### Row 1 — Header Bar
-* **Left:** `[TICKER]` badge + **4 Timeframe Buttons** (`● Today (5m)`, `2D (Prior+Today)`, `1D Daily (46d)`, `1W Weekly (52w)`) + live price/change/session timestamp.
+* **Left:** `[TICKER]` badge + **4 Clean Timeframe Buttons (`<= 6M` Cockpit Standard)** (`TODAY (5m)`, `1M (~22d)`, `3M (~63d)`, `6M (126d)`) + live price/change/session timestamp + RVOL & R:R header badges.
 * **Right:** `role="tablist"` with **`Chart`**, **`Simple 4-Step Graph`**, **`4-Step Explanation`** + `🌓` toggle.
 
 ### Row 2 — Contextual Controls & Live Coach Strip (`#ctrlStrip`, `#coachStrip`)
-* Clean overlay toggles (VWAP & Moving Averages, Support Floors & Ask Walls, Target Line & Cones) without hardcoded prices in label strings.
-* Synchronized Coach Strip (`#coachStrip`) above the canvas illuminates dynamically in Red/Green/Amber matching the hovered right-axis pill.
+* Clean overlay toggles (`Gold Neckline`, `R:R Box`, `TV Rays & Channels`, `70-Pattern Overlay`, `L2 Bid Floor & Counts`, `20/50/200-SMA`, `VWAP (Today)`, `⚠️ Gaps & Events`) without hardcoded prices in label strings.
+* Compact inline status strips inside `#ctrlStrip` (ZERO Row 0 bloat): **4-Pillar Big Formula**, **Entry Score (`3/3`) & R:R Eligibility Gate**, **🔮 Catalyst Predictor (Micro + Macro If/Then + Live Options Telemetry + 12M Open Gaps badge)**, **Live L2 Counts**, and **Synchronized `#coachStrip`**.
 
 ### Row 3 — The 3 Interactive Views (`#viewA`, `#viewB`, `#viewC`)
-1. **View A (`#mainCanvas`, `padR = 176`):**
-   * Intraday OVN/PRE/RTH shading, VWAP, Classic Pivot, 52W Low/High, `9:30–9:45 AM` `BAN` Strip, `9:45–10:30 AM` `WIN` Strip, Options Cones.
+1. **View A (`#mainCanvas`, `padR = 154`):**
+   * Intraday VWAP, `9:30–9:45 AM` `BAN` / `9:45–10:30 AM` `WIN` guidance, **Canvas Vertical Event Markers (`FOMC`, `NFP`, `CPI`, `HEARING`, `EARN`)**, **12M Unfilled Open Gaps** shaded magnet bands, **Live Options Expected Move Forecast Cone**, and **Floor-Anchor Scaling** on `TODAY` (keeping nearest `S1` Bid Floor & `R1` Ask Wall visible).
    * **Mandatory Support Floors (S1 / S2 / S3) & Live Robinhood L2 Bid Floor Engine:**
-     - **Robinhood Live L2 Bid Floor:** Directly queried from Robinhood MCP `get_equity_price_book`. Identified as the largest resting bid cluster (e.g., `NBIS: $100.00 (18,020 shs)`), rendered as a distinct green horizontal bid shelf with exact share size and dollar depth, with a dedicated right-axis pill (e.g., `$100.0 L2 BID (18.0k)`).
-     - **S1 Structural Floor:** First major structural support floor below price (e.g., breakout retest shelf or previous pivot). Rendered as horizontal line + pill: e.g., `$89.0 S1 FLOOR`.
-     - **S2 Major Floor:** Major structural support floor (e.g., previous session low, 0.618 Fib Golden Pocket). Rendered as horizontal line + pill: e.g., `$80.7 S2 FLOOR`.
-     - **S3 Macro Capitulation Floor:** Deep baseline support floor (e.g., 52-Week double bottom low). Rendered as horizontal line + pill: e.g., `$73.5 S3 FLOOR`.
-   * **Always-On Purple Target Line Law (`★ $XX.XX`):** Drawn horizontally across `py(targetPrice)` when in `[minP, maxP]`, OR pinned cleanly along top (`▲ ★ TARGET ...`) / bottom (`▼ ★ TARGET ...`) when off zoom.
-   * **Zero-Overlap Axes & Direct Pill-Hover Engine:** `relaxPills(pills, 15.0, padT + 7, padT + ch - 5)`, zero collisions. Hovering any pill on the right y-axis reveals instant pointer action card (`actionHeader`, `actionTake`, depth, and action badge).
-2. **View B (`#storyCanvas`):** 4-Step graphical curve (`1->4`), S1/S2/S3 floor & gap zones, Purple Target Line + cone, `#storyCap`.
-3. **View C (`#viewC`):** `2x2` plain-English cards with `Show Graph ->` buttons, Layer 7 Corporate Events, Layer 8 Risk Ticket, Layer 9 Competitor Matrix (`3–5` peers), and `🧸 Simple Kid-Level Summary`.
+     - **Robinhood Live L2 Bid Floor:** Directly queried from Robinhood MCP `get_equity_price_book`, scored across 6 institutional factors (Bid Qty, Competing Asks, Imbalance, Concentration, `ΔL2`, Historical Bounce Reaction), and rendered with exact share size and dollar depth.
+     - **S1 / S2 / S3 Floors:** Structural support floors rendered as horizontal lines + interactive right-axis hover pills.
+   * **Always-On Purple Target Line Law (`★ $XX.XX`):** Drawn horizontally across `yFor(targetPrice)` when in `[minP, maxP]`, OR pinned cleanly along top (`▲ ★ TARGET $XX.XX`) / bottom (`▼ ★ TARGET $XX.XX`) when off zoom.
+   * **Zero-Overlap Axes & Direct Pill-Hover Engine:** Collision-avoided right-axis pills (`lastRenderedPills`). Hovering any pill reveals instant action callout card and updates `#coachStrip`.
+2. **View B (`#storyCanvas`):** 4-Step graphical curve (`1->4`), S1/S2/S3 floor & gap zones, `#storyCap`.
+3. **View C (`#viewC`):** `2x2` plain-English cards with `Show Graph ->` buttons, 6-Factor S1/S2/S3 Support Scorecard, 12-Factor Market Validation Card (live Options Flow), Layer 7 Corporate Events + Catalyst Forecast, Layer 8 Risk Ticket, Layer 9 Competitor Matrix (`3–5` peers), and `🧸 Simple Kid-Level Summary`.
 
 ### Row 4 — Masked Account `••••3782` Footer Strip
-* Holdings/realized P&L + Buying Power + `0DTE` range + Open Gaps + `52W Range`.
+* Holdings/unrealized P&L + Buying Power + Live L2 Summary + S1/S2/S3 + Wall St Market Value.
 
 ---
 
-## 🔒 Zero-Missing-Data, 6-Zone L2 & Direct Pill-Hover Parity
+## 🔒 Zero-Missing-Data, Clean-Cockpit L2 & Direct Pill-Hover Parity
 
-* **6-Zone L2 Parity:** Display exact Bid/Ask shares + `$M` dollar depth + total Bid/Ask level counts across: `(1) Row 0 Banner`, `(2) Row 2 HUD`, `(3) Row 2B Presets`, `(4) Row 3 Checkbox`, `(5) View A ALL 4 TFs` (never omit Bid/Support pills on `1D`/`1W`), and `(6) View B & C`. When reporting prior-session lows (like Friday `$80.67`) separately from live L2 bids, label them transparently (e.g., `$80.7 FRI LOW / $79 BASE`) so live L2 bids and historical lows are never conflated.
+* **Clean-Cockpit L2 Parity (No Row 0 Bloat):** Display exact Bid/Ask shares + `$M` dollar depth + total Bid/Ask level counts across `#l2CountStrip` (Row 2), `#mainCanvas` Top-Left HUD & Right-Axis Pills (ALL 4 TFs), View B header badge, View C Live L2 Walls Card, and Row 4 Footer. Never conflate historical session lows with live L2 bids.
 * **Direct Pill-Hover Engine:** Track `mousemove` across right y-axis padding (`pxLeft - 10` to `rect.width`). Hovering highlights the pill, renders a pointer callout card (`Header`, `Depth`, `👉 EXACT ACTION`), and updates `#coachStrip`.
 
 ---

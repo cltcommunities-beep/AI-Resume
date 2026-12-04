@@ -123,13 +123,12 @@ Pills and canvas badges must never display ambiguous or unquantified labels alon
 
 ---
 
-## 🛡️ 6. Zero-Missing-Data Anti-Loss Audit Checklist
+## 🛡️ 6. Zero-Missing-Data Anti-Loss Audit Checklist (Clean 4-Row Cockpit Standard)
 
-Before embedding any chart, run this strict zero-missing-data checklist:
-1. [ ] **12-Month Gaps Audit:** Verified exact count of unfilled Lower Gaps vs. Upper Gaps (confirm if 0 lower gaps exist).
-2. [ ] **L2 Depth Parity:** Exact shares, dollar values ($M), and total level counts present in Row 0, Row 2 HUD, canvas badges, and right-axis pills.
-3. [ ] **Explicit Ask Wall Labeling:** Pill on right axis says **`ASK WALL ($XM)`** (never generic gap label alone).
-4. [ ] **Direct Pill-Hover Interaction:** Verified `lastRenderedPills` tracks pill hitboxes and renders callout cards on mousemove.
-5. [ ] **Macro Calendar Gate Pill:** Row 0 displays the next Tier-1/2 event with T-minus countdown and Gate State (`🟠 PRE-EVENT`, etc.).
-6. [ ] **Inflation Trinity Strip:** Row 0 displays PPI, CPI, Core PCE actuals and forward valuation multiple impact.
-7. [ ] **Syntax & Sandbox Verification:** Validated via macOS JavaScriptCore (`jsc`) with **Exit Code 0**.
+Before embedding any chart, verify this strict zero-missing-data checklist (keeping bloated Row 0/1B/2B banners OUT of the HTML chart and in the companion written report):
+1. [ ] **12-Month Open Gaps Audit:** Programmatically scanned and rendered via `OPEN_GAPS` (`#openGapsBadge` + toggleable `#chkGaps` translucent bands on canvas).
+2. [ ] **L2 Depth Parity:** Exact shares, dollar values (`$M`), and total level counts present in `#l2CountStrip` (Row 2), View A canvas HUD, right-axis pills, View C L2 Card, and Row 4 Footer.
+3. [ ] **Explicit Ask Wall & Bid Floor Labeling + Floor-Anchor Scaling:** Pills name explicit `$M`/share walls; `TODAY` intraday scaling anchors `S1` Bid Floor & nearest `R1` Ask Wall inside `[minP, maxP]` (within `12%` of spot), and off-zoom targets pin cleanly (`▲/▼ ★ TARGET`).
+4. [ ] **Direct Pill-Hover Interaction:** Verified `lastRenderedPills` tracks pill hitboxes and updates callout cards + `#coachStrip` on `mousemove`.
+5. [ ] **Macro & Micro Catalyst Markers + Options Telemetry:** Compact `#catalystPredictorStrip` + dashed vertical `CALENDAR_MARKERS` on View A canvas + live `OPTIONS_TELEMETRY` (`IV Rank`, `Front/Back IV`, `Put/Call`, `Expected Move Cone`) whenever supplied. *(Full Weather Box, Macro Calendar Gate Table, and Inflation Trinity live cleanly in the written report — never as Row 0 chart bloat.)*
+6. [ ] **Syntax & Sandbox Verification:** Validated via `validate_chart_contract.py` (`8/8 PASS`) and macOS JavaScriptCore (`jsc`) with **Exit Code 0**.
