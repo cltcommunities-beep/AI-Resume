@@ -17,7 +17,7 @@ description: >-
 ---
 
 ## 🛑 1. Core Prohibitions (Non-Negotiable Across Every Chart)
-* **NEVER** reuse residual text, slider bounds, narrative copy, or prices from a prior stock template (e.g., `BE` inside `NBIS`). Every variable, label, pill dictionary, preset, and card must originate 100% from the target ticker's fresh live bundle.
+* **NEVER** reuse residual text, slider bounds, narrative copy, or prices from a prior stock template (e.g., `[FOREIGN_TICKER]` inside `[TARGET_TICKER]`). Every variable, label, pill dictionary, preset, and card must originate 100% from the target ticker's fresh live bundle.
 * **NEVER** strip any of the **4 Clean Timeframe Tabs** (`TODAY (5m)`, `1M (~22d)`, `3M (~63d)`, `6M (126d)`) or **3 View Tabs** (`Chart`, `Simple 4-Step Graph`, `4-Step Explanation`).
 * **NEVER** let the **Purple Dashed Target Line (`★ $XX.XX`)** vanish on zoomed intraday tabs (pin at top/bottom edge with `▲/▼` badge when out of range).
 * **NEVER** invent OHLC bars, VWAPs, or options IV; ingest live Robinhood MCP + 3 orthogonal web searches in the current turn.

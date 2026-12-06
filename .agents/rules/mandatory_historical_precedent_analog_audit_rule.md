@@ -27,9 +27,9 @@ Whenever a corporate governance or regulatory shock hits, classify it into one o
 
 | Archetype | Historical Precedent Pattern | Typical Price Behavior | What Marked the Real Bottom |
 | :--- | :--- | :--- | :--- |
-| **A. Clean, Instant CEO Succession** | Personal/HR policy exit with **immediate, credible successor** & intact guidance (`INTC` Krzanich Jun 2018, `TXN` Crutcher Jul 2018, `MCD` Easterbrook Nov 2019) | Shallow Day-1 hit (**`-1.5%` to `-2.7%`**); stabilizes within days | Pre-packaged succession + "unrelated to financials/strategy" Board guarantee |
-| **B. Messy Ouster of Visionary CEO / Board War** | Abrupt exit or **public board deadlock over irreplaceable founder/CEO** without an obvious replacement (`HPQ` Mark Hurd Aug 2010) | Violent Day-1 AH/open drop (**`-7.4%` to `-10%`**), cascading to **`~-15%`** over subsequent sessions | Final Board resolution + clarity on permanent operational leadership |
-| **C. Governance + Washington / Subpoena Storm** | Executive/data scandal **plus Congressional hearings, DOJ/FBI/SEC escalation, or export policy risk** (`META` Cambridge Analytica Mar–May 2018) | Deep multi-week sell-off (**`-20%` to `-25%+`** off pre-crisis highs) while leaks keep compounding | **Both** steady testimony/hearings **AND** hard next-quarter earnings/growth proof |
+| **A. Clean, Instant CEO Succession** | Personal/HR policy exit at a major Fortune 500 leader with **immediate, credible successor** & intact guidance *(pull 3+ verified historical analogs live via `search_web`)* | Shallow Day-1 hit (**`-1.5%` to `-2.7%`**); stabilizes within days | Pre-packaged succession + "unrelated to financials/strategy" Board guarantee |
+| **B. Messy Ouster of Visionary CEO / Board War** | Abrupt exit or **public board deadlock over irreplaceable founder/CEO** without an obvious replacement *(pull verified historical analogs live via `search_web`)* | Violent Day-1 AH/open drop (**`-7.4%` to `-10%`**), cascading to **`~-15%`** over subsequent sessions | Final Board resolution + clarity on permanent operational leadership |
+| **C. Governance + Washington / Subpoena Storm** | Executive/data scandal **plus Congressional hearings, DOJ/FBI/SEC escalation, or export policy risk** *(pull verified historical analogs live via `search_web`)* | Deep multi-week sell-off (**`-20%` to `-25%+`** off pre-crisis highs) while leaks keep compounding | **Both** steady testimony/hearings **AND** hard next-quarter earnings/growth proof |
 
 ---
 

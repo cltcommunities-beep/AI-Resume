@@ -10,14 +10,14 @@ This rule governs all stock analyses, valuation audits, trade setups, and portfo
 ## The 12 Institutional Standards
 
 ### 1. Mandatory Executive Opening Bell Portfolio Readiness Table (PRIORITY MANDATORY)
-- **MANDATORY:** For EVERY stock analyzed, the response MUST include the **Executive Opening Bell Portfolio Readiness Table** featuring ALL 17 mandatory columns (🏷️ 🚀 🛡️ 🏦 💳 🏗️ 📜 🧮 🏆 <ctrl42> 🟢 🔴 📜 📈 🛡️ 🎯 📊) including Column 15: 🛡️ **Risk Management Principles Compliance (Score, Position Size & Recommended Buy Directives)**!
+- **MANDATORY:** For EVERY stock analyzed, the response MUST include the **Executive Opening Bell Portfolio Readiness Table** featuring ALL 17 mandatory columns (🏷️ 🚀 🛡️ 🏦 💳 🏗️ 📜 🧮 🏆 ⚖️ 🟢 🔴 📜 📈 🛡️ 🎯 📊) including Column 15: 🛡️ **Risk Management Principles Compliance (Score, Position Size & Recommended Buy Directives)**!
 
 ### 2. S1, S2, and S3 Technical Candle Support Floor Audit
 - Every stock MUST explicitly detail 3 distinct technical candle support levels in Column 3 (S1 50 SMA, S2 100 SMA, S3 200 SMA).
 
 ### 3. 7 Golden Institutional Risk Management Principles & Stop Loss Buffer
-- Recommended Buy is placed AT the S1 support floor (e.g. `$53.33`).
-- Stop Loss is placed **-2% to -3% BELOW S1** (e.g. `$51.80`) to provide breathing room and avoid getting stopped out by false intra-day 1-cent spikes!
+- Recommended Buy is placed AT the S1/S2 support floor (e.g., `[Live S1/S2 Floor]`).
+- Stop Loss is placed **-2% to -3% BELOW support** (e.g., `[Live Support Floor - 2.5%]`) to provide breathing room and avoid getting stopped out by false intra-day 1-cent spikes!
 
 ### 4. Mandatory Dual Future Surplus Tracking
 - **Formula 1 (Prepayments):** `(New Cash in Bank + Upfront Prepayments) - Total Corporate Debt`
@@ -30,12 +30,12 @@ This rule governs all stock analyses, valuation audits, trade setups, and portfo
 - Audit total SEC authorized shares vs issued shares outstanding to measure the exact **Unissued Authorized Shares Remaining** for future dilution capacity warning.
 
 ### 7. Pre-Paid Contracts & Upfront Cash Inflows Verification
-- Audit whether companies hold **Upfront Customer Pre-Paid Contracts vs Total Contract Backlog Values** (e.g. `NBIS` $9.0B pre-paid / $19.4B total backlog, `GOOG` $18.5B pre-paid / $106B total backlog).
+- Audit whether companies hold **Upfront Customer Pre-Paid Contracts vs Total Contract Backlog Values** (e.g., verified upfront customer deposits and pre-paid RPO balances compared against total multi-year backlog in the latest 10-Q/10-K).
 
 ### 8. Priority FCF & New Cash in Bank Solvency Runway Rule
 - **FCF Formula:** `FCF = CFO - CapEx`
 - **New Cash in Bank Formula:** `New Cash in Bank = Old Cash in Bank + FCF`
-- **Safety Zone:** 🟢 **SAFE ZONE (4+ Years Runway)** vs 🔴 **HIGH RISK (Near $0 Cash + Neg FCF)**.
+- **Safety Zone:** 🟢 **SAFE ZONE (4+ Years Runway)** vs 🔴 **HIGH RISK (Near `$0` Cash + Neg FCF)**.
 
 ### 9. Mandatory Visual Emoji Icons for Every Table Column
 - **MANDATORY:** Every table column header MUST feature a distinct, vibrant visual emoji icon to highlight key metrics instantly.

@@ -6,7 +6,7 @@ description: Mandatory Always-On All-Robinhood-MCP Market Prediction, Downside R
 # 🧭 MANDATORY ALWAYS-ON RULE: ALL-ROBINHOOD-MCP MARKET PREDICTION DATA, INTEREST-RATE "BIG GAME" AUDIT & DOWNSIDE RISK HUD STANDARD
 
 ## 🛑 Executive Directive (Applies to EVERY Stock Analysis, Trap Check, Order Audit & Visual Chart — Never Miss!)
-Looking at stock candlesticks or headlines alone hides institutional rate, bond, options, and order-book games. On Friday, Nov 13, `NVT` looked steady at `$116.00`, yet `10Y` yields (`> 5.0%`), elevated `VIX`/`IV Rank` fear, and a lower open gap pulled it straight down. Conversely, on Friday, Nov 20 (`11:06 AM ET`), `UMich` 1Y inflation plunged (`4.7% → 3.7%`), `10Y` yields fell below `5%` (`4.97%`, `TLT +1.06%`), and `CME FedWatch` priced only `3%–5%` odds of a `50 bps` shock hike — yet Monthly OpEx flushed `NVDA` into `$136.71` right above `$59.4M` (`$135`) and `$62.0M` (`$130`) resting Level-2 Bid Walls!
+Looking at stock candlesticks or headlines alone hides institutional rate, bond, options, and order-book games. A stock can look steady on the surface while `10Y` yields (`> 5.0%`), elevated `VIX`/`IV Rank` fear, and a lower open gap pull it straight down. Conversely, during Monthly OpEx or headline shakeouts, inflation expectations can cool, `10Y` yields can dip below `5%` with `TLT` rallying, and `CME FedWatch` can price minimal shock-hike odds—even as OpEx flushes a quality leader straight into multi-million-dollar resting Level-2 Bid Walls!
 
 Therefore, on **EVERY stock analysis, market-trap check, portfolio/order review, AND interactive visual chart (`<agent-embed>`)**, the assistant **MUST UNCONDITIONALLY** pull and cross-check **ALL live Robinhood MCP prediction feeds** AND **live Prediction Markets / Interest-Rate Data** before giving any verdict or rendering any chart.
 
@@ -47,7 +47,7 @@ Because Robinhood MCP does not yet expose a direct event-contract tool for **Rob
    * **Trap B (OpEx / Headline Shakeout Panic Trap):** Media screams "shock hike" while **`UMich`/inflation prints cool, `10Y` falls `< 5.0%`, `TLT` rallies `+1%+`, `FedWatch` prices `< 10%` shock odds**, AND **giant RTH Level-2 Bid Walls stack right underneath oversold quality (`RSI < 25`)** → **SHAKEOUT! Refuse to panic-sell profitable leaders into institutional buy walls (keep `$0.00` new buys until fixed binary dates clear).**
 
 ### 🔒 1C. Mandatory Zero-Missing-Data 10-Category Parity Gate & Live L2 Wall Table Mandate
-**Iron Rule (Never Miss Data on ANY Stock Analysis):** Every single stock analysis, chart delivery, or comparison MUST maintain **100% data parity** across all stocks (e.g., `AMD` must never omit Bid shares, `$M` values, level counts, or tables that were shown on `NVDA`). Before finishing any analysis, verify **ALL 10 Mandatory Data Categories** are explicitly rendered (if an API field is genuinely unavailable, state `"N/A — API unavailable"` rather than silently skipping it):
+**Iron Rule (Never Miss Data on ANY Stock Analysis):** Every single stock analysis, chart delivery, or comparison MUST maintain **100% data parity** across all stocks (e.g., `[TICKER B]` must never omit Bid shares, `$M` values, level counts, or tables that were shown on `[TICKER A]`). Before finishing any analysis, verify **ALL 10 Mandatory Data Categories** are explicitly rendered (if an API field is genuinely unavailable, state `"N/A — API unavailable"` rather than silently skipping it):
 
 | # | Mandatory Analysis Data Category | Required Proof / Table Output (Zero Skips!) |
 | :--- | :--- | :--- |
@@ -67,13 +67,13 @@ Because Robinhood MCP does not yet expose a direct event-contract tool for **Rob
 ## 🚦 2. Leading 5-Pillar Early-Warning Trap Radar + 7-Signal Robinhood MCP Score
 
 ### 🚨 Part A — The 5 True Leading Trap Signals (Placed in Row 0 Top-of-Chart Red Alert Banner)
-To stop getting caught reloading Dip #1 after booking bull-market profits (Nov 2026 lesson: `+$2,520` booked Jul–Oct 9, then reloaded into `10Y > 5.0%` rate-hike hurricane), EVERY chart MUST evaluate these **5 Leading Early-Warning Signals** (`move BEFORE stocks crash`) and surface exact **Trap Instructions** right at the **top of the chart**:
+To stop getting caught reloading Dip #1 after booking bull-market profits (never-repeat lesson: booking bull-market gains and immediately reloading Dip #1 into a `10Y > 5.0%` rate-hike hurricane), EVERY chart MUST evaluate these **5 Leading Early-Warning Signals** (`move BEFORE stocks crash`) and surface exact **Trap Instructions** right at the **top of the chart**:
 
 | # | True Leading Trap Signal | Early-Warning Trigger | Never-Miss Trap Instruction |
 | :--- | :--- | :--- | :--- |
 | **1. Bonds & Fed Shock** | `10Y Yield`, `TLT`, `CME FedWatch` | `10Y > 4.75%–5.0%` OR Fed flips hawkish / hike odds | **Trap #1 (Buying Trap):** NEVER forget bond yields or buy Dip #1 into surging rates. |
-| **2. Credit / Junk Cracks** | `HYG` ETF & Single-Stock Bond Yields | `HYG` breaks 20/50-SMA OR issuer bond yield `> 10%–12%` | **Credit Veto:** `$0.00` hard buying ban on distressed borrowers (`> 12%` yields like `CRWV`). |
-| **3. `VIX` & IV Panic Skew** | `VIX` (`get_index_quotes`) + `Front IV > Back IV` | `VIX >= 20` (Watch) · `>= 22` (Orange) · `>= 25` (Panic) | **Fear Gauge:** Do NOT chase green pops when `VIX >= 22`; do NOT panic-sell debt-free quality (`NVDA`) at `VIX >= 25` 52W lows (**Trap #2**). |
+| **2. Credit / Junk Cracks** | `HYG` ETF & Single-Stock Bond Yields | `HYG` breaks 20/50-SMA OR issuer bond yield `> 10%–12%` | **Credit Veto:** `$0.00` hard buying ban on distressed borrowers (`> 12%` corporate bond yields). |
+| **3. `VIX` & IV Panic Skew** | `VIX` (`get_index_quotes`) + `Front IV > Back IV` | `VIX >= 20` (Watch) · `>= 22` (Orange) · `>= 25` (Panic) | **Fear Gauge:** Do NOT chase green pops when `VIX >= 22`; do NOT panic-sell debt-free quality (4/4-Gate Bucket A anchors) at `VIX >= 25` 52W lows (**Trap #2**). |
 | **4. `SPY 200-SMA` & L2 Wall** | `SPY` vs `200-SMA` + `get_equity_price_book` | `SPY < 200-SMA` OR morning pop into `>= 1.25x–1.5x` Ask Wall | **Morning Fade Trap:** Cancel `all_day_hours` & `S1` bids before `9:30 AM`; treat morning spikes under `200-SMA` as institutional exit liquidity. |
 | **5. Profit-Lock Cash Vault** | Realized Profits vs. Free Cash (`••••3782`) | Any Level 1–3 Red Alert active after taking profits | **No-Reload-on-Dip-1 Rule:** Lock **`50%`** of profit proceeds in cash under **L1 Yellow**, **`100%`** under **L2/L3 Orange–Red** until `SPY > 200-SMA` & `VIX < 22`. |
 
@@ -93,7 +93,7 @@ Score every chart from live telemetry before rendering:
 | **2. Index & Fear (`VIX`)** | `get_equity_quotes` + `get_index_quotes` | `SPY`/`QQQ` green & `VIX < 20` | **`SPY <= -0.4%`**, **`QQQ <= -0.5%`**, OR **`VIX >= 20.0`** |
 | **3. `IV` Fear & Put/Call** | Robinhood `preview_scan` | `IV Rank < 0.70` & `frontIV <= backIV` | **`IV Rank >= 0.80`**, **`frontIV > backIV`**, OR **Put Vol > Call Vol** |
 | **4. L2 Order Book Walls** | `get_equity_price_book` | Bid shares >= Ask shares (`Bid >= 1.0x`) | **`Ask Shares / Bid Shares >= 1.25x`** (heavy sell wall overhead) |
-| **5. `72h` Binary Catalyst** | `get_earnings_calendar` / `results` / `FOMC` | Zero Fed/CPI/peer/company catalyst `<= 72h` | **FOMC / CPI / PPI / `NVDA` / ticker or peer earnings `<= 72h`** |
+| **5. `72h` Binary Catalyst** | `get_earnings_calendar` / `results` / `FOMC` | Zero Fed/CPI/peer/company catalyst `<= 72h` | **FOMC / CPI / PPI / mega-cap AI bellwether / ticker or peer earnings `<= 72h`** |
 | **6. Trend & Lower Gap** | `12M` OHLCV + `20/50/200-SMA` | Price `> 20-SMA` & **zero open gaps below** | Price **below `20/50-SMA`** OR **open gap sits below live price** |
 | **7. Clock & Friday Trap** | Current ET time & Day of Week | Inside `9:45–10:30 AM EDT` (Mon–Thu clean) | **Pre-market / `> 10:30 AM ET`**, OR **Pre-Catalyst Friday** |
 
@@ -110,7 +110,7 @@ To protect the **"Never Confusing"** design (`<= 450px` total widget height, `>=
 
 1. **Top Prediction Status HUD (`Below Title Header`):**
    * Compact wrap-safe bar showing Score Badge + compact live Robinhood telemetry pills:
-     * Example: `MARKET PREDICTION: 🔴 7/7 DOWNSIDE RISK → BUY BAN ($0.00)` + compact pills: `10Y 5.14%` · `VIX 25.3` · `IV Rank 100% (74%v67%)` · `L2 Asks 1.46x` · `ATM ±9.9%` · `Lower Gaps: ✓ 0`
+     * Format: `MARKET PREDICTION: 🔴 [X/7] DOWNSIDE RISK → BUY BAN ($0.00)` + compact pills: `10Y [X.XX%]` · `VIX [XX.X]` · `IV Rank [XX%] ([Front%]v[Back%])` · `L2 Asks [X.XXx]` · `ATM [±X.X%]` · `Lower Gaps: [N]`
 2. **Lower Open Gap & ATM Options Range Callouts (`On Canvas`):**
    * Shade any **open unfilled gap BELOW live price** in translucent amber/rose with clear label (`⚠️ Gap Magnet $XX–$YY`). If zero lower gaps exist, state `12M Scan: Zero open gaps < $Floor` cleanly in clear space.
    * When a `<72h` catalyst has `get_option_quotes` ATM pricing, plot the **ATM Options Bear Target** cleanly in the forecast zone alongside **Bull Target**.

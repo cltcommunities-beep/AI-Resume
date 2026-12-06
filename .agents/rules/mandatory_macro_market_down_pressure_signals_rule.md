@@ -44,7 +44,7 @@ When 3 or more Downward Pressure signals are triggered:
    * Maintain the liquid cash buying power ($10,000+ base) completely untouched. Never deploy capital into an active macro storm.
 4. **Two-Phase Protection for EXISTING Investments (Early Trim vs. Late Anti-Panic):**
    * **Phase 1 — Early Warning (`Day 1–2`, `VIX 18–25`, Flight-to-Safety Just Starting):** Do NOT sit 100% exposed while existing holdings get dragged down. Proactively trim **`20%–33%`** of high-beta swings, extended winners, or weak laggards into **Cash / `SGOV` / `TLT` / `XLP`** and tighten trailing stops so `20%–30%` of the portfolio is shielded *before* panic hits.
-   * **Phase 2 — Late Panic (`Day 4–5+`, `VIX > 30`, Crash Already Hit):** Do NOT panic-sell profitable 4/4 Gate compounders (`NVDA`, `NVT`, `AMKR`) at capitulation lows. Hold through peak fear, then use the **next relief bounce into Resistance/Neckline** to trim and rebuild the **15%–25% Cash / Safe-Haven Shield** (see [mandatory_flight_to_safety_rotation_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_flight_to_safety_rotation_rule.md)).
+   * **Phase 2 — Late Panic (`Day 4–5+`, `VIX > 30`, Crash Already Hit):** Do NOT panic-sell profitable 4/4 Gate compounders (verified live via MCP) at capitulation lows. Hold through peak fear, then use the **next relief bounce into Resistance/Neckline** to trim and rebuild the **15%–25% Cash / Safe-Haven Shield** (see [mandatory_flight_to_safety_rotation_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_flight_to_safety_rotation_rule.md)).
 
 ---
 
@@ -58,5 +58,5 @@ Whenever downward pressure is observed, the assistant MUST render this summary t
 | **QQQ (Nasdaq 100)** | Live Price / % Chg | 🔴 HIGH PRESSURE | Semi/tech beta under drag; avoid chasing open rebounds. |
 | **SPY (S&P 500)** | Live Price / % Chg | 🔴 HIGH PRESSURE | Broad index selling; hold cash dry powder. |
 | **IWM (Small Caps)** | Live Price / % Chg | 🔴 HIGH PRESSURE | High-beta risk-off sentiment. |
-| **Macro Catalyst** | Today's Key Event | 🔴 FOMC MINUTES @ 2 PM | Wait for 2 PM release volatility to settle. |
-| **OVERALL REGIME** | **4/5 SIGNALS RED** | 🔴 **HIGH DOWNWARD PRESSURE** | **PATIENCE MANDATE: STAGED S2/S3 LIMIT ORDERS ONLY.** |
+| **Macro Catalyst** | Today's Key Event | 🔴 `[Live Tier-1 Catalyst & Time ET]` | Wait for release volatility to settle. |
+| **OVERALL REGIME** | **`[X]`/6 SIGNALS RED** | 🔴 **HIGH DOWNWARD PRESSURE** | **PATIENCE MANDATE: STAGED S2/S3 LIMIT ORDERS ONLY.** |

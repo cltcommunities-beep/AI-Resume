@@ -7,7 +7,7 @@ description: On-Demand Balance Sheet Column Chart Standard — Render an interac
 
 ## 🛑 Executive Trigger Directive (Strictly On-Demand — Never Auto-Render!)
 1. **Strict On-Demand Gate:** The assistant must **ONLY** build and embed the **Balance Sheet Column Chart (`<agent-embed>`)** when the user **explicitly asks** for a balance sheet chart, balance sheet column chart, or solvency bar/column visual (e.g., `"balance sheet chart for [TICKER]"`, `"[TICKER] balance sheet column chart"`, `"show balance sheet columns"`).
-2. **Zero Unsolicited Clutter on Price Chart Requests:** When the user asks for a normal stock chart (e.g., `"NVDA chart"`, `"SOFI chart"`, `"ANT chart"`), do **NOT** auto-generate the balance sheet column chart widget—keep normal stock chart requests focused on the 4-Timeframe Price/L2/Options Hybrid Chart and the tabular solvency summaries.
+2. **Zero Unsolicited Clutter on Price Chart Requests:** When the user asks for a normal stock chart (e.g., `"[TICKER] chart"`, `"market chart"`), do **NOT** auto-generate the balance sheet column chart widget—keep normal stock chart requests focused on the 4-Timeframe Price/L2/Options Hybrid Chart and the tabular solvency summaries.
 
 ---
 
@@ -46,13 +46,13 @@ Every On-Demand Balance Sheet Column Chart widget MUST include **7 clean, beginn
 ## 🛡️ 3. Mandatory 5-Row Widget Layout & Forensic Quality Gates
 
 1. **Row 0 — Forensic Solvency Verdict Banner:** Displays **`🟢 FORTRESS BALANCE SHEET`**, **`🟡 LEVERAGED / DILUTION WATCH`**, or **`🔴 HARD FORENSIC VETO ($0.00)`** along with the 3 Forensic Gate results (**Gate 1:** Active ATM/Dilution `%`; **Gate 2:** Corporate Bond Yield `<8%` vs `>12%`; **Gate 3:** Quarterly Interest Expense as `%` of Revenue).
-2. **Row 1 — Header Bar:** Ticker, Latest Filing Period (`Q3 2026 10-Q` / `S-1`), the 4 Column Mode Tabs (`Core Columns ($B)` | `Fixed Contracts (1–19 Yrs)` | `Multi-Period Trend` | `Per-Share & Dilution ($/sh)`), and `🌓`.
+2. **Row 1 — Header Bar:** Ticker, Latest Filing Period (`[Latest Quarter/Year 10-Q / 10-K / S-1]`), the 4 Column Mode Tabs (`Core Columns ($B)` | `Fixed Contracts (1–19 Yrs)` | `Multi-Period Trend` | `Per-Share & Dilution ($/sh)`), and `🌓`.
 3. **Row 2 — 5-Pillar KPI Strip:** `Total Cash` · `Total Debt` · `Net Cash/(Debt)` · `TTM/9M FCF & Interest Coverage` · `Basic vs. Diluted Shares (±% Dilution Gap)`.
 4. **Row 3 — Interactive HTML5 Canvas Column Chart + Floating Plain-English Tooltip Card:**
    * High-DPI canvas where hovering ANY column pops up a **large, high-contrast Floating Plain-English Tooltip Card right next to the column** (AND updates a bold bottom explanation banner) using **zero accounting jargon**.
    * **Mandatory 3-Line Simple-English Format for Every Column:**
      1. **`What This Money Is:`** Everyday explanation (e.g., *"Money already in the bank before IPO"*, *"Bills owed to lenders"*, *"Actual cash profit left over"*).
-     2. **`Why It Is Good or Bad:`** Clear 1-sentence verdict (e.g., *"🟢 HUGE PLUS: 36x more cash than debt — zero bankruptcy risk!"* or *"🟡 CAUTION: Extra hidden shares lower true value to $64.70"*).
+     2. **`Why It Is Good or Bad:`** Clear 1-sentence verdict (e.g., *"🟢 HUGE PLUS: Strong net-cash coverage — low solvency risk!"* or *"🟡 CAUTION: Extra hidden diluted shares lower true per-share value to [Diluted Fair Value]"*).
      3. **`Simple Rule for You:`** Direct takeaway for Account `••••3782`.
 5. **Row 4 — Masked Account `••••3782` Footer & Mandatory Pre-Embed Verification:**
    * Must follow all HTML/JS safety rules (no `:root` override, no JS template backticks, fresh filename, macOS `jsc` syntax validation exit `0`, and no `height` attribute on `<agent-embed>`).

@@ -16,7 +16,7 @@ Whenever any Wall Street term appears in an analysis, translate it immediately i
 | Wall Street Term | Kid-Level Picture-Book Translation |
 | :--- | :--- |
 | **`XLK` / Tech & AI Stocks** | **💻 Cool AI Toys / Tech Store** |
-| **`XLP` / `WMT` / Staples** | **🛒 Everyday Grocery Store** *(food & soap people always buy)* |
+| **`XLP` / Consumer Staples** | **🛒 Everyday Grocery Store** *(food & soap people always buy)* |
 | **`SGOV` / Cash Sweep** | **🏦 Mini Rainproof Piggy Bank** *(doesn't drop on the seesaw, pays free bonus coins)* |
 | **`TLT` / `Duration Seesaw`** | **🎢 Big 20-Year Seesaw Bond** *(swings hard down when fees go up; swings up in panic)* |
 | **`Federal Reserve` / `Hawkish`** | **🏫 The School Principal** *(raising borrowing fees when candy prices stay too high)* |

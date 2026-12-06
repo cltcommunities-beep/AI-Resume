@@ -13,23 +13,23 @@ Whenever the assistant evaluates any stock entry, dip-buying consideration, or c
 ## 🏛️ The 5 Golden Rules of Dip-Buying vs. Falling Knives
 
 ### 1. 🔍 Find Out WHY the Stock Dropped (Macro vs. Micro Invalidation)
-* **Market-Wide Drop:** If the entire broad market is falling due to macro catalysts (e.g. CPI/PPI inflation shocks, bond yield spikes, geopolitical headlines), a fundamentally strong company with fortress cash flows is simply **"on sale."**
-* **Company-Specific Deterioration:** If the drop is caused by business deterioration (e.g. loss of anchor customers, product delays like RKLB Neutron, accounting scandals, negative gross margin decay, or share dilution), **DO NOT TOUCH IT.** A deteriorating business is an active falling knife.
+* **Market-Wide Drop:** If the entire broad market is falling due to macro catalysts (e.g., CPI/PPI inflation shocks, bond yield spikes, geopolitical headlines), a fundamentally strong company with fortress cash flows is simply **"on sale."**
+* **Company-Specific Deterioration:** If the drop is caused by business deterioration (e.g., loss of anchor customers, major flagship product or launch delays, accounting scandals, negative gross margin decay, or share dilution), **DO NOT TOUCH IT.** A deteriorating business is an active falling knife.
 
 ### 2. 📊 Check Company Fundamentals (The 4-Point Fortress Standard)
-Before buying any dip, verify the 4 fundamental pillars:
+Before buying any dip, verify the 4 fundamental pillars live from the latest SEC filings:
 * **Revenue Growth:** Real, growing top-line customer revenue (+15% to +100% YoY).
 * **Healthy Cash Flow:** Positive Operating Cash Flow and Free Cash Flow (+FCF).
 * **Manageable Debt:** Cash > Debt or 100% cleared by Formula 1 (Prepaids) or Formula 2 (3-Year Cash Flow).
-* **Competitive Moat:** Clear structural advantage (e.g. Nvidia CUDA monopoly, Amkor TSMC CoWoS packaging, Nebius $9B pre-paid GPU clusters).
+* **Competitive Moat:** Clear structural advantage (e.g., proprietary compute/software ecosystem lock-in, mission-critical advanced packaging share, or multi-billion pre-paid infrastructure contracts verified live).
 
 ### 3. 🎯 Invest Gradually (The 3-Tranche Staged Accumulation Rule)
 * **Never Buy Everything at Once:** Lump-sum entries into a falling stock are strictly prohibited.
 * **Keep Cash Available:** Always divide entries into gradual, staged tranches (Tranche 1 @ S1/S2, Tranche 2 @ S3, Tranche 3 in liquid reserve).
-* **Defend the Cash Buffer:** Always maintain the mandatory **$1,500 liquid dry powder buffer** in reserve so you have firepower if the market overshoots lower.
+* **Defend the Cash Buffer:** Always maintain the mandatory **`$1,500` liquid dry powder buffer** (`15%` safe reserve, scaled to live equity) so you have firepower if the market overshoots lower.
 
 ### 4. 🧮 Don't Assume a 50% Drop Means It's "Cheap" (The Downside Asymmetry Law)
-* A stock that drops from $100 to $50 can still drop to $25 (another -50% loss!).
+* A stock that drops `-50%` from its peak can still fall another `-50%` from that level (a `-75%` total drawdown!).
 * Valuation is determined by **earnings and cash flow (P/E, FCF yield)**, NOT how far a stock has fallen from its peak.
 * Never buy a stock solely because it looks "down a lot" without confirming that valuation multiples have reached historical support floors.
 

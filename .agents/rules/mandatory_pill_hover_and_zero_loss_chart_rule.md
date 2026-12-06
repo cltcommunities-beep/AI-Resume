@@ -52,14 +52,14 @@ Every right-axis pill added to the `pills` collection MUST include these 6 core 
 
 | Pill Category | Label Syntax Example | Header & Order Book Details | Plain-English Action Directive (`actionTake`) |
 | :--- | :--- | :--- | :--- |
-| **🔴 Overhead Ask Wall** | **`$143.7 ASK WALL ($28.5M)`** | `🔴 OVERHEAD LIMIT SELL ASK WALL ($143.73–$145.98)`<br>`$28.5M in resting limit sell orders (200k+ trapped shares)` | **`👉 ACTION: TAKE PROFITS / TRIM 33%–50%. DO NOT BUY HERE!`**<br>Trapped buyers dump shares at breakeven; heavy resistance ceiling. |
-| **🔴 Turning Switch Pivot** | **`$145.98 PIVOT ASK`** | `🔴 BREAKDOWN PIVOT & PRIOR CLOSE ($145.98)`<br>`Mathematical equilibrium switch between Bull & Bear quant models` | **`👉 ACTION: HARVEST PROFITS ON SPIKES.`**<br>Touching the pivot is NOT breaking it. Wait for daily close above before turning bullish. |
-| **🟢 52-Week Low Floor** | **`$124.5 BID FLOOR ($10.6M)`** | `🟢 52-WEEK LOW BID FLOOR ($124.50 · $10.6M BIDS)`<br>`Absorbed capitulation selling · 0 unfilled lower open gaps below` | **`👉 ACTION: HOLD TIGHT / DO NOT PANIC-SELL!`**<br>RSI oversold extreme. Smart money accumulates at this floor. |
-| **🟢 Institutional Bid Wall** | **`$120.0 BID WALL ($15.8M)`** | `🟢 INSTITUTIONAL BID WALL ($120.00 · $15.8M BIDS)`<br>`Outsized limit buy wall at attractive forward valuation multiple` | **`👉 ACTION: STAGE PATIENT ACCUMULATION LIMIT BUYS`** once scheduled Tier-1 macro releases digest. |
-| **🟢 S2 Structural Floor** | **`$115.0 S2 FLOOR ($18.4M)`** | `🟢 S2 STRUCTURAL FLOOR ($115.00 · $18.4M BIDS)`<br>`Deep capitulation trap support with $44.8M total bid cushion` | **`👉 ACTION: MAXIMUM MARGIN OF SAFETY ENTRY`** during macro liquidity panics. |
-| **💎 Market Stock Value** | **`$125.79 MKT VAL`** | `💎 WALL ST MARKET VALUE BASELINE ($125.79 · $3,094B CAP)`<br>`Fundamental baseline: Diluted Shares × P/E Multiple` | **`👉 ACTION: VALUE DEFENSE FLOOR.`**<br>Compare Live Price against Mkt Val to identify institutional mispricings. |
-| **🟠 Intraday VWAP** | **`$133.99 VWAP`** | `🟠 INTRADAY VWAP BENCHMARK ($133.99)`<br>`Institutional volume equilibrium point across active trading` | **`👉 ACTION: BEARS IN CONTROL below VWAP.`**<br>Bulls must reclaim on expanding volume before chasing rallies. |
-| **Moving Averages (1D/1W)** | **`$181.5 20-SMA`** / **`$203.4 200-SMA`** | `Overhead Moving Average Trend Resistance` | **`👉 ACTION: PROFIT EXIT TARGET on relief rallies.`**<br>Medium/long-term trend ceiling. Exit swing trades if rejected. |
+| **🔴 Overhead Ask Wall** | **`$AA.AA ASK WALL ($XX.XM)`** | `🔴 OVERHEAD LIMIT SELL ASK WALL ($AA.AA–$BB.BB)`<br>`$XX.XM in resting limit sell orders (XXXk+ trapped shares)` | **`👉 ACTION: TAKE PROFITS / TRIM 33%–50%. DO NOT BUY HERE!`**<br>Trapped buyers dump shares at breakeven; heavy resistance ceiling. |
+| **🔴 Turning Switch Pivot** | **`$BB.BB PIVOT ASK`** | `🔴 BREAKDOWN PIVOT & PRIOR CLOSE ($BB.BB)`<br>`Mathematical equilibrium switch between Bull & Bear quant models` | **`👉 ACTION: HARVEST PROFITS ON SPIKES.`**<br>Touching the pivot is NOT breaking it. Wait for daily close above before turning bullish. |
+| **🟢 52-Week Low Floor** | **`$YY.YY BID FLOOR ($XX.XM)`** | `🟢 52-WEEK LOW BID FLOOR ($YY.YY · $XX.XM BIDS)`<br>`Absorbed capitulation selling · 0 unfilled lower open gaps below` | **`👉 ACTION: HOLD TIGHT / DO NOT PANIC-SELL!`**<br>RSI oversold extreme. Smart money accumulates at this floor. |
+| **🟢 Institutional Bid Wall** | **`$XX.XX BID WALL ($XX.XM)`** | `🟢 INSTITUTIONAL BID WALL ($XX.XX · $XX.XM BIDS)`<br>`Outsized limit buy wall at attractive forward valuation multiple` | **`👉 ACTION: STAGE PATIENT ACCUMULATION LIMIT BUYS`** once scheduled Tier-1 macro releases digest. |
+| **🟢 S2 Structural Floor** | **`$ZZ.ZZ S2 FLOOR ($XX.XM)`** | `🟢 S2 STRUCTURAL FLOOR ($ZZ.ZZ · $XX.XM BIDS)`<br>`Deep capitulation trap support with $YY.YM total bid cushion` | **`👉 ACTION: MAXIMUM MARGIN OF SAFETY ENTRY`** during macro liquidity panics. |
+| **💎 Market Stock Value** | **`$XX.XX MKT VAL`** | `💎 WALL ST MARKET VALUE BASELINE ($XX.XX · $X.XXB CAP)`<br>`Fundamental baseline: Diluted Shares × P/E Multiple` | **`👉 ACTION: VALUE DEFENSE FLOOR.`**<br>Compare Live Price against Mkt Val to identify institutional mispricings. |
+| **🟠 Intraday VWAP** | **`$XX.XX VWAP`** | `🟠 INTRADAY VWAP BENCHMARK ($XX.XX)`<br>`Institutional volume equilibrium point across active trading` | **`👉 ACTION: BEARS IN CONTROL below VWAP.`**<br>Bulls must reclaim on expanding volume before chasing rallies. |
+| **Moving Averages (1D/1W)** | **`$AA.AA 20-SMA`** / **`$BB.BB 200-SMA`** | `Overhead Moving Average Trend Resistance` | **`👉 ACTION: PROFIT EXIT TARGET on relief rallies.`**<br>Medium/long-term trend ceiling. Exit swing trades if rejected. |
 
 ---
 
@@ -104,10 +104,10 @@ In sandboxed webviews and chat embeds, default iframe viewports are ~250–320px
 * **Secondary Information:** Detailed Red Alert text, Macro Gate notes, and 7-Signal HUD strips MUST be placed **below the canvas** or made collapsible, ensuring they never push the chart out of view.
 
 ### B. The Floor-Anchor Scaling Law (Preventing Hidden Bid Floors)
-Dynamic y-axis scaling derived solely from candlestick bars (`minP = min(bars.low)`) will clip out resting Bid Floors located just beneath the session low (e.g., if session low is `$100.29`, auto-scaling clips at `$99.89`, pushing an institutional `$98.50–$100.00` Bid Floor completely off the bottom of the canvas).
+Dynamic y-axis scaling derived solely from candlestick bars (`minP = min(bars.low)`) will clip out resting Bid Floors located just beneath the session low (e.g., if session low sits slightly above a major institutional Bid Floor, auto-scaling clips off the resting Bid Floor band completely below the bottom of the canvas).
 * **The Rule:** Canvas scaling on `Today (5m)` and `2D` MUST explicitly anchor `minP` below the resting Bid Floor:
   ```javascript
-  // Ensure Bid Floor ($98.50-$100.29) and Ask Wall ($107-$108.1) are ALWAYS in view
+  // Ensure Bid Floor ($XX.XX-$YY.YY) and Ask Wall ($AA.AA-$BB.BB) are ALWAYS in view
   if (activeTF === 'TODAY' || activeTF === '2D') {
     minP = Math.min(minP, BID_FLOOR - buffer);
     maxP = Math.max(maxP, ASK_WALL_TOP + buffer);
@@ -117,8 +117,8 @@ Dynamic y-axis scaling derived solely from candlestick bars (`minP = min(bars.lo
 
 ### C. Complete Level 2 Count Parity ($M, Shares, Level Counts)
 Pills and canvas badges must never display ambiguous or unquantified labels alone:
-* **Right-Axis Pills:** Must display exact dollar values: **`$100.0 BID FLOOR ($20.2M)`**, **`$107.0 ASK WALL ($15.9M)`**.
-* **Canvas Badges:** Must display exact share sizes and level counts: `🟢 L2 Bid Floor $98.50–$100.29 ($100.00: 202.1k sh=$20.2M · 312 Bid Lvls)`.
+* **Right-Axis Pills:** Must display exact dollar values: **`$YY.YY BID FLOOR ($XX.XM)`**, **`$AA.AA ASK WALL ($XX.XM)`**.
+* **Canvas Badges:** Must display exact share sizes and level counts: `🟢 L2 Bid Floor $XX.XX–$YY.YY ($YY.YY: XXX.Xk sh=$XX.XM · NNN Bid Lvls)`.
 * **Hover Callout:** Callout card must explicitly state resting shares and total level counts.
 
 ---

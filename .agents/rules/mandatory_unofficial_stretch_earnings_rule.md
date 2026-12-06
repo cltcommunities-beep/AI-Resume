@@ -14,7 +14,7 @@ The assistant **MUST UNCONDITIONALLY DETERMINE AND CLEARLY STATE** whether the c
 
 ## 🏛️ 1. Why This Rule Exists: The Retail Earnings Trap
 
-Retail investors frequently get trapped buying post-earnings "beats" because public financial media (Yahoo Finance, CNBC, Robinhood) reports that a company beat the public sell-side consensus (e.g. Netflix beating $0.82 EPS by printing $0.87, or Nvidia reporting a headline revenue beat).
+Retail investors frequently get trapped buying post-earnings "beats" because public financial media reports that a company beat the public sell-side consensus (e.g., beating consensus EPS by a few cents or reporting a headline revenue beat).
 
 However, hedge funds and algorithmic market makers trade against **Buy-Side Whisper Expectations (The 🔬 Unofficial Stretch Guess)**:
 1. If a company beats the public estimate but **misses the 🔬 Unofficial Stretch Target** (especially on forward gross margins or organic guidance), institutions immediately dump the stock or fade the pop.
@@ -28,23 +28,23 @@ Before declaring whether an earnings report beat or missed the Unofficial Stretc
 
 ### 1️⃣ Pillar 1: Backward-Looking EPS Whisper
 * **Data Needed:** Non-GAAP diluted EPS whisper figure tracked by trading desks and whisper indexes (e.g. `thewhispernumber.com`, buy-side pre-market notes).
-* **Requirement:** Must determine the exact delta between consensus ($2.47), whisper target ($2.60), and reported actual ($2.68).
+* **Requirement:** Must determine the exact delta between consensus (`$X.XX`), whisper target (`$X.XX`), and reported actual (`$X.XX`).
 
 ### 2️⃣ Pillar 2: Backward-Looking Revenue Whisper
 * **Data Needed:** Total net revenue whisper target held by buy-side funds, which is almost always 2% to 5% higher than published sell-side consensus.
-* **Requirement:** State the exact dollar gap (e.g. Consensus $109.0B vs Whisper $114.0B–$115.0B vs Reported $115.8B).
+* **Requirement:** State the exact dollar gap (e.g., Consensus `$X.XXB` vs. Whisper `$X.XXB` vs. Reported `$X.XXB`).
 
 ### 3️⃣ Pillar 3: Core Segment & Engine Driver Whisper
-* **Data Needed:** The single most critical business segment that justifies the stock's valuation multiple (e.g. Nvidia Data Center, SpaceX Starlink Recurring Subs/ARPU, Microsoft Azure, Amazon AWS, Tesla Auto Gross Margin ex-regulatory credits).
+* **Data Needed:** The single most critical business segment that justifies the stock's valuation multiple (e.g., Data Center compute, Cloud infrastructure growth, Recurring Subscriptions/ARPU, or Core Hardware Gross Margin ex-regulatory credits).
 * **Requirement:** A top-line beat accompanied by a core segment miss triggers an automatic warning.
 
 ### 4️⃣ Pillar 4: Forward Gross Margin Guidance Whisper (The Nitpick Trap)
 * **Data Needed:** Forward quarterly gross margin percentage expectation held by institutional models.
-* **The Iron Law:** **Beating revenue while guiding forward gross margins down (e.g. Nvidia guiding Q4 gross margin down -300 to -400 bps to 71%–72% due to new architecture ramps) is an automatic 🔴 MISSED STRETCH flag.** Gross margin dilution directly reduces future cash flow quality.
+* **The Iron Law:** **Beating revenue while guiding forward gross margins down (e.g., guiding next-quarter gross margin down `-300` to `-400 bps` sequentially due to new architecture/product ramps) is an automatic 🔴 MISSED STRETCH flag.** Gross margin dilution directly reduces future cash flow quality.
 
 ### 5️⃣ Pillar 5: Organic Forward Guidance vs. Calendar/M&A Distortions
 * **Data Needed:** Normalized 13-week organic revenue guidance.
-* **The Distortion Screen:** Management frequently boosts headline guidance using extra calendar weeks (e.g. a 14-week fiscal quarter adding ~7% or ~$8.8B in optical revenue) or unclosed acquisitions. The assistant MUST strip out calendar/M&A distortions to evaluate the true organic forward whisper beat/miss.
+* **The Distortion Screen:** Management frequently boosts headline guidance using extra calendar weeks (e.g., a 14-week fiscal quarter adding ~7% in optical revenue) or unclosed acquisitions. The assistant MUST strip out calendar/M&A distortions to evaluate the true organic forward whisper beat/miss.
 
 ---
 

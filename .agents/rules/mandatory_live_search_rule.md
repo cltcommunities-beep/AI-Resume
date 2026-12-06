@@ -17,9 +17,9 @@ Grouping multiple stocks into a single search query is STRICTLY FORBIDDEN. Every
 1. **Individual Search Call Per Ticker:**
    - For a query involving $N$ stocks, the assistant MUST execute $N$ distinct `search_web` tool calls.
    - Example for `[GOOG, SECZ, INTC]`:
-     - Tool Call #1: `search_web` specifically for `GOOG`
-     - Tool Call #2: `search_web` specifically for `SECZ`
-     - Tool Call #3: `search_web` specifically for `INTC`
+     - Tool Call #1: `search_web` specifically for `[TICKER_1]`
+     - Tool Call #2: `search_web` specifically for `[TICKER_2]`
+     - Tool Call #3: `search_web` specifically for `[TICKER_3]`
 
 2. **Data Extraction & Processing Requirements:**
    - From each independent live search, extract:

@@ -52,7 +52,7 @@ description: ON-DEMAND ONLY — Stock Investment and Profit-Taking Checklist Rul
 * Decide the **Maximum Dollar Risk** you are willing to lose (e.g., `1%` of portfolio equity).
 * Calculate the exact position size using the plain-text formula (`no_latex_math_blocks_rule.md`):
   * `Number of Shares = Maximum Dollar Risk / (Entry Price - Stop Price)`
-  * *Illustrative Example:* Entry at `$100.00`, Stop at `$95.00`, Maximum Planned Loss of `$50.00` ➔ `50 / (100 - 95) = 10 shares`.
+  * *Illustrative Example:* Confirmed Entry Price with a `-5%` Stop-Loss (`Risk per Share = 5% of Entry Price`) and Maximum Planned Loss of `$50` (`1%` risk budget) ➔ `Number of Shares = $50 / (Entry Price - Stop Price)`.
 * Check that potential reward is at least **twice the potential loss (`Reward/Risk >= 2.0x`)**, where practical.
 * Avoid putting too much of the portfolio into one stock (`<= 15%` single-stock cap).
 * Avoid chasing a stock just because it is rapidly spiking mid-air above moving averages.
@@ -66,12 +66,12 @@ Decide the exit strategy **before** entering the trade:
 * Exit immediately if the original investment thesis or support floor becomes invalid.
 * **Never let a profitable trade turn into a major loss because you waited too long.**
 
-| Illustrative Trade & Profit Plan (`$100` Entry Example) | Price Level | Action Rule |
+| Illustrative Trade & Profit Plan (`%`-Based Framework) | Relative Level | Action Rule |
 | :--- | :---: | :--- |
-| **Entry Price** | `$100.00` | Confirmed setup entry |
-| **Stop-Loss / Invalidation** | `$95.00` | Below `$95.00` (`-1R`), planned trade is invalidated — exit |
-| **Target 1 (`+2R` Partial Profit)** | `$110.00` | At `$110.00`, consider selling part of the position & moving stop to breakeven |
-| **Target 2 (`+3R` Next Resistance)** | `$115.00` | At `$115.00`, consider taking more profit & trailing stop on runner |
+| **Entry Price** | `Entry Price (0%)` | Confirmed setup entry |
+| **Stop-Loss / Invalidation** | `-5% Stop (-1R)` | Below `-5%` (`-1R`), planned trade is invalidated — exit |
+| **Target 1 (`+2R` Partial Profit)** | `+10% Target (+2R)` | At `+10%`, consider selling part of the position & moving stop to breakeven |
+| **Target 2 (`+3R` Next Resistance)** | `+15% Target (+3R)` | At `+15%`, consider taking more profit & trailing stop on runner |
 
 ### 6. 🔍 Monitor the Investment (While Holding)
 * Has the company's business outlook changed?

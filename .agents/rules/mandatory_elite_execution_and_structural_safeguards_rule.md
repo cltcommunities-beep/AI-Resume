@@ -51,9 +51,9 @@ Only invest in companies that pass these strict fundamental quality gates:
    - Demand consistent ROIC above **15%**. This mathematically proves management efficiently converts reinvested capital into pure cash profit.
 2. **An Unfair Advantage (Economic Moat):**
    - The business must possess an unassailable competitive advantage:
-     - Massive network effects (e.g. Apple iOS ecosystem, Visa payment rail).
-     - Mission-critical switching costs (e.g. NVDA CUDA architecture, enterprise software lock-in).
-     - Legal/technological monopoly or proprietary infrastructure (e.g. SPCX orbital launch, AMKR 2.5D/3D advanced packaging).
+     - Massive network effects (e.g. dominant consumer ecosystems or global payment rails).
+     - Mission-critical switching costs (e.g. proprietary compute software stacks or deep enterprise software lock-in).
+     - Legal/technological monopoly or proprietary infrastructure (e.g. proprietary orbital launch platforms or specialized advanced semiconductor packaging).
 3. **Low Debt Burden (Net Debt-to-EBITDA < 2.0x):**
    - The company must maintain ample cash reserves and a Net Debt-to-EBITDA ratio under **2.0x**.
    - Zero tolerance for companies with high fixed interest obligations that face insolvency during credit crunches or high interest rate regimes.
@@ -62,7 +62,7 @@ Only invest in companies that pass these strict fundamental quality gates:
    - Leadership's personal net worth must be directly aligned with long-term shareholder value.
 5. **Free Cash Flow (FCF) Margin Floor (>20%):**
    - **The Rule:** Only invest if the business sustains a **Free Cash Flow Margin above 20%** (`FCF Margin = (CFO - CapEx) / Revenue >= 20.0%`).
-   - This proves the enterprise is a massive cash flow engine, converting at least $20 of every $100 in top-line revenue into unencumbered liquid cash in the bank after all infrastructure and maintenance investments.
+   - This proves the enterprise is a massive cash flow engine, converting at least 20 cents of every $1 in top-line revenue into unencumbered liquid cash in the bank after all infrastructure and maintenance investments.
    - Businesses with fragile FCF margins (<10%) or negative cash conversion are disqualified from Tier 1 capital allocation due to vulnerability to interest rate spikes and emergency dilution.
 6. **The Forward P/E to Growth (PEG) Guardrail (<1.5x):**
    - **The Rule:** Never pay an absolute premium for growth; always verify the PEG Ratio (`PEG = Forward P/E / Projected Annual EPS Growth Rate`).

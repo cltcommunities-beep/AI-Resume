@@ -59,7 +59,7 @@ Gate state feeds the existing **Automatic Capital Freeze Law** and the **72h bin
 ISM below `50` or negative retail sales = demand weakness (cyclical and capex-dependent names at risk); ISM above `50` with hot prices = stagflation-lite warning (margin squeeze).
 
 ### Housing (home sales, starts, mortgage rates)
-Falling sales and starts with mortgage rates above `6.5%` = rate-sensitive sectors (homebuilders, banks, fintech lenders like `SOFI`) under pressure; use as confirmation when the Fed is hawkish.
+Falling sales and starts with mortgage rates above `6.5%` = rate-sensitive sectors (homebuilders, banks, digital/fintech lenders) under pressure; use as confirmation when the Fed is hawkish.
 
 ---
 

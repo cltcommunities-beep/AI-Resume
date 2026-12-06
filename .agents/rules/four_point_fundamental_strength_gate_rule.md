@@ -32,7 +32,7 @@ A stock MUST PASS ALL 4 GATES to qualify as a "Fundamentally Strong" investment.
 
 ### Gate 4: 📜 Real Prepaid Customer Revenue (Not Grants or Future Promises)
 - **PASS:** Company receives upfront cash payments from real customers (e.g., customer deposits, subscription revenue, prepaid contracts, product sales)
-- **FAIL:** Revenue consists primarily of government grants, reimbursements, or future contract promises that generate $0 cash today
+- **FAIL:** Revenue consists primarily of government grants, reimbursements, or future contract promises that generate `$0` cash today
 - **Data Source:** Revenue breakdown in latest 10-Q, contract disclosures, and customer prepayment notes
 
 ---
@@ -43,10 +43,10 @@ The 4-Point Fundamental Strength Gate Table MUST be rendered in the following fo
 
 | Gate # | Fundamental Check | Status (PASS / FAIL) | Evidence & Numbers |
 | :--- | :--- | :--- | :--- |
-| 🏦 Gate 1 | Net Cash Surplus (Cash > Debt) | ✅ PASS or ❌ FAIL | $X.XB Cash - $X.XB Debt = +/-$X.XB |
-| 💰 Gate 2 | Profitable (2 Consecutive Quarters) | ✅ PASS or ❌ FAIL | Q1: +/-$XM / Q2: +/-$XM Net Income |
-| 🧮 Gate 3 | Positive Free Cash Flow (CFO > CapEx) | ✅ PASS or ❌ FAIL | $XM CFO - $XM CapEx = +/-$XM FCF |
-| 📜 Gate 4 | Real Prepaid Customer Revenue | ✅ PASS or ❌ FAIL | $XB in real customer cash / $0 in grant-only revenue |
+| 🏦 Gate 1 | Net Cash Surplus (Cash > Debt) | ✅ PASS or ❌ FAIL | `$X.XXB` Cash - `$X.XXB` Debt = `+/-$X.XXB` |
+| 💰 Gate 2 | Profitable (2 Consecutive Quarters) | ✅ PASS or ❌ FAIL | Q1: `+/-$XXM` / Q2: `+/-$XXM` Net Income |
+| 🧮 Gate 3 | Positive Free Cash Flow (CFO > CapEx) | ✅ PASS or ❌ FAIL | `$XXM` CFO - `$XXM` CapEx = `+/-$XXM` FCF |
+| 📜 Gate 4 | Real Prepaid Customer Revenue | ✅ PASS or ❌ FAIL | `$X.XXB` in real customer cash / `$0` in grant-only revenue |
 
 **Final Verdict Row:**
 - ✅✅✅✅ **4/4 PASSED = "FUNDAMENTALLY STRONG — INVESTABLE"**
@@ -64,22 +64,22 @@ The 4-Point Fundamental Strength Gate Table MUST be rendered in the following fo
 
 ---
 
-## Examples
+## Archetype Illustrations (Populate With Live SEC Filing Data)
 
-### Strong Stock (e.g., SOFI):
-| Gate # | Fundamental Check | Status | Evidence |
+### Strong Stock Archetype (`[TICKER]` Passing 4/4 Gates):
+| Gate # | Fundamental Check | Status | Evidence (Live 10-Q / 10-K Format) |
 | :--- | :--- | :--- | :--- |
-| 🏦 Gate 1 | Net Cash Surplus | ✅ PASS | $7.83B Cash - $3.30B Debt = +$4.53B Surplus |
-| 💰 Gate 2 | Profitable | ✅ PASS | Q1: +$71.2M / Q2: +$156.6M Net Income |
-| 🧮 Gate 3 | Positive FCF | ✅ PASS | $420M CFO - $275M CapEx = +$145M FCF |
-| 📜 Gate 4 | Real Prepaid Revenue | ✅ PASS | $45.54B in real member deposits |
+| 🏦 Gate 1 | Net Cash Surplus | ✅ PASS | `$X.XXB` Cash - `$X.XXB` Debt = `+$X.XXB` Surplus |
+| 💰 Gate 2 | Profitable | ✅ PASS | Prior Q: `+$XX.XM` / Latest Q: `+$XX.XM` Net Income |
+| 🧮 Gate 3 | Positive FCF | ✅ PASS | `$XXM` CFO - `$XXM` CapEx = `+$XXM` FCF |
+| 📜 Gate 4 | Real Prepaid Revenue | ✅ PASS | `$X.XXB` in real upfront customer deposits / pre-paid contracts |
 | | **FINAL VERDICT** | ✅✅✅✅ **4/4 PASSED** | **FUNDAMENTALLY STRONG — INVESTABLE** |
 
-### Weak Stock (e.g., XE):
-| Gate # | Fundamental Check | Status | Evidence |
+### Weak Stock Archetype (`[TICKER]` Failing Core Gates):
+| Gate # | Fundamental Check | Status | Evidence (Live 10-Q / 10-K Format) |
 | :--- | :--- | :--- | :--- |
-| 🏦 Gate 1 | Net Cash Surplus | ✅ PASS | $1.90B Cash - $0 Debt = +$1.90B Surplus |
-| 💰 Gate 2 | Profitable | ❌ FAIL | Q1: -$212.5M / Q2: -$59.1M Net Loss |
-| 🧮 Gate 3 | Positive FCF | ❌ FAIL | -$236M Annual Cash Burn (Negative FCF) |
-| 📜 Gate 4 | Real Prepaid Revenue | ❌ FAIL | Revenue is DOE grant reimbursements; Amazon PPA pays $0 today |
+| 🏦 Gate 1 | Net Cash Surplus | ✅ PASS | `$X.XXB` Cash - `$0` Debt = `+$X.XXB` Surplus |
+| 💰 Gate 2 | Profitable | ❌ FAIL | Prior Q: `-$XX.XM` / Latest Q: `-$XX.XM` Net Loss |
+| 🧮 Gate 3 | Positive FCF | ❌ FAIL | `-$XXM` Annual Cash Burn (Negative FCF) |
+| 📜 Gate 4 | Real Prepaid Revenue | ❌ FAIL | Revenue is primarily government grant reimbursements; unbilled future agreements pay `$0` today |
 | | **FINAL VERDICT** | ✅❌❌❌ **1/4 PASSED** | **DO NOT INVEST — HIGH RISK SPECULATIVE** |

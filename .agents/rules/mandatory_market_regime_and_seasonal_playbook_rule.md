@@ -29,7 +29,7 @@ Never confuse a 1-day `Dead-Cat Bounce` with true `Stabilization`, and never sta
 | Regime | Distance From 52W High (`SPY` / `QQQ`) | Market Behavior Since 1947 | Mandatory Action Rules (`••••3782`) |
 | :--- | :---: | :--- | :--- |
 | **🟢 Healthy `Pullback`** | `-5.0%` to `-9.9%` | Normal breather (3–4x/year); 200-SMA holds. | Standard staged dip buys at confirmed S1/S2 inside `9:45–10:30 AM ET`. |
-| **🟡 Official `Correction`** | **`-10.0%` to `-19.9%`** *(Active Nov 20, 2026: S&P `-11.6%`)* | High volatility (`VIX 22–38`), violent Dead-Cat Bounces, breaks below 200-SMA. | **1.** Keep **`20%–25%` Barbell Shield** (`SGOV`/Cash).<br>**2.** Never chase green opens; wait for Pivot reclaims or S2/S3 capitulation.<br>**3.** Trim `20%–30%` of weak swings on relief bounces into Resistance. |
+| **🟡 Official `Correction`** | **`-10.0%` to `-19.9%`** | High volatility (`VIX 22–38`), violent Dead-Cat Bounces, breaks below 200-SMA. | **1.** Keep **`20%–25%` Barbell Shield** (`SGOV`/Cash).<br>**2.** Never chase green opens; wait for Pivot reclaims or S2/S3 capitulation.<br>**3.** Trim `20%–30%` of weak swings on relief bounces into Resistance. |
 | **🔴 `Bear Market`** | **`-20.0%+`** | Prolonged multi-month downtrend; earnings estimates cut; rallies fail at 50/200-SMA. | **1.** Hold **`30%+` Safe Shield** (`SGOV`/`TLT`/`XLP`).<br>**2.** Zero margin; sell sharp relief bounces into moving-average roofs.<br>**3.** Wait for **Fed Pivot + Capitulation + Confirmed Higher Low** before full re-entry. |
 
 ---
@@ -54,11 +54,11 @@ Never confuse a 1-day `Dead-Cat Bounce` with true `Stabilization`, and never sta
 
 | Seasonal Window | Dates | Institutional Flow Mechanic | Action Rule |
 | :--- | :--- | :--- | :--- |
-| **🧾 `Tax-Loss Harvesting`** | **Nov 1 – Dec 31** *(Active right now!)* | Funds & individuals sell YTD losers to offset capital gains taxes, creating extra artificial selling on beaten-down stocks (`SOFI`, `APLD`, `NBIS`, `INTC`). | **Do NOT rush to catch YTD losers in late Nov / early Dec.** Stage deep bids near mid-to-late Dec once tax selling exhausts. |
+| **🧾 `Tax-Loss Harvesting`** | **Nov 1 – Dec 31** | Funds & individuals sell YTD losers to offset capital gains taxes, creating extra artificial selling on beaten-down stocks (any YTD laggards across growth/fintech/tech). | **Do NOT rush to catch YTD losers in late Nov / early Dec.** Stage deep bids near mid-to-late Dec once tax selling exhausts. |
 | **🌱 `January Effect`** | **Jan 2 – Jan 20** | Tax-loss sellers re-enter beaten-down quality stocks after the 30-day wash-sale window clears. | Watch fundamentally strong 4/4-Gate stocks that were unfairly dumped in Dec for high-probability January rebounds. |
 | **🪟 `Window Dressing`** | **Last 5 trading days of Mar, Jun, Sep, Dec** | Fund managers buy the quarter's hottest winners and dump ugly losers right before client snapshots. | Never chase quarter-end winner spikes (often reverse Day 1 of the new quarter). |
 | **🦃🎄 `Thanksgiving & Santa Claus Rally`** | **Thanksgiving Week & Last 5 days of Dec + First 2 of Jan** | Historically green ~70% of the time on thin holiday volume. | **Macro Override Law:** Thin holiday books amplify *both* directions. If `VIX > 25` or Tier-1 inflation/Fed risk (e.g., Core PCE) is active, **macro vetoes holiday optimism** — zero chasing! |
-| **🚫 `Buyback Blackout Window`** | **`~4–5` weeks before each earnings season** | Corporations (`AAPL`, `NVDA`, `GOOG`) are legally barred from buying back their own shares, removing the `#1` steady corporate bid. | Expect deeper dips & thinner support during pre-earnings blackouts; stage lower `S2` bids only. |
+| **🚫 `Buyback Blackout Window`** | **`~4–5` weeks before each earnings season** | Mega-cap corporations are legally barred from buying back their own shares, removing the `#1` steady corporate bid. | Expect deeper dips & thinner support during pre-earnings blackouts; stage lower `S2` bids only. |
 
 ---
 

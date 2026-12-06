@@ -20,7 +20,7 @@ This rule governs all image generation tasks for stock market updates, breaking 
 2. **Tone & Composition**:
    - **Humor & Relatability**: Playful, witty, and relatable to daily traders and market enthusiasts.
    - **Characters**: Include expressive 2D cartoon figures (e.g., Wall Street Bull and Bear, coffee-drinking trader, humorous characters).
-   - **Text & Headlines**: Render market headlines, numbers, and stock tickers (`NVDA`, `MRVL`, etc.) as clear hand-written chalkboard lettering, newspaper headlines, or organic poster text.
+   - **Text & Headlines**: Render market headlines, numbers, and target stock tickers (`[TICKER]`) as clear hand-written chalkboard lettering, newspaper headlines, or organic poster text.
 
 3. **Aspect Ratios**:
    - Default to `1:1` (Square for Instagram Feed/LinkedIn) or `9:16` (Vertical for Instagram Stories/Reels) depending on the post platform.

@@ -17,14 +17,14 @@ Every single investment recommendation, analysis, or order execution MUST strict
 ### Rule 0: Mandatory Pre-Investment Market Audit Gate (Top-Down Execution Funnel)
 - **Directive:** NEVER recommend, audit, or stage a buy order for ANY individual stock without FIRST running the **Pre-Investment Market Audit Gate**.
 - **Protocol:** Enforce `mandatory_pre_investment_market_audit_gate_rule.md`. Pass through the 4-Tier Funnel:
-  1. **Tier 1 (Macro Tide):** Scan Brent Crude, SPY, QQQ, TLT (Yields), and Macro Events. If 3 or more Downward Pressure signals are active, enforce **ABSOLUTE 100% CAPITAL ALLOCATION FREEZE ($0.00)** under `mandatory_macro_tide_absolute_veto_rule.md`. Macro strictly vetoes micro; zero S1, S2, or S3 buying permitted.
+  1. **Tier 1 (Macro Tide):** Scan Brent Crude, `SPY`, `QQQ`, `TLT` (Yields), and Macro Events. If 3 or more Downward Pressure signals are active, enforce **ABSOLUTE 100% CAPITAL ALLOCATION FREEZE (`$0.00`)** under `mandatory_macro_tide_absolute_veto_rule.md`. Macro strictly vetoes micro; zero S1, S2, or S3 buying permitted.
   2. **Tier 2 (Sector Flow):** Audit institutional capital flow into the target sector.
   3. **Tier 3 (Intraday Timing Window):** Verify the **Golden Morning Dip Window (9:45 AM – 10:30 AM EDT)**. Strict ban on open/pre-market/afternoon market buys.
   4. **Tier 4 (Company Solvency):** Audit 4-Point Fundamental Strength Gate and 3-tranche limit order levels.
 
 ### Rule 1: Live API Streaming & Continuous Algorithm Calibration Verification (Zero Stale Data)
 - **Directive:** Never use cached, remembered, or static stock prices, and never trade on uncalibrated models or stale support levels.
-- **Protocol:** Enforce [mandatory_continuous_algorithm_update_and_calibration_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_continuous_algorithm_update_and_calibration_rule.md). ALWAYS query live Robinhood quotes (`get_equity_quotes`) and recalculate $S_1/S_2/S_3$ floors and 20MFA/50MFA baselines before calculating entry prices, market capitalizations, or allocation percentages. Include live session timestamps in all reviews. If models or levels are stale, enforce a 100% Capital Allocation Freeze ($0.00).
+- **Protocol:** Enforce [mandatory_continuous_algorithm_update_and_calibration_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_continuous_algorithm_update_and_calibration_rule.md). ALWAYS query live Robinhood quotes (`get_equity_quotes`) and recalculate `S1/S2/S3` floors and `20MFA`/`50MFA` baselines before calculating entry prices, market capitalizations, or allocation percentages. Include live session timestamps in all reviews. If models or levels are stale, enforce a 100% Capital Allocation Freeze (`$0.00`).
 
 ### Rule 2: Anti-FOMO, Floor-Only Entry & Morning Dip Window Mandate
 - **Directive:** NEVER recommend or execute a buy order on a stock that is extended or surging intraday, nor at the prior day's close without waiting for the morning liquidity flush.
@@ -35,19 +35,19 @@ Every single investment recommendation, analysis, or order execution MUST strict
 - **Criteria:**
   1. **Solvency Runway:** Liquid cash / annual cash burn must be `>= 4.0 Years` (or positive Free Cash Flow).
   2. **Dilution Check:** If unissued authorized shares exceed 50% of charter capacity, trade strictly as a swing with a hard stop-loss.
-  3. **Failed Gate:** If a stock fails solvency, allocate **$0.00 capital**.
+  3. **Failed Gate:** If a stock fails solvency, allocate **`$0.00` capital**.
 
 ### Rule 4: Strict Position Sizing & Cash War-Chest Reserve
 - **Directive:** Prevent over-concentration and preserve dry powder for market-wide pullbacks.
 - **Allocation Limits:**
-  - **Category A (Fortress Monopolies - NVDA, SPCX, GOOG):** Max **10% to 15%** of portfolio equity.
-  - **Category B (Growth Swings - CRWV, BE, SOFI, AMKR):** Max **3% to 5%** of portfolio equity.
+  - **Category A (Fortress Monopolies — Bucket A wide-moat anchors verified live):** Max **10% to 15%** of portfolio equity.
+  - **Category B (Growth Swings — Bucket B tactical compounders verified live):** Max **3% to 5%** of portfolio equity.
   - **Dry Powder Mandate:** ALWAYS maintain at least **10% to 15% of total portfolio value in liquid cash/buying power** to exploit unexpected flash drops.
 
 ### Rule 5: Retail Trap Protection & Deep Value Reload Protocol
 - **Directive:** Eliminate automated retail stop-loss shakeouts on fundamentally bulletproof companies.
 - **Protocol:** Enforce `mandatory_retail_trap_and_stop_hunt_protection_rule.md`:
-  - **4/4 Gate Stocks (Fortress Compounders, e.g. AMKR, NVDA, SOFI):** STRICT BAN on open automated stop-loss orders in retail trap zones (e.g. $48.50 – $50.00). Reclassify deep dips below S3 as **Tranche 3 Deep Value Reload Zones (Accumulate, Do Not Sell)**. Exits are triggered ONLY by **Fundamental Invalidation** (contract loss, negative net income, or insolvency).
+  - **4/4 Gate Stocks (Fortress Compounders passing all 4 fundamental gates):** STRICT BAN on open automated stop-loss orders in retail trap zones (e.g., immediately beneath `[Live S2/S3 Floor]`). Reclassify deep dips below S3 as **Tranche 3 Deep Value Reload Zones (Accumulate, Do Not Sell)**. Exits are triggered ONLY by **Fundamental Invalidation** (contract loss, negative net income, or insolvency).
   - **Speculative Stocks (<3/4 Gates):** Maintain strict stop-loss orders -2% to -3% below S3 to prevent catastrophic capital loss.
 
 ### Rule 6: Systematic 3-Tranche Profit Recycling

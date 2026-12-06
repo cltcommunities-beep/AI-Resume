@@ -38,7 +38,7 @@ Column 6 MUST assign one of three standardized verdicts for each trading day:
   2. No high-impact binary events scheduled within 4 hours.
   3. Market breadth is positive (>60% advancing volume).
 * **Execution Directive:**
-  * Clearance granted to deploy capital into 4/4 Gate Fortress Compounders (`AMKR`, `NVDA`, `SOFI`).
+  * Clearance granted to deploy capital into 4/4 Gate Fortress Compounders (verified live via Robinhood MCP).
   * Limit orders placed strictly at **S1 Support Floors** during the **Golden Morning Dip Window (9:45 AM – 10:30 AM EDT)**.
 
 ### 🟡 2. CAUTIOUS / S2-S3 FLOORS ONLY (Yellow Light — Staged Limit Bids)
@@ -53,7 +53,7 @@ Column 6 MUST assign one of three standardized verdicts for each trading day:
 ### 🔴 3. STRICT BUYING BAN / $0.00 ALLOCATION (Red Light — 100% Capital Freeze)
 * **Mandatory Trigger Conditions:**
   1. **Thursday & Friday Negative Market Signals:** If index breadth, semiconductor indices (`SOXX`), bond yields, or geopolitical events turn negative on Thursday or Friday, **ACTIVATE AN IMMEDIATE 100% BUYING BAN**.
-  2. **High Downward Pressure Regime (4/5 Signals Red):** Surging crude oil (Brent >$95–$100), bond selloff (TLT dumping), or index futures down >-0.5%.
+  2. **High Downward Pressure Regime (4/5 Signals Red):** Surging crude oil (Brent oil macro thresholds > `$95/bbl` – `$100/bbl`), bond selloff (TLT dumping), or index futures down >-0.5%.
   3. **T-Minus 48-Hour Earnings Ban:** Strict ban on buying any stock within 48 hours of its earnings report (`post_earnings_dip_discipline_rule.md`).
   4. **Pre-Event 2:00 PM Freeze:** Strict ban on buying before high-impact 2:00 PM Fed rate announcements or meeting minutes.
   5. **Depleted War-Chest ($1,500 Buffer):** When liquid buying power falls below 10%–15% dry powder mandate.

@@ -24,7 +24,7 @@ Every candlestick chart operates across four sequential behavioral zones:
 ### Zone 1: The Base & Structural Floor (`Bottom 1`, `52W Low`, `200-SMA`)
 * **Market Psychology:** Value accumulation, capitulation wick absorption, and stop-loss hunting.
 * **The Rule:** Before declaring a floor, verify that **0 open down gaps exist immediately below** (preventing gap magnets from pulling price lower).
-* **Execution:** GTC Limit Buys are staged here (e.g., `SOFI @ $13.86`, `SPY @ $727.00–$732.34 200-SMA`).
+* **Execution:** GTC Limit Buys are staged here (e.g., `[TICKER]` at `[Live 52W/S2 Floor]`, `SPY` at `[Live 200-SMA Floor]`).
 
 ### Zone 2: The Turning Switch Pivot (`Classic Daily/Weekly Pivot`)
 * **Market Psychology:** The mathematical equilibrium point where short-sellers defend their gains and buyers attempt to regain control.
@@ -49,7 +49,7 @@ Whenever price approaches or touches the Turning Pivot, the assistant must map o
 | Scenario | What Price Action Does at the Pivot | Probability | Outcome & Required Action |
 | :--- | :--- | :---: | :--- |
 | **A. Confirmed Breakout & Vacuum Surge** | Price crosses the Pivot with **>1.3x relative volume** and closes a 30-min/1-hour candle above it. | **~50%** | 🟢 **Surge to Neckline Confirmed.** Hold existing floor shares and ride the momentum straight into the Neckline. |
-| **B. The Pivot Rejection Trap (Bull Trap)** | Price wicks above the Pivot intraday on weak volume or macro headwinds, gets rejected, and turns red. | **~35%** | 🔴 **Flush Back to Floor.** Trapped buyers panic, sending price right back to test the 200-SMA or session low. *(Example: Nov 17 SPCX)* |
+| **B. The Pivot Rejection Trap (Bull Trap)** | Price wicks above the Pivot intraday on weak volume or macro headwinds, gets rejected, and turns red. | **~35%** | 🔴 **Flush Back to Floor.** Trapped buyers panic, sending price right back to test the 200-SMA or session low. *(Classic Pivot Rejection Bull Trap)* |
 | **C. Pivot Retest & Launch** | Price breaks above the Pivot, pulls back to retest the Pivot from above (holding it as support), then resumes upward. | **~15%** | 🟢 **Elite Institutional Add Zone.** Offers the highest risk-to-reward ratio for new capital deployment toward the Neckline. |
 
 ---
@@ -67,21 +67,21 @@ To ensure technical behavior is never evaluated on incomplete or distorted timef
 ## 🔄 4. The Continuous Rule Learning Protocol (Never Repeat a Mistake)
 
 Every time a stock exhibits unexpected chart behavior, an order test is executed, or an earnings catalyst passes:
-1. **Immediate Behavioral Extraction:** Identify what the chart did (e.g., *Did it wick above the Pivot and fail? Did an all_day_hours order get filled in an after-hours liquidity hole? Did gross margin guidance crush a revenue beat?*).
+1. **Immediate Behavioral Extraction:** Identify what the chart did (e.g., *Did it wick above the Pivot and fail? Did an `all_day_hours` order get filled in an after-hours liquidity hole? Did gross margin guidance crush a revenue beat?*).
 2. **Permanent Codification:** Document the exact lesson into `.agents/rules/` within that turn.
 3. **Anchor to `AGENTS.md`:** Ensure the rule is indexed so that all future agent sessions, subagents, and chat turns automatically load and enforce the new standard.
 
 ---
 
-## 🎯 5. Core Asset Behavioral Matrix (Authoritative Reference)
+## 🎯 5. Asset Archetype Behavioral Matrix (Populate All Prices Live via Robinhood MCP)
 
-| Ticker & Role | Structural Floor (Zone 1) | Turning Pivot (Zone 2) | Liquidity Vacuum (Zone 3) | Neckline Roof (Zone 4) | Active Behavioral Lesson |
+| Asset Archetype & Role | Structural Floor (Zone 1) | Turning Pivot (Zone 2) | Liquidity Vacuum (Zone 3) | Neckline Roof (Zone 4) | Active Behavioral Lesson |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`SPY` (Broad Market)** | `$726.79` Low / `$732.55` (200-SMA) | **`$730.69` Daily Pivot / `$742.84` Weekly Switch** | `$742.84` to `$753.72` | **`$741.60–$742.84` L2 Ask Wall & `$753.72` (20-SMA)** | Nov 18 closed `$730.20` under 200-SMA; Nov 19 pre-market ripped `+1.33%` to `$739.94` on Anthropic `$81.3B` IPO right into 16.4k L2 Ask Wall (`$741.60–$742.80`) & OpEx `$741.62` cap. Never chase pre-market spikes into ask walls ahead of 8:30 AM Claims & 9:45 AM confirmation. |
-| **`SPCX` (Space Defense)** | `$137.50` Base Support | **`$144.50` Pivot** | `$144.50` to `$151.00` | **`$151.00–$153.00` Neckline** | Nov 17 proved: touching `$151.90` Neckline requires taking profits, not buying. |
-| **`SOFI` (Fintech Compounder)** | `$13.86` (52W Double Bottom) | **`$15.42` Pivot** | `$15.42` to `$16.19` | **`$16.19–$16.25` Gap 1 & `$17.74` Peak** | Order at `$13.86` is right price; all_day_hours setting must be protected against overnight shocks. |
-| **`NVDA` (AI Compute Anchor)** | `$149.50` Deep S2 Trap / `$158` Floor | **`$165.50` Pivot** | `$165.50` to `$174.00` | **`$174.00–$180.00` Neckline Roof** | Post-earnings gap-ups face gross margin nitpicks; sell pops at Neckline, accumulate at Floor. |
-| **`BE` (AI Baseload Power)** | `$162.93` Low / `$168.83` (S2 Floor) | **`$178.13` Pivot** | `$178.13` to `$182.35` | **`$182.35` (R1) & `$183.20–$183.89` Gap Roof** | Nov 18 pre-market surged to `$182–$184.99` Neckline, hit 2.9x L2 Ask Wall and rejected back to `$178.13` Pivot. Proves Neckline is a sell zone, never a buy zone. Retesting `$178.13` determines Scenario C Launch vs. Scenario B Flush to `$162.93–$168.83` Buy Zone. |
+| **`SPY` (Broad Market Benchmark)** | `[Live Swing Low]` / `[Live 200-SMA]` | **`[Live Daily Pivot]` / `[Live Weekly Switch]`** | `[Pivot → 20-SMA]` | **`[Live L2 Ask Wall]` & `[Live 20-SMA / OpEx Cap]`** | Never chase pre-market spikes into heavy L2 Ask Walls or OpEx caps ahead of 8:30 AM macro releases & 9:45 AM regular-session confirmation. |
+| **High-Beta Space / Defense (`[TICKER]`)** | `[Live Base Support]` | **`[Live Pivot]`** | `[Pivot → Neckline]` | **`[Live R1/R2 Neckline]`** | Touching the Neckline requires harvesting profits, never chasing breakout buys into overhead supply. |
+| **Fintech / Cyclical Compounder (`[TICKER]`)** | `[Live 52W Double Bottom / S2]` | **`[Live Pivot]`** | `[Pivot → Gap 1]` | **`[Live Gap Roof & Prior Peak]`** | Staging the right floor price is not enough; `all_day_hours` orders must be protected against thin overnight liquidity holes. |
+| **AI Compute Anchor (`[TICKER]`)** | `[Live Deep S2 Trap / S3 Floor]` | **`[Live Pivot]`** | `[Pivot → Neckline]` | **`[Live Neckline Roof]`** | Post-earnings gap-ups face gross margin nitpicks; sell pops at Neckline, accumulate at confirmed Floors. |
+| **AI Baseload Power / Infra (`[TICKER]`)** | `[Live Swing Low / S2 Floor]` | **`[Live Pivot]`** | `[Pivot → R1]` | **`[Live R1 & Overhead Gap Roof]`** | Pre-market surges into `2.5x+` L2 Ask Walls at the Neckline reject back to the Pivot; Pivot retest decides Scenario C Launch vs. Scenario B Flush to the S2 Buy Zone. |
 
 ---
 

@@ -7,18 +7,17 @@ description: Mandatory Never-Repeat Rule for Escalating Corporate/CEO Scandals, 
 
 **Rule Name:** `mandatory_escalating_scandal_and_resting_order_purge_rule.md`  
 **Governing Authority:** Robinhood Margin Account `••••3782` & Cash Account `••••6246`  
-**Standard:** Never-Repeat Forensic Post-Mortem Standard (`Nov 11, 2026 NVDA 4:59 PM EST $168.79 -> $159.43 AH Post-Mortem`)
+**Standard:** Never-Repeat Forensic Post-Mortem Standard (After-Hours Scandal Escalation & Resting Order Fill Prevention)
 
 ---
 
 ## 🎯 1. Post-Mortem Origin (Why This Rule Exists)
 
-On **Wednesday, November 11, 2026**, Nvidia (`NVDA`) closed regular trading at **`$173.85`** while already facing a House Foreign Affairs / China Committee **`5:00 PM EST` deadline** over CEO Jensen Huang's disclosed relationship with Alice Huang (Megaspeed). An existing `all_day_hours` GTC limit buy order for **`3 sh @ $168.79` (`$506.37`)** remained active in Account `••••3782`.
+When a core holding already faces an active Congressional/regulatory deadline or executive-conduct inquiry and a passive `all_day_hours` GTC limit buy order remains resting below market in Account `••••3782`:
 
-Minutes before/around `5:00 PM EST`:
-1. Escalating reports (*NYT* / *WSJ* / *Reuters*) revealed a **second, unconfirmed executive allegation** involving direct-report **VP of Healthcare Kimberly Powell**, alongside reporting that **Nvidia's Board is preparing to meet to weigh Jensen Huang's ouster/future**.
-2. Neither Nvidia ("declined to comment"), Kimberly Powell (no immediate response), nor Jensen Huang (*"I don't think you should be talking to me directly"* before hanging up) **officially confirmed** the second allegation.
-3. **Despite zero CEO confirmation**, algorithms immediately sold `NVDA` straight through **`$168.79`** (filling the resting `all_day_hours` limit buy at **`4:59:03 PM EST`**) down to **`$159.43` after hours (`-8.29%` vs. 4:00 PM close)**, expanding concentration to **`25.004289 sh` (`$3,986.43` = `19.65%` of account, above the `15%` single-stock cap)**.
+1. Escalating late-day media reports can break minutes before or after the close revealing a **second, unconfirmed executive/HR allegation** alongside reporting that **the Board is preparing to meet to weigh the CEO's ouster/future**.
+2. Even when neither the company (`"declined to comment"`) nor the executive **officially confirms** the secondary allegation,
+3. **Algorithms immediately dump the stock straight through resting `all_day_hours` limit bids** in thin extended hours, driving an immediate **`-8%+` after-hours drop** and involuntarily expanding single-stock concentration past the **`15%` cap**.
 
 ---
 
@@ -36,7 +35,7 @@ Minutes before/around `5:00 PM EST`:
 
 ### Law 3: Mandatory `$0.00` Freeze & Competitor Divergence Check
 * Enact an immediate **`$0.00` Capital Allocation Freeze** across the scandal-hit ticker for a minimum of **3 full trading days** after *each* new escalating allegation or Board crisis report (resetting the 3-day clock whenever a fresh bombshell hits).
-* Cross-check direct peers (`AMD`, `AVGO`): when rivals rally `+2%` to `+4%` while the target plunges `-8%`, recognize **pure company-specific key-person / replacement risk** — never treat it as a harmless macro dip.
+* Cross-check direct sector peers (fetched live via Robinhood MCP): when rivals rally `+2%` to `+4%` while the target plunges `-8%`, recognize **pure company-specific key-person / replacement risk** — never treat it as a harmless macro dip.
 
 ### Law 4: The 3-Condition De-Escalation Clearance Test
 Capital stays **`$0.00` Frozen** until ALL three clear:

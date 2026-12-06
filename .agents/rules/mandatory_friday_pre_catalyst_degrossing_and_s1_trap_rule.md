@@ -5,14 +5,12 @@ description: Use before staging Friday buy orders or ahead of weekend/macro cata
 
 # 🛡️ MANDATORY RULE: FRIDAY PRE-CATALYST DE-GROSSING, HEADLINE POP FADE & S1 SUPPORT TRAP FORENSIC AUDIT STANDARD
 
-## 🛑 Executive Directive (The November 13, 2026 Post-Mortem)
-On Friday morning, November 13, 2026, October Producer Price Index (PPI) printed in-line with expectations (`+0.4% MoM` vs `1.3%` Sep), triggering a pre-market relief spike across index futures and target stocks (`NVDA` to `$170.23`, `NVT` to `$119.01`). 
+## 🛑 Executive Directive (The Friday Pre-Catalyst S1 Trap Post-Mortem)
+When an in-line morning inflation print (such as PPI or CPI) triggers a pre-market relief spike across index futures and target stocks on a Friday morning, staging resting limit buy orders at shallow **S1 Support** creates a severe trap. Upon the 9:30 AM regular-session open, two institutional forces routinely collide:
+1. **Friday Pre-Catalyst Hedge Fund De-Grossing:** Ahead of a 48-hour weekend gap and a major next-week Tier-1 binary catalyst (such as flagship earnings, a CEO transition, or FOMC), institutional hedge funds use pre-market retail data pops as exit liquidity to reduce net/gross long tech exposure before the weekend.
+2. **High-Beta Sympathy Liquidation:** Double-digit drops (`>= 10%`) in leveraged or high-beta infrastructure peers trigger computerized basket-selling across liquid semiconductor and hardware leaders.
 
-Believing the macro tape was clear, limit buy orders were staged at **S1 Support** (`$164.00` on `NVDA`, `$116.00` on `NVT`). However, upon the 9:30 AM regular-session open, two institutional forces collided:
-1. **Friday Pre-Catalyst Hedge Fund De-Grossing:** With Nvidia’s Q3 FY2027 earnings scheduled for Tuesday AMC and Jensen Huang having just stepped down as CEO, institutional hedge funds used the pre-market retail PPI spike as exit liquidity to reduce net/gross long tech exposure ahead of the 48-hour weekend gap.
-2. **Neocloud Sympathy Liquidation:** Catastrophic double-digit drops in `NBIS` (-13%) and `CRWV` (-10%) triggered computerized basket-selling across semiconductor packaging and datacenter hardware.
-
-Consequently, regular-session institutional selling sliced cleanly through S1 Support into **S2 Deep Support (`NVDA` `$160.00–$161.00`, `NVT` `$112.00–$113.00`)**, causing premature fills at S1 before price stabilization was verified.
+Consequently, regular-session institutional selling slices cleanly through shallow S1 Support down into **S2 Deep Support (`-3%` to `-5%` below S1)**, causing premature fills at S1 before price stabilization is verified.
 
 **To ensure this mistake is NEVER repeated, the assistant and user MUST unconditionally enforce this rule prior to staging ANY limit order on a Friday.**
 
@@ -26,7 +24,7 @@ Before recommending, creating, or staging **ANY limit buy order** during a pre-m
 | :--- | :--- | :--- | :--- |
 | **Gate 1: The Calendar & Catalyst Check** | Is today a **Friday** heading into a 48-hour weekend gap with a **Tier-1 Binary Catalyst** next week (Earnings, CEO Transition, FOMC)? | **YES.** Multi-manager hedge funds will de-gross and sell green pops to raise cash before the weekend. | **🛑 S1 LIMIT ORDERS STRICTLY BANNED.** |
 | **Gate 2: The Pre-Market Fakeout Check** | Did pre-market equity prices spike green on a scheduled economic data release (`PPI`, `CPI`, `Jobs`)? | **YES.** Algorithmic market makers frequently fade the opening 15–30 minutes to trap retail breakout buyers. | **🛑 DO NOT STAGE PRE-MARKET LIMITS.** Wait for regular-session volume to absorb the fade. |
-| **Gate 3: The High-Beta Contagion Check** | Are direct sector peers or related high-beta infrastructure stocks (`NBIS`, `CRWV`, `SMCI`) plunging **≥10%**? | **YES.** Double-digit liquidation cascades force quantitative funds to sell liquid winners to cover margin. | **🛑 CAPITAL ALLOCATION FREEZE ($0.00)** until sector peers establish an intraday low. |
+| **Gate 3: The High-Beta Contagion Check** | Are direct sector peers or related high-beta infrastructure stocks (verified live via Robinhood MCP) plunging **≥10%**? | **YES.** Double-digit liquidation cascades force quantitative funds to sell liquid winners to cover margin. | **🛑 CAPITAL ALLOCATION FREEZE ($0.00)** until sector peers establish an intraday low. |
 | **Gate 4: The Support Level Realism Check** | Is the proposed limit price located at **S1 Support** (prior consolidation / 20MFA) or **S2/S3 Deep Capitulation Traps**? | Limit price is at **S1**. | **🛑 DOWNGRADE TO S2 ONLY.** On pre-catalyst Fridays, S1 almost never holds; price overshoots to S2. |
 
 ---
@@ -61,6 +59,6 @@ Whenever proposing to stage any limit buy order in any future session, the assis
 | :--- | :--- | :--- | :---: |
 | **1. Catalyst / Calendar Gate** | Check day of week + next 7-day binary calendar | Friday De-Grossing Risk | 🟢 Clear / 🔴 S1 Banned |
 | **2. Pre-Market Fakeout Gate** | Compare pre-market pop vs historical opening fades | Headline Fade Risk | 🟢 Clear / 🔴 Wait for Open |
-| **3. Sector Peer Contagion Gate** | Check if any peer is down ≥10% (`NBIS`, `CRWV`) | Basket Liquidation Risk | 🟢 Isolated / 🔴 Contagion Freeze |
+| **3. Sector Peer Contagion Gate** | Check if any live sector peer is down ≥10% | Basket Liquidation Risk | 🟢 Isolated / 🔴 Contagion Freeze |
 | **4. Support Floor Gate** | Confirm proposed price is S1 (shallow) vs S2 (deep trap) | Support Overshoot Risk | 🟢 S2 Deep Trap / 🔴 Downgrade Limit |
 

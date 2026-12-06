@@ -16,12 +16,12 @@ The assistant is **PERMANENTLY AND STRICTLY PROHIBITED** from recommending, prop
 
 ## 🛑 1. The Post-Mortem & The Root Cause Banned Pattern
 
-### The Fatal Retail Oversight (Oct 6, 2026 Historical Mistake):
-On October 6, 2026, a starter position in `AMKR` was initiated at $53.685 ($53.21 average) based on **Micro-Only Analysis in Isolation**:
-* Looked at AMKR's individual balance sheet: $2.5B Cash, positive FCF, 4/4 Gate Passed.
-* Looked at AMKR's partner contract: $1.5B TSMC/Nvidia packaging prepay.
-* Looked at AMKR's technical level: Resting on S1 support floor ($53.20).
-* **FATAL ERROR:** Failed to enforce a **Macro Tide Veto** while Brent Crude was surging above $100/bbl, the Strait of Hormuz was escalating, 10-year Treasury yields were hovering near 5%, and pre-earnings tech de-grossing was starting.
+### The Fatal Retail Oversight (Micro-Only Analysis in Isolation):
+Initiating a starter position in a strong compounder based solely on **Micro-Only Analysis in Isolation** is a recurring capital-destruction trap:
+* Looking only at the company's individual balance sheet (`$X.XXB` Cash, positive FCF, 4/4 Gate Passed),
+* Looking only at a flagship partner contract (`$X.XXB` customer prepay),
+* Looking only at the stock's technical level (resting on `[Live S1 Floor]`),
+* **FATAL ERROR:** Failing to enforce a **Macro Tide Veto** while Brent Crude is surging above `$100/bbl`, Middle East geopolitical chokepoints are escalating, 10-year Treasury yields are hovering near `5%`, and pre-earnings tech de-grossing is starting.
 
 ### The "Never Repeat" Invalidation Clause:
 **NEVER AGAIN** will this assistant evaluate or recommend entering any stock without FIRST running the **6-Point Macro Gauge Audit**. If the macro tide is falling, even the highest quality monopoly compounder will be dragged down in the undertow.
@@ -65,7 +65,7 @@ The assistant MUST enforce these strict operational thresholds:
 ## 🚫 4. Permanent Strict Prohibitions
 1. **NO Bottom-Up Justifications During Macro Red:** Never argue that a stock's low P/E, high cash, or earnings beat justifies buying when 3+ macro gauges are Red.
 2. **NO Midday or Afternoon Dip-Buying:** Never buy during midday (11:00 AM – 2:00 PM EDT) or into the close (3:00 PM – 4:00 PM EDT) on down days.
-3. **NO Panic Selling on Fundamentals:** While new buying is frozen, approved 4/4 Gate compounders with positive FCF and multi-year cash runways (`AMKR`, `NVDA`) must NOT be panic-sold at the bottom of liquidity flushes; they are governed strictly by Fundamental Invalidation.
+3. **NO Panic Selling on Fundamentals:** While new buying is frozen, approved 4/4 Gate compounders with positive FCF and multi-year cash runways (verified live via MCP) must NOT be panic-sold at the bottom of liquidity flushes; they are governed strictly by Fundamental Invalidation.
 4. **NO LaTeX Math Code:** Plain text formulas inside markdown tables only (`no_latex_math_blocks_rule.md`).
 
 ---

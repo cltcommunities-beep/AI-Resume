@@ -42,7 +42,7 @@ The assistant **MUST UNCONDITIONALLY** audit the latest actual vs. expected prin
   * **The Multiple Compression Law:** Higher risk-free rates mathematically reduce the present value of future corporate earnings. A growth stock trading at **35x forward earnings** in a 2% rate environment automatically compresses to **25x–28x** in a 5% rate environment—even if earnings beat expectations!
 
 ### Supporting Gauge: University of Michigan (UMich) Consumer Inflation Expectations
-* **The Forward Psychological Anchor:** UMich 1-Year and 5-Year Inflation Expectations reveal whether households anticipate runaway inflation or stabilization. A sharp plunge (e.g., Nov 20, 2026: `4.7% → 3.7%`) signals that consumer panic is abating, acting as an early leading indicator that retail CPI will continue to cool.
+* **The Forward Psychological Anchor:** UMich 1-Year and 5-Year Inflation Expectations reveal whether households anticipate runaway inflation or stabilization. A sharp plunge (e.g., a `-1.0%` drop in 1-Year expectations) signals that consumer panic is abating, acting as an early leading indicator that retail CPI will continue to cool.
 
 ---
 
@@ -53,7 +53,7 @@ Before approving any stock purchase or staging limit orders, the assistant must 
 | Inflation Regime | PPI MoM | CPI Core MoM | Core PCE YoY | Fed Policy Direction | Growth Stock Multiple Impact | Required Action on Portfolio (`••••3782`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **🟢 Cooling Tide** | `< +0.2%` | `<= +0.2%` | Heading to `< 2.5%` | Rate Cuts Anticipated (-25 to -50 bps) | **P/E Multiple Expansion (+15% to +30%):** Multiples expand; tech rallies. | Aggressive staged dip-buying at Pivots and S1; let winners compound. |
-| **🟡 Sticky Plateau (Current)** | `+0.2%–0.3%` | `+0.2%–0.3%` | `2.8%–3.5%` | Extended Pause / "Higher-for-Longer" | **Multiple Ceiling:** Valuations capped; stock prices trade on pure cash flow. | Buy strictly at Deep S2 Floors / 0.65 Golden Pockets; harvest 33%–50% at Necklines. |
+| **🟡 Sticky Plateau** | `+0.2%–0.3%` | `+0.2%–0.3%` | `2.8%–3.5%` | Extended Pause / "Higher-for-Longer" | **Multiple Ceiling:** Valuations capped; stock prices trade on pure cash flow. | Buy strictly at Deep S2 Floors / 0.65 Golden Pockets; harvest 33%–50% at Necklines. |
 | **🔴 Inflation Shock** | `> +0.3%` | `> +0.3%` | `> 3.5%` (Re-accelerating) | Rate Hikes Active / Yields `> 5.0%` | **P/E Multiple Compression (-15% to -25%):** Growth stocks heavily de-rated. | **Strict $0.00 Buying Ban on Day 1–2;** lock 100% of profit proceeds in cash; purge debt. |
 
 ---
@@ -64,7 +64,7 @@ Before approving any stock purchase or staging limit orders, the assistant must 
    * If a morning release of CPI or Core PCE prints hotter than consensus (e.g., Core CPI `+0.3%` vs. `+0.2%` expected), institutional quantitative models immediately initiate multi-day **multiple compression**. 
    * **Mandate:** Never buy Day-1 opening dips on hot inflation prints. Algorithms require 24 to 72 hours to re-price equity multiples downward. Wait for price action to test structural S2/S3 floors.
 2. **Rule 2 — The Gross Margin Defense Screen (Wholesale PPI vs. Pricing Power):**
-   * Before buying any stock during an elevated PPI period, verify that the company has a **Gross Margin >= 50%** and demonstrated pricing power (e.g. `NVDA` at ~74% gross margin can easily absorb wholesale price fluctuations, whereas low-margin or capital-intensive infrastructure providers face cash-flow crises).
+   * Before buying any stock during an elevated PPI period, verify that the company has a **Gross Margin >= 50%** and demonstrated pricing power (e.g., dominant high-margin semiconductor or software monopolies with `70%+` gross margins can easily absorb wholesale price fluctuations, whereas low-margin or capital-intensive infrastructure providers face cash-flow crises).
 3. **Rule 3 — Rate-Sensitive Borrower Audit:**
    * In a Sticky Plateau or Inflation Shock regime, enforce an immediate **`$0.00` Buying Ban** on companies with floating-rate debt or interest expense exceeding 15% of operating income. High rates punish borrowers while rewarding cash fortresses earning daily sweep yield.
 4. **Rule 4 — Anti-Panic Protection on Divergent Sentiment:**
@@ -78,7 +78,7 @@ In every interactive 4-timeframe visual chart generated for any stock, the assis
 
 1. **Top Prediction HUD / Row 0 Status Strip:**
    * Include the live **Inflation Trinity Regime Pill**:
-     * *Example:* `INFLATION TRINITY: 🟡 PPI +0.3% (Cool) · CPI +0.3% (Sticky) · CORE PCE 3.1% (Fed Target: 2.0%) ──► MULTIPLE STATUS: HIGHER-FOR-LONGER CEILING`
+     * *Format:* `INFLATION TRINITY: [🟢/🟡/🔴] PPI [Live %] · CPI [Live %] · CORE PCE [Live %] (Fed Target: 2.0%) ──► MULTIPLE STATUS: [LIVE REGIME]`
 2. **Forecast Zone P/E Multiple Tooltip (View A & View B):**
    * When plotting the **Purple Dashed Target Line** and **Probability Cones (0DTE to 14M)**, the interactive tooltip must state whether the price target assumes:
      * *Multiple Expansion* (contingent on Fed rate cuts and Core PCE falling toward 2.0%), or

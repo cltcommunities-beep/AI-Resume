@@ -18,11 +18,11 @@ Before recommending, evaluating, or deploying even **one penny** on **ANY stock 
 
 **Output Hygiene Law (Zero Clutter):** Present findings concisely in the **1-Glance 4-Row Summary Card** below so the user is never overwhelmed with walls of clumsy text. **ZERO EXCEPTIONS PERMITTED.**
 
-### ⚡ 0. Line-1 Primary Catalyst & Portfolio Basket Contagion First (Dec 4, 2026 Post-Mortem)
-* **Never Bury the #1 Headline Behind Macro/Yields:** On `Dec 4, 2026`, an overnight *WSJ* report that OpenAI's annualized revenue stalled at `$50B` (`~20%` below internal Q4 targets) drove `NVDA`, `NBIS`, and `CRWV` down `-4%` to `-7.7%` pre-market — yet macro yields/NFP were listed first and the linked basket (`CRWV`, `NBIS`) was not surfaced on Turn 1.
+### ⚡ 0. Line-1 Primary Catalyst & Portfolio Basket Contagion First
+* **Never Bury the #1 Headline Behind Macro/Yields:** Never bury a breaking company, customer, or sector catalyst (such as a major customer revenue shortfall triggering a `-4%` to `-8%` pre-market drop across linked infrastructure stocks) behind bond yields or scheduled macro prints while failing to surface the linked portfolio/watchlist basket on Turn 1.
 * **Mandatory Turn-1 Standard:** Whenever any stock or sector drops `>= 2%` (even on a chart request or quick market check):
   1. **Lead Line 1** with the single biggest breaking company/customer/sector news catalyst causing the move.
-  2. **Immediately pull live quotes for the linked ecosystem & portfolio basket** (e.g., if an AI customer/chip headline hits, check `NVDA`, `NBIS`, `CRWV`, `AMD`, `AVGO`, `TSM`, `BE`, `AMKR` in the same first call).
+  2. **Immediately pull live quotes for the linked ecosystem & portfolio basket** (fetched dynamically via Robinhood MCP `get_equity_positions` / `get_watchlist_items` + live sector peers in the same first call).
   3. **Separate Real Balance-Sheet Risk vs. Sympathy Splash:** Explicitly distinguish debt-free toll-bridge monopolies from leveraged/customer-concentrated peers so the user knows *who* is actually hurt vs. *who* is just caught in basket contagion.
 
 ---
@@ -45,7 +45,7 @@ For **ANY stock ticker (`[TICKER]`)** discussed or considered for even `$1` of i
 ### 3. ⏪ Past Announcements & Actual Stock Impact Audit (`7–30 Days`)
 For **every penny evaluated**, verify what the company, customer, Fed, or government recently announced AND **how the stock actually reacted**:
 * Quarterly earnings, revenue/margin surprises, or lowered full-year guidance (and whether sellers trapped buyers)
-* Major CapEx expansions, datacenter/factory delays (e.g., slippage into `2027`), or contract cancellations/wins
+* Major CapEx expansions, datacenter/factory delays (e.g., multi-quarter delivery slippage), or contract cancellations/wins
 * Government/DOJ/SEC/Congressional probes, executive changes, insider selling, or analyst PT cuts
 * Share dilution filings (`S-3` shelf registrations, `ATM` offerings, convertible debt)
 
@@ -57,7 +57,7 @@ Verify (via `get_earnings_results` / `get_earnings_calendar` AND `search_web`) a
 
 ### 5. 🏛️ Company Investment, Growth & Government / External Impact Audit
 Before risking a single penny, explicitly verify:
-* **Company Investment (`CapEx`) & Growth Engine:** Is the company growing organically AND funding its buildouts with **positive operating cash flow** (`NVDA`, `NVT`, `GOOG`), OR is it burning cash and risking **`5%`-yield debt/share dilution** (`NBIS`, `CRWV`, `APLD`, `OKLO`)?
+* **Company Investment (`CapEx`) & Growth Engine:** Is the company growing organically AND funding its buildouts with **positive operating cash flow** (self-funded cash-flow compounders), OR is it burning cash and risking **`5%`-yield debt/share dilution** (leveraged or pre-cash-flow buildout names)?
 * **Government & Policy Impacts (Tailwind vs. Headwind):** Check federal subsidies/grants (`CHIPS Act`, `DOE` loans, tax credits), regulatory approvals (`NRC` reactors, `FDA`), government contracts, **tariffs & chip export controls**, antitrust/DOJ actions, Fed rate policy (`~5%` yield gravity), and external shocks (Hormuz/energy, supply chains, or anything else).
 
 ---
@@ -69,7 +69,7 @@ Whenever evaluating **ANY stock (`[TICKER]`)** for even `$1` of investment, rend
 | Check Area | What Was Found (Plain English) | Impact on Stock | Verdict |
 | :--- | :--- | :--- | :---: |
 | **1. Past Announcements** *(7–30d)* | `[Key earnings/guidance/delay/contract + how stock reacted]` | `[e.g., Trapped overhead supply / Institutional support]` | 🟢 / 🟡 / 🔴 |
-| **2. Future Announcements** *(14–90d)* | `[Next earnings, Fed/CPI/PCE dates, product/milestone dates]` | `[e.g., 72h Pre-Event Freeze / Post-Dec 10 catalyst]` | 🟢 / 🟡 / 🔴 |
+| **2. Future Announcements** *(14–90d)* | `[Next earnings, Fed/CPI/PCE dates, product/milestone dates]` | `[e.g., 72h Pre-Event Freeze / Post-catalyst window]` | 🟢 / 🟡 / 🔴 |
 | **3. Company Investment & Growth** | `[CapEx expansion, revenue/backlog trend & Cash Flow vs. Debt/Dilution]` | `[Self-funded Cash Monster vs. 5%-yield cash burn]` | 🟢 / 🟡 / 🔴 |
 | **4. Government & External Impact** | `[DOE/NRC/CHIPS/Tariffs/Export bans/DOJ/Fed 5% yields/Macro]` | `[Tailwind vs. Delay/Tariff/Valuation ceiling]` | 🟢 / 🟡 / 🔴 |
 

@@ -19,13 +19,13 @@ Column 2 of the 17-Column Table and ALL price references MUST explicitly display
    `Market Value per Share = Market Capitalization / Total Shares Outstanding`
 
 **Mandatory Column 2 Format:**
-`🚀 $17.72 ($17.72 Wall St Market Value = $7.20B Cap / 406.37M Shares)`
+`🚀 $XX.XX ($XX.XX Wall St Market Value = $X.XXB Cap / XXX.XXM Shares)`
 
 ---
 
 ## Full 17-Column Mandatory Schema
 1. 🏷️ Stock Ticker & Legal Name
-2. 🚀 Live Execution Price (`$17.72 Wall St Value = Market Cap / Total Shares`)
+2. 🚀 Live Execution Price (`[Live Price] · [Wall St Value] = Market Cap / Total Shares`)
 3. 🛡️ Moat 1: Candle Support Floors (`S1 / S2 / S3 Levels`)
 4. 🏦 Moat 2: Pure Cash / Net Income
 5. 💳 Total Debt & Interest Rate Expense
