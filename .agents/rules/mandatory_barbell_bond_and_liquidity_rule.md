@@ -12,9 +12,9 @@ Protect capital across every post-1947 bond, rate, and liquidity regime in plain
 
 ## 1. ⚖️ The Barbell Strategy & Yield Recycling (Portfolio Structure)
 * **Barbell Strategy:** Split capital across **two opposite, strong ends** — nothing weak or debt-heavy in the middle:
-  * **Safe Shield End (`15%–30%`):** Cash Sweep, ultra-short T-Bills (**`SGOV`** / **`SHV`**), or defensive staples (**`XLP`** / **`WMT`**) — expands to `25%–35%` during **Flight to Safety** or **Corrections**.
-  * **High-Conviction Growth End (`70%–85%`):** Debt-free monopolies & 4/4-Gate compounders (**`NVDA`**, **`NVT`**, **`SOFI`**, **`GOOG`**).
-* **Yield Recycling Rule:** Never leave safe cash idle at `0%`. Park the Safe Shield in `SGOV` / Cash Sweep (~`4.5%–5%` annualized yield) and **recycle the monthly interest payouts** into staged S2/S3 dip buys of Bucket A monopolies — compounding shares for free without risking principal.
+  * **Safe Shield End (`15%–30%`):** Cash Sweep, ultra-short T-Bills (**`SGOV`** / **`SHV`**), or defensive staples (**`XLP`**) — expands to `25%–35%` during **Flight to Safety** or **Corrections**.
+  * **High-Conviction Growth End (`70%–85%`):** Debt-free monopolies & 4/4-Gate compounders (verified live via MCP & SEC filings).
+* **Yield Recycling Rule:** Never leave safe cash idle at `0%`. Park the Safe Shield in `SGOV` / Cash Sweep (check live T-bill yield) and **recycle the monthly interest payouts** into staged S2/S3 dip buys of Bucket A monopolies — compounding shares for free without risking principal.
 
 ---
 
@@ -23,7 +23,7 @@ Bond prices and interest rates sit on a **seesaw**: **Rates UP ➔ Bond Prices D
 
 | Bond Vehicle | Maturity / Duration | Rate Hike Risk (+25 to +50 bps) | When to Use It |
 | :--- | :--- | :---: | :--- |
-| **`SGOV` / `SHV` / Cash Sweep** | `0–3 Months` (Near-Zero Duration) | 🟢 **Near Zero Seesaw Drop** | **DEFAULT Safe Shield** whenever Fed is hawkish or hiking (`91%–97%` hike odds). |
+| **`SGOV` / `SHV` / Cash Sweep** | `0–3 Months` (Near-Zero Duration) | 🟢 **Near Zero Seesaw Drop** | **DEFAULT Safe Shield** whenever Fed is hawkish or hiking (verify live CME FedWatch odds). |
 | **`SHY`** | `1–3 Years` (Low Duration) | 🟢 Mild (`~-0.5%` to `-1%`) | Early rate-pause stabilization. |
 | **`TLT`** | `20+ Years` (Extreme Duration) | 🔴 **Severe (`-5%` to `-10%+` drop!)** | **ONLY** during confirmed Flight-to-Safety recession panic OR confirmed **Fed Pivot** to rate cuts. Never park emergency cash in `TLT` ahead of a priced-in Fed hike! |
 
@@ -47,10 +47,10 @@ Bond prices and interest rates sit on a **seesaw**: **Rates UP ➔ Bond Prices D
 ---
 
 ## 4. 🚨 Five Hidden Plumbing & Global Shock Alarms (`Liquidity Drain`, `Credit Spread`, `Yield Curve`, `Carry Trade Unwind`, `Black Swan`)
-1. **`Liquidity Drain` (Mega-IPOs & Tax Day):** Giant capital raises (e.g., Nov 19, 2026 **`$81B+` Anthropic IPO `ANT`**) or mid-April tax payments suck billions of cash out of popular retail/tech stocks (`NVDA`, `SOFI`, `BE`) for 48–72 hours. **Rule:** Enforce a **`$0.00` Buy Freeze** on Day 0–1 of a mega-IPO (`>$20B`); wait for post-IPO settlement before judging true support.
-2. **`Credit Spread` (`HYG` vs. `TLT`):** Compare junk bonds (`HYG`) against safe Treasuries (`TLT`). If `HYG` drops `> -1.5%` in a week while `TLT` rises, corporate credit stress is spreading — enforce **immediate `$0.00` ban** on high-debt companies (`CRWV`, `APLD`).
+1. **`Liquidity Drain` (Mega-IPOs & Tax Day):** Giant capital raises (any mega-IPO `> $20B`) or mid-April tax payments suck billions of cash out of popular retail/tech stocks for 48–72 hours. **Rule:** Enforce a **`$0.00` Buy Freeze** on Day 0–1 of a mega-IPO (`> $20B`); wait for post-IPO settlement before judging true support.
+2. **`Credit Spread` (`HYG` vs. `TLT`):** Compare junk bonds (`HYG`) against safe Treasuries (`TLT`). If `HYG` drops `> -1.5%` in a week while `TLT` rises, corporate credit stress is spreading — enforce **immediate `$0.00` ban** on high-debt, low-interest-coverage companies.
 3. **`Yield Curve` (`2s10s` Inversion / Un-Inversion):** When 2-Year yields exceed 10-Year yields (inverted), recession risk is building; when the curve **rapidly un-inverts (bull steepens)** as 2Y yields plunge on layoffs, recession onset is historically closest — keep the Barbell Safe Shield locked in!
-4. **`Carry Trade Unwind` (`JPY` / Global Funding Shock):** When the Bank of Japan hikes rates or the Yen surges suddenly, leveraged global funds liquidate U.S. tech (`NVDA`/`QQQ`) and crypto overnight to repay Yen loans. **Rule:** Treat sudden overnight Yen spikes (`USD/JPY` plunging `> 2%`) as an automatic **`$0.00` Buy Freeze** until forced liquidation clears.
+4. **`Carry Trade Unwind` (`JPY` / Global Funding Shock):** When the Bank of Japan hikes rates or the Yen surges suddenly, leveraged global funds liquidate U.S. tech (`QQQ`) and crypto overnight to repay Yen loans. **Rule:** Treat sudden overnight Yen spikes (`USD/JPY` plunging `> 2%`) as an automatic **`$0.00` Buy Freeze** until forced liquidation clears.
 5. **`Black Swan` / `Tail Risk`:** Unscheduled systemic shocks (war/Hormuz blockade, bank failure, sudden crisis) where all stock correlations snap to `1.0` instantly. **Rule:** Never drop the **`15%–25%` `SGOV` Barbell Shield** to `0%` even in sunny bull markets — it is permanent survival insurance.
 
 ---

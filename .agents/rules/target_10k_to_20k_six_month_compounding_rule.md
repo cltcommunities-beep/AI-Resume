@@ -6,61 +6,49 @@ description: Mandatory 6-Month $10,000 to $20,000 Capital Compounding Rule using
 # MANDATORY 6-MONTH $10,000 TO $20,000 CAPITAL COMPOUNDING RULE
 
 ## Executive Directive
-This rule permanently governs the strategic growth plan to double liquid capital from **$10,000 to $20,000 in 6 months** (Target Window: October 2026 – April 2027) within the user's Robinhood brokerage accounts (`••••3782` / `••••6246`).
+This rule permanently governs the strategic growth framework to double liquid capital from **`$10,000` to `$20,000` in 6 months** across Robinhood accounts (`••••3782` / `••••6246`), using live Robinhood MCP balances — NEVER hardcoded share counts, static stock lists, or past earnings dates.
 
-To achieve a 100% net return without catastrophic drawdown, the assistant MUST strictly enforce the **3-Bucket Allocation Architecture**, the **4-Cycle Rotation Engine**, and the **7 Golden Institutional Risk Management Principles**. **ZERO GAMBLING OR SPECULATIVE 0-DTE OPTIONS PERMITTED.**
-
----
-
-## 🧮 Compounding Mathematics: The 4-Cycle Milestone Roadmap
-
-To reach $20,000 from $10,000 in 6 months, the portfolio requires an average compounded monthly growth of **~12.25%**, executed through 4 disciplined swing cycles:
-
-| Cycle # | Execution Window | Starting Capital | Target Ending Capital | Cycle Net Gain Target | Primary Catalysts & Focus Tickers |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Cycle 1** | Oct 7 – Nov 20, 2026 | **$10,000** | **$12,200** | **+$2,200 (+22.0%)** | AMKR Q3 Earnings (Oct 26) + NVDA Q3 Earnings (Nov 17) + BE/SOFI |
-| **Cycle 2** | Nov 21 – Dec 31, 2026 | **$12,200** | **$14,650** | **+$2,450 (+20.1%)** | Year-End Hyperscaler Rally + SpaceX $40B GPU pipeline + CRWV |
-| **Cycle 3** | Jan 1 – Feb 28, 2027 | **$14,650** | **$17,300** | **+$2,650 (+18.1%)** | Q4 Tech Earnings Wave + Amkor Peoria Fab validation + NBIS |
-| **Cycle 4** | Mar 1 – Apr 15, 2027 | **$17,300** | **$20,500** | **+$3,200 (+18.5%)** | Spring AI GTC Catalysts + Final 3-Tranche Profit Recycling |
-| 🏆 **TOTAL** | **6 Months** | **$10,000** | **$20,500** | **+$10,500 (+105.0%)** | **TARGET $20,000 ACHIEVED WITH ZERO BLOWUP RISK** |
+To achieve a `+100%` net return without catastrophic drawdown, enforce the **3-Bucket Allocation Architecture**, the **4-Cycle Rotation Engine**, and the **7 Golden Institutional Risk Management Principles**. **ZERO GAMBLING OR SPECULATIVE 0-DTE OPTIONS PERMITTED.**
 
 ---
 
-## 🛡️ The 3-Bucket Portfolio Allocation Mandate
+## 🧮 Compounding Mathematics: The 4-Cycle Milestone Model
 
-At all times, spendable capital ($10,000 base) MUST be partitioned into 3 distinct operational buckets:
+To reach `$20,000` from `$10,000` in 6 months requires an average compounded monthly growth of **`~12.25%`**, executed through 4 disciplined ~6-week swing cycles:
 
-### 1. Bucket A: Anchor Monopolies (40% Allocation = $4,000)
-- **Approved Roster:** `NVDA`, `GOOG`, `SPCX`.
-- **Strategy:** Low-drawdown compounders. Accumulate only at **S1/S2 Support Floors** (e.g. NVDA at $228–$233).
-- **Target Yield:** +15% to +25% per swing cycle.
-
-### 2. Bucket B: High-Velocity Growth Swings (45% Allocation = $4,500)
-- **Approved Roster:** `AMKR`, `BE`, `CRWV`, `NBIS`, `SOFI`.
-- **Strategy:** High-beta institutional demand with massive secular expansion (advanced packaging, AI power, high-performance compute).
-- **Target Yield:** +25% to +45% per swing cycle.
-
-### 3. Bucket C: Liquid War-Chest Dry Powder (15% Allocation = $1,500)
-- **Mandate:** Always held in liquid buying power.
-- **Purpose:** Exploits unexpected market pullbacks, pre-FOMC liquidity sweeps, and post-earnings discount dips.
+| Cycle # | Typical Duration | Starting Capital | Target Ending Capital | Cycle Net Gain Target | Dynamic Focus Criteria *(Verify Live)* |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Cycle 1** | Weeks 1–6 | **`$10,000`** | **`$12,200`** | **`+$2,200 (+22.0%)`** | Confirmed post-catalyst S2/S3 entries on 4/4-Gate leaders |
+| **Cycle 2** | Weeks 7–12 | **`$12,200`** | **`$14,650`** | **`+$2,450 (+20.1%)`** | Seasonal & hyperscaler demand compounders (zero debt bleed) |
+| **Cycle 3** | Weeks 13–18 | **`$14,650`** | **`$17,300`** | **`+$2,650 (+18.1%)`** | Post-earnings momentum leaders with low/zero dilution |
+| **Cycle 4** | Weeks 19–26 | **`$17,300`** | **`$20,500`** | **`+$3,200 (+18.5%)`** | Final 3-Tranche profit recycling & risk tightening into target |
+| 🏆 **TOTAL** | **6 Months** | **`$10,000`** | **`$20,500`** | **`+$10,500 (+105.0%)`** | **TARGET `$20,000` ACHIEVED WITH DISCIPLINED RISK CONTROL** |
 
 ---
 
-## 🎯 AMKR Holding Directive (22 Shares Management)
+## 🛡️ The 3-Bucket Portfolio Allocation Mandate (Dynamic Qualification)
 
-- **Position Status:** 22.80 Shares @ $53.21 Average Cost ($1,186.76 position value).
-- **Current Support:** Testing S1/S2 Floor at **$51.68 – $52.00**; zero overbought risk (RSI 52.17).
-- **Mandatory 3-Tranche Profit Exit Rules:**
-  - **Tranche 1 (7 Shares @ $56.50 - R1 Swing Peak):** Recycles $395.50 cash + locks in initial profit.
-  - **Tranche 2 (7 Shares @ $65.00 - Secondary Pivot):** Recycles $455.00 cash; trail stop to breakeven.
-  - **Tranche 3 (8 Shares @ $78.00 - Wall Street Consensus Mean):** Recycles $624.00 cash (+46.6% profit).
-  - **Total Harvested Cash:** **~$1,474.50** (+$287.74 net profit) to reinvest immediately into the next Cycle opportunity.
+At all times, spendable capital (`$10,000` base) MUST be partitioned into 3 operational buckets — selecting tickers **live** via Robinhood MCP & fundamental screening (never frozen rosters):
+
+### 1. Bucket A: Anchor Monopolies (`40%` Target)
+* **Criteria:** Debt-free / wide-moat structural compounders with strong FCF margins.
+* **Strategy:** Low-drawdown compounders accumulated strictly at live **S2/S3 Support Floors**.
+* **Target Yield:** `+15%` to `+25%` per swing cycle.
+
+### 2. Bucket B: High-Velocity Growth Swings (`45%` Target)
+* **Criteria:** High-growth secular winners passing debt coverage, cash flow, and anti-dilution audits (verify live via SEC/MCP).
+* **Strategy:** Staged entries after macro/earnings gates clear, with **3-Tranche Profit Exits** (`~33%` at live `R1` + breakeven stop, `~33%` at live `R2`, `~34%` trailed runner).
+* **Target Yield:** `+25%` to `+45%` per swing cycle.
+
+### 3. Bucket C: Liquid War-Chest & Barbell Shield (`15%–30%` Target)
+* **Mandate:** Always held in Cash Sweep / ultra-short T-Bills (`SGOV`), expanding to `25%–35%` during Flight-to-Safety storms.
+* **Purpose:** Exploits panic pullbacks, pre-FOMC liquidity sweeps, and post-earnings discount dips while recycling monthly yield.
 
 ---
 
 ## 🛑 Strict Risk Protection Rules (Zero Tolerance)
 
-1. **Anti-FOMO Entry:** Never buy green surges up >3% intraday. All entries MUST be limit orders at S1/S2 support floors or 20/50 SMA pullbacks.
-2. **Hard Stop-Loss Buffer:** Every position MUST carry a stop loss placed **-2% to -3% BELOW the verified S3 Support Floor**.
-3. **No 0-DTE Options or Naked Margin:** Growth must be powered by equity shares and controlled deep-in-the-money leaps/swings only.
-4. **Mandatory Capital Recycling:** Harvested profits NEVER sit idle or get recklessly gambled; they return to buying power for staged limit entries.
+1. **Anti-FOMO Entry:** Never buy green surges up `> 3%` intraday. All entries MUST be limit orders at live S2/S3 support floors or 20/50 SMA pullbacks.
+2. **Hard Stop-Loss Buffer:** Every swing position MUST carry a stop loss placed **`-2%` to `-3%` BELOW the verified S3 Support Floor**.
+3. **No 0-DTE Options or Naked Margin:** Growth must be powered by equity shares only.
+4. **Mandatory Capital Recycling:** Harvested profits NEVER sit recklessly deployed at tops; they return to Bucket C (`SGOV` / Buying Power) for staged limit entries.

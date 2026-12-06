@@ -12,16 +12,15 @@ The assistant MUST proactively predict where institutional Wall Street capital i
 
 ---
 
-## Mandatory Daily Rotation Matrix Schema
+## Mandatory Daily Rotation Matrix Schema (Live Data Only)
 
-Every daily market analysis MUST include the following 5-Column Sector Rotation Matrix:
+Every daily market analysis MUST populate this 5-Column Sector Rotation Matrix using **live Robinhood MCP quotes** (growth + safe-haven sectors `XLK`, `XLP`, `XLV`, `XLU`, `XLE`, `TLT`, `SGOV`) and **same-day verified macro catalysts** — NEVER reuse stale dates or static prices:
 
-| Rotation Direction | Source Sector (Flow OUT) | Target Destination Sector (Flow IN) | Dominant Macro & Geopolitical Driver | Top Approved Gold Stock Beneficiaries |
+| Rotation Direction | Source Sector (Flow OUT) | Target Destination Sector (Flow IN) | Dominant Live Macro & Geopolitical Driver | Top Live Gold-Verified Beneficiaries *(Live Price)* |
 | :--- | :--- | :--- | :--- | :--- |
-| 🔴 **Flow Out vs 🟢 Flow In #1** | High-Beta Chip Hardware | Domestic Critical Minerals | Canada Sept 8 Tariff Export Lockout | 🏆 **`MP` (MP Materials @ $57.44)** |
-| 🔴 **Flow Out vs 🟢 Flow In #2** | Pre-Revenue Tech Startups | 24/7 AI Power Infrastructure | Grid Bottlenecks & High Oil ($91/bbl) | 🏆 **`BE` (Bloom Energy @ $209.56)** |
-| 🔴 **Flow Out vs 🟢 Flow In #3** | Cross-Border Tariff Exporters | Mega-Cap Software Cash Fortresses | Pre-Fed Jackson Hole Flight to Quality | 🏆 **`GOOG` (Alphabet @ $347.77)** |
-| 🔴 **Flow Out vs 🟢 Flow In #4** | Traditional SWIFT Foreign Banks | RWA Tokenization & Digital Fintech | U.S. Treasury 2 PM Iran SWIFT Sanctions | 🏆 **`SOFI` ($18.91) / `SECZ` ($6.18)** |
+| 🔴 **Flow Out vs 🟢 Flow In #1** | `[Outflowing Sector]` | `[Inflowing Sector]` | `[Verified Live Catalyst / Policy / Yield Shift]` | 🏆 **`[TICKER]` @ `$XX.XX`** *(live MCP quote)* |
+| 🔴 **Flow Out vs 🟢 Flow In #2** | `[Outflowing Sector]` | `[Inflowing Sector]` | `[Verified Live Catalyst / Earnings / Commodity]` | 🏆 **`[TICKER]` @ `$XX.XX`** *(live MCP quote)* |
+| 🔴 **Flow Out vs 🟢 Flow In #3** | `[Outflowing Sector]` | `[Inflowing Sector]` | `[Verified Live Safe-Haven / Defensive Shift]` | 🏆 **`[Safe-Haven / Quality TICKER]` @ `$XX.XX`** |
 
 ---
 

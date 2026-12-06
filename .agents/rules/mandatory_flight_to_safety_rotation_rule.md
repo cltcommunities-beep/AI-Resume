@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: Mandatory Automatic Beginner Market Weather Light & Flight-to-Safety Rotation Rule (Nov 13–20, 2026 NVT Post-Mortem) — AUTOMATICALLY runs FIRST on every stock, trade, or portfolio question (even if the user never asks!), displaying a 1-Glance Beginner Weather Traffic Light (💻 Tech Store vs. 🛒 Grocery Store vs. 🏦 U.S. Piggy Bank) using live Robinhood MCP quotes, fixing the TLT-Rising blind spot, and protecting BOTH New Cash and Existing Investments.
+description: Mandatory Automatic Beginner Market Weather Light & Flight-to-Safety Rotation Rule — AUTOMATICALLY runs FIRST on every stock, trade, or portfolio question (even if the user never asks!), displaying a 1-Glance Beginner Weather Traffic Light (💻 Tech Store vs. 🛒 Grocery Store vs. 🏦 U.S. Piggy Bank) using live Robinhood MCP quotes, fixing the TLT-Rising blind spot, and protecting BOTH New Cash and Existing Investments.
 ---
 
 # 🌦️🛡️ MANDATORY ALWAYS-ON RULE: AUTOMATIC BEGINNER MARKET WEATHER LIGHT & FLIGHT-TO-SAFETY PROTECTION
@@ -39,13 +39,11 @@ Immediately beneath the Weather Table on **EVERY** response — whether the mark
 * 🟢 **Future Prediction — Next 1–4 Months (Cycle & Liquidity Outlook):** Where the post-1947 cycle (`Markdown ➔ Stabilization ➔ Accumulation ➔ Expansion`), `$7T` cash/rate path, and seasonal calendar (`Tax-Loss`, `Santa Rally`, `January Effect`) point next.
 * 🟢 **Your Instant Simple Move (`••••3782`):** 1-line clear call connecting the prediction directly to `Existing Shares` vs. `New Cash`.
 
-### 📌 What Went Wrong (Nov 13–20, 2026 Post-Mortem — Never Repeat):
-* On **Friday, Nov 13, 2026 (`9:44 AM EST`)**, `6.00` shares of `NVT` were bought at **`$116.00`** (`$697.00` total position in `••••3782`, leaving only `$3.10` cash).
-* On that exact day, **Day 1 of a Flight-to-Safety Rotation was already visible on the tape**: Consumer Staples (`XLP +1.42%`, `WMT +1.51%`), Healthcare (`XLV +0.54%`), Utilities (`XLU +0.52%`), and Short Bonds (`SHY +0.04%`) surged while Tech (`XLK -2.01%`, `QQQ -1.20%`) cracked.
-* Over the next 5 trading days (Mon Nov 16 – Fri Nov 20), **U.S. Treasuries (`TLT` `+2.61%`, `SHY` `+0.54%`, `SGOV` `+0.08%`) went GREEN every single day** while **`SPY` fell `-8.56%`**, **`QQQ` `-10.51%`**, **`NVDA` `-22.92%`**, **`BE` `-25.83%`**, **`SOFI` `-19.07%`**, and **`NVT` fell `-12.19%`** to `$101.86`.
-* **Root Cause of the Blind Spot:**
-  1. Watchlist tunnel vision (100% growth/AI stocks, 0% safe-haven bunkers tracked on the same screen).
-  2. Our prior macro rule falsely treated **`TLT` Rising** as strictly bullish (rate-cut euphoria) and missed that **`TLT` Rising + `SPY`/`QQQ` Falling = Institutional Fear & Flight to Safety**.
+### 📌 Core Lesson (Why This Radar Exists — Never Repeat):
+* Never deploy the final cash buffer into growth/AI equities on a session where **Day-1 Flight-to-Safety** is already firing on the tape (e.g., `XLP` beating `XLK` by `>= +2.5%` while `XLV`/`XLU`/`SHY`/`TLT` turn green and tech cracks).
+* **Two Root Causes Eliminated Forever:**
+  1. Watchlist tunnel vision (tracking only growth/AI tickers with zero safe-haven bunkers on the same screen).
+  2. Misreading **`TLT` Rising** as strictly bullish rate-cut euphoria while missing that **`TLT` Rising + `SPY`/`QQQ` Falling = Institutional Fear & Flight to Safety**.
 
 ---
 
@@ -56,32 +54,32 @@ Before recommending **ANY** growth/AI buy or sector rotation trade, pull live Ro
 | Radar Gauge | Safe-Haven Tickers | Growth Benchmark | 🚨 FLIGHT-TO-SAFETY ALARM TRIGGER | What It Means |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. 🏛️ Bond-Up / Stock-Down Divergence** | **`TLT`** (20Y Bonds), **`SHY`** (1–3Y Bonds) | **`SPY`**, **`QQQ`** | **`TLT` & `SHY` GREEN while `SPY` & `QQQ` RED for 2+ consecutive days** | Institutions are quietly dumping equities into U.S. government safety (stealth crash warning). |
-| **2. 🛒 Staples vs. Tech Spread** | **`XLP`**, **`WMT`**, **`PG`**, **`COST`** | **`XLK`**, **`QQQ`** | **`XLP` outperforms `XLK` by `≥ +2.5%` in a single session** *(e.g. Nov 13: `XLP +1.42%` vs `XLK -2.01%` = `+3.43%` spread!)* | **Day-1 Institutional Defensive Rotation** has begun. |
-| **3. 🏥 Defensive Healthcare & Oil Hold** | **`XLV`** (`UNH`, `JNJ`), **`XLU`**, **`XOM`**, **`CVX`** | **`SPY`**, **`IWM`** | Defensives green/flat while `IWM` and high-beta growth bleed `> -2%` | Money is leaving risk-on growth entirely, NOT rotating inside AI (`NVDA` ➔ `BE`/`NVT`). |
+| **2. 🛒 Staples vs. Tech Spread** | **`XLP`** (Staples ETF) | **`XLK`**, **`QQQ`** | **`XLP` outperforms `XLK` by `≥ +2.5%` in a single session** | **Day-1 Institutional Defensive Rotation** has begun. |
+| **3. 🏥 Defensive Healthcare & Energy Hold** | **`XLV`**, **`XLU`**, **`XLE`** | **`SPY`**, **`IWM`** | Defensives green/flat while `IWM` and high-beta growth bleed `> -2%` | Money is leaving risk-on growth entirely, NOT rotating inside tech/AI. |
 | **4. 😱 Volatility & Cash Deleveraging** | **`VIX`**, **`SGOV`** (T-Bill Cash) | All Equities | **`VIX > 25`** (Warning) or **`VIX > 30`** (Full Panic Liquidation) | All growth stocks correlate to `1.0` and drop together; **Cash / `SGOV` / `TLT` is the ONLY safe rotation target**. |
 
 ---
 
 ## 🛡️ 2. Mandatory Action Rules When Flight-to-Safety Triggers (New Cash + EXISTING Investments)
 
-Flight-to-Safety hits **TWO** places at once: **(A) New Cash** you plan to invest, AND **(B) Your Current Existing Holdings** (e.g., `••••3782` dropped from `$19,958.91` on Nov 12 to `$15,859.17` on Nov 20 — `-$4,099.74` / `-20.5%` — because `100%` of existing investments sat in risk-on growth with `$0` in safe havens and `$3.10` cash).
+Flight-to-Safety hits **TWO** places at once: **(A) New Cash** you plan to invest, AND **(B) Your Current Existing Holdings** (when `100%` of equity sits in risk-on growth with near-`$0` cash shield).
 
 ### Part A — Protecting New Cash
 1. **Rule 1 — Automatic `$0.00` Growth Buy Freeze on Day-1 Alarm:**
    * If **2+ Flight-to-Safety gauges** trigger (e.g., `XLP` beats `XLK` by `≥ +2.5%` OR `TLT`/`SHY` rise while `SPY`/`QQQ` fall 2 days straight):
-   * **STRICT `$0.00` BUY BAN** on all AI, semiconductor, power, cooling, neocloud, and fintech stocks (`NVDA`, `NVT`, `VRT`, `BE`, `SOFI`, `NBIS`, `AMKR`, etc.).
+   * **STRICT `$0.00` BUY BAN** on all high-beta AI, semiconductor, power, cooling, neocloud, and fintech stocks.
 2. **Rule 2 — Where New Cash MUST Park During Flight-to-Safety:**
-   * Keep idle cash in **Cash Sweep / T-Bills (`SGOV` / `SHV`)** or defensive safe-haven bunkers (`TLT`, `XLP`, `WMT`) — **never drain the 15% War-Chest Cash Buffer down to `$0`**.
+   * Keep idle cash in **Cash Sweep / T-Bills (`SGOV` / `SHV`)** or defensive safe-haven bunkers (`TLT`, `XLP`) — **never drain the 15% War-Chest Cash Buffer down to `$0`**.
 
 ### Part B — Protecting CURRENT EXISTING Investments (Phase 1 Early vs. Phase 2 Late)
 3. **Rule 3 — Phase 1 Early Warning Defense (`Day 1–2`, `VIX 18–25`, BEFORE the Crash):**
-   * Do NOT wait passively while Flight-to-Safety drags your whole portfolio down `-20%`.
+   * Do NOT wait passively while Flight-to-Safety drags the whole portfolio down `-20%`.
    * On Day 1–2 of Flight-to-Safety confirmation:
      1. **Proactive De-Risk Trim (`20%–33%`):** Trim `20%–33%` off extended winners, high-beta Bucket B swings, or weak laggards *early* while prices are still near pivots/highs.
-     2. **Move Trimmed Cash Into Safe-Haven Shield:** Park those proceeds into **Cash Sweep / `SGOV` / `TLT` / `XLP` (`WMT`)** so `20%–30%` of the portfolio is shielded and actively goes **GREEN** during the selloff.
+     2. **Move Trimmed Cash Into Safe-Haven Shield:** Park those proceeds into **Cash Sweep / `SGOV` / `TLT` / `XLP`** so `20%–30%` of the portfolio is shielded and actively goes **GREEN** during the selloff.
      3. **Tighten Stops on Swing Positions:** Move trailing/breakeven stops up on short-term Bucket B swings before volatility explodes.
 4. **Rule 4 — Phase 2 Late Panic Defense (`Day 4–5+`, `VIX > 30`, AFTER the Crash Has Already Hit):**
-   * Once the crash has already occurred (`VIX > 30`, stocks down `-12%` to `-30%`), **DO NOT panic-sell profitable, fundamentally sound holdings** (like `NVT` at `~19x` forward P/E or `NVDA`) at capitulation lows just to chase `TLT`/`WMT` at their peaks.
+   * Once the crash has already occurred (`VIX > 30`, stocks down `-12%` to `-30%`), **DO NOT panic-sell profitable, fundamentally sound holdings** at capitulation lows just to chase defensive ETFs at their peaks.
    * **The Bounce-Trim Rebuild Rule:** Hold quality shares through peak fear (`VIX > 30`), then use the **next relief bounce back into Resistance / Neckline** (if Flight-to-Safety / hawkish rates are still active) to trim `20%–30%` of oversized/weak positions and rebuild a permanent **15%–25% Cash / `SGOV` / Safe-Haven Shield**.
 5. **Rule 5 — Mandatory Safe-Haven Comparison in Every Sector Rotation Update:**
    * Every Market Sector Rotation report and dashboard MUST display **Safe-Haven Defensive Sectors (`🏛️ Treasuries/Cash`, `🛒 Staples`, `🏥 Healthcare`, `🛢️ Oil`)** right beside Growth/AI sectors using **live Robinhood MCP quotes only** (never static mock prices).

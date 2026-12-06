@@ -6,91 +6,60 @@ description: Mandatory Live Portfolio Transaction Ledger & $10,000 to $20,000 Mi
 # MANDATORY LIVE PORTFOLIO TRANSACTION LEDGER & $10,000 TO $20,000 COMPOUNDING TRACKER
 
 ## Executive Directive
-This rule permanently governs the living trade ledger, transaction audit history, and compounding milestone tracker for the user's Robinhood Account `••••3782`.
+This rule permanently governs the live transaction audit workflow and compounding milestone tracker for Robinhood Account `••••3782`.
 
-Whenever the user executes, plans, or discusses buying or selling any stock (such as the recent 22 shares of `AMKR` or recent profit harvests in `NVDA`, `MU`, `GOOG`, `AVGO`, `CRWV`, `SPCX`, `OKLO`, `SOFI`), the assistant MUST record the trade, update the allocation buckets, and track mathematical progress toward the **$20,000 in 6 Months Target** (Starting Capital: $10,000).
+> **Zero Static Ledger Data Mandate:** NEVER store hardcoded share counts, historical execution rows, cash balances, or spot prices inside this rule file. On every trade audit or review, fetch real-time balances, positions, and order history LIVE via Robinhood MCP (`get_portfolio`, `get_equity_positions`, `get_equity_orders`, `get_realized_pnl`, `get_pnl_trade_history`) and compute progress toward the **`$10,000` ➔ `$20,000` Compounding Target** dynamically.
 
 ---
 
-## 🎯 The $10,000 ➔ $20,000 Compounding Milestone Progress Tracker
+## 🎯 The `$10,000` ➔ `$20,000` Compounding Milestone Progress Tracker (Populate Live)
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │               $10,000 TO $20,000 COMPOUNDING METER                     │
 ├─────────────────────────┬──────────────────────────┬───────────────────┤
-│ Starting Capital Base   │ Liquid Buying Power      │ Active Swings     │
-│ $10,000.00              │ $10,735.51 (Available)  │ $3,316.45 (Active)│
+│ Starting Capital Base   │ Liquid Buying Power      │ Active Equity     │
+│ $10,000.00              │ [Live MCP Buying Power]  │ [Live MCP Equity] │
 ├─────────────────────────┼──────────────────────────┼───────────────────┤
-│ Current Milestone       │ Target Milestone Amount  │ Milestone Target  │
-│ Cycle 1 (Oct–Nov 2026)  │ $12,200.00               │ Nov 20, 2026      │
+│ Active Cycle Milestone  │ Target Milestone Amount  │ Target Pace       │
+│ [Current Cycle 1–4]     │ [Cycle Target $]         │ ~12.25% / Month   │
 ├─────────────────────────┼──────────────────────────┼───────────────────┤
-│ Final Target Goal       │ Target Deadline          │ Compounding Rate  │
-│ $20,000.00 (+100.0%)    │ April 15, 2027 (6 Mos)   │ ~12.25% / Month   │
+│ Final Target Goal       │ Target Return            │ Cash Shield Min   │
+│ $20,000.00              │ +100.0%                  │ >= 15% ($1,500+)  │
 └─────────────────────────┴──────────────────────────┴───────────────────┘
 ```
 
 ---
 
-## 📜 Verified Live Transaction Ledger (Recent Buys & Profit Harvests)
-
-*Audit Source: Robinhood Order API (`••••3782`)*
+## 📜 Live Transaction Ledger Output Schema (Fetch via `get_equity_orders`)
 
 | Date & Timestamp | Ticker | Side | Order Type | Shares | Exec Price | Total Capital | Strategy & Compounding Objective | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **2026-10-06 19:00 EDT** | **AMKR** | **BUY** | Market/Floor | **21.00** | **$53.685** | **$1,127.39** | **Core Cycle 1 Swing (Total 22.80 Shs @ $53.21 avg cost).** Tested S1 floor; backed by $1.5B NVDA prepay & Oct 26 earnings. | 🟢 **ACTIVE HOLD** |
-| **2026-10-07 01:40 EDT** | **NVDA** | **SELL** | Limit | **10.00** | **$240.52** | **$2,405.20** | Profit harvest after buying at $240.15; recycled back to buying power. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-07 00:55 EDT** | **NVDA** | **BUY** | Limit | **10.00** | **$240.15** | **$2,401.50** | Quick limit scalp into overnight strength; exited at $240.52. | 🏁 **FILLED** |
-| **2026-10-07 01:47 EDT** | **APA** | **SELL** | Limit | **5.00** | **$44.10** | **$220.50** | Harvested oil swing into premarket strength; boosted buying power. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 18:42 EDT** | **SMR** | **SELL** | Market | **100.00**| **$8.035** | **$803.50** | Cleaned speculative nuclear holding to concentrate in core roster. | 🏁 **FILLED** |
-| **2026-10-06 17:05 EDT** | **SOFI** | **SELL** | Market | **60.00** | **$15.935** | **$956.10** | Tranche 1 profit lock on fintech rally; recycled into cash. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 17:03 EDT** | **OKLO** | **SELL** | Limit | **15.00** | **$38.66** | **$579.90** | Tranche profit lock at $38.66; preserved principal. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 16:56 EDT** | **CRWV** | **SELL** | Market | **3.00** | **$91.45** | **$274.35** | Tranche 2 profit exit at $91.45; retained 3.01 core shares. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 16:56 EDT** | **AVGO** | **SELL** | Market | **3.00** | **$377.40** | **$1,132.20** | Tranche 1 profit exit at $377.40; retained 2.00 core shares. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 14:03 EDT** | **SPCX** | **SELL** | Market | **3.00** | **$174.37** | **$523.11** | Space rally profit harvest; retained 2.01 core shares. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 14:03 EDT** | **CRWV** | **SELL** | Market | **5.00** | **$91.305**| **$456.53** | Tranche 1 profit lock at $91.30. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 13:52 EDT** | **GOOG** | **SELL** | Market | **1.00** | **$342.00** | **$342.00** | Big tech profit lock; recycled cash. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-06 13:39 EDT** | **GOOG** | **SELL** | Market | **6.00** | **$342.47** | **$2,054.82**| Systematic profit harvesting above $342. | 🏁 **FILLED (PROFIT)** |
-| **2026-10-01 17:41 EDT** | **MU** | **SELL** | Limit | **6.00** | **$1,080.00**| **$6,480.00**| **Massive Tier-1 Profit Harvest!** Anchored cash war-chest. | 🏁 **FILLED (PROFIT)** |
+| `[Live MCP Order]` | `[TICKER]` | `BUY/SELL` | `Limit/Stop` | `[Qty]` | `$XX.XX` | `$X,XXX.XX` | `[Bucket A/B/C objective & catalyst]` | `[Live State]` |
 
 ---
 
-## 🏗️ The 3-Bucket Capital Allocation Status ($10,000 Base)
+## 🏗️ The 3-Bucket Capital Allocation Schema (`$10,000` Base — Populate Live)
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│             CURRENT 3-BUCKET ALLOCATION DEPLOYMENT (ACCOUNT ••••3782)  │
-├──────────────────────────┬─────────────────────────┬───────────────────┤
-│ Bucket A: Anchor Monopolies│ Bucket B: Growth Swings │ Bucket C: Dry Powder│
-│ Target: $4,000 (40%)     │ Target: $4,500 (45%)    │ Target: $1,500(15%)│
-├──────────────────────────┼─────────────────────────┼───────────────────┤
-│ Active Committed: $577.18 │ Active: $2,014.28       │ Active: Fully     │
-│ • NVDA: 1.00 Sh ($237.60)│ • AMKR: 22.80 Sh($1,187)│   Funded in Cash  │
-│ • SPCX: 2.01 Sh ($337.44)│ • BE: 1.18 Sh ($335.83) │   ($10,735.51)    │
-│ • Staged Reserve: $3,423 │ • CRWV: 3.01 Sh ($270.6)│                   │
-│   for NVDA $228 limit dip│ • NBIS: 1.00 Sh ($243.6)│                   │
-│                          │ • Staged: $2,485.72     │                   │
-└──────────────────────────┴─────────────────────────┴───────────────────┘
-```
+* **Bucket A — Anchor Monopolies (`40%` Target):** Debt-free / wide-moat compounders passing 4/4 Solvency Gate (classify live holdings via MCP).
+* **Bucket B — High-Velocity Growth Swings (`45%` Target):** Staged earnings/secular compounders with confirmed support floors and low dilution risk.
+* **Bucket C — Liquid War-Chest & Barbell Shield (`15%–30%` Target):** Cash Sweep / ultra-short T-Bills (`SGOV`), expanding during Flight-to-Safety regimes.
 
 ---
 
-## 🎯 AMKR Holding Directive (22 Shares Saved Opinion & Staged Exits)
+## 🎯 Standard 3-Tranche Profit Recycling Directive (Applies to Any Core Swing)
 
-*   **Cost Basis:** 22.80 Shares @ **$53.21 Average** ($1,186.76 position value).
-*   **Support Floor:** Resting directly on **S1/S2 Support ($51.68 – $52.00)** & 20-day SMA ($52.48).
-*   **Q3 Earnings Catalyst:** **October 26, 2026** (19 days away).
-*   **Staged 3-Tranche Limit Sell Orders:**
-    *   **Tranche 1 (7 Shares @ $56.50 - R1 Swing Peak):** Harvests **$395.50**; move stop to breakeven ($53.21).
-    *   **Tranche 2 (7 Shares @ $65.00 - Prior Highs):** Harvests **$455.00**; trail stop to lock in +22.2%.
-    *   **Tranche 3 (8.80 Shares @ $78.00 - Wall Street Target):** Harvests **$686.40** (+46.6% net profit).
-    *   **Total Capital Recycled:** **~$1,536.90** returned to Buying Power for the next compounding cycle.
+For every active core swing position pulled from `get_equity_positions`:
+* **Tranche 1 (`~33%` at Live `R1` Resistance):** Harvest initial gain; raise stop to breakeven.
+* **Tranche 2 (`~33%` at Live `R2` / Prior Swing High):** Bank second profit tranche; trail stop to protect gains.
+* **Tranche 3 (`~34%` Runner toward Live Wall St Target):** Ride structural trend while recycling Tranche 1–2 cash straight back into Bucket C (`SGOV` / Buying Power).
 
 ---
 
 ## 🔄 Mandatory Transaction Logging Protocol
 
-For every future transaction:
-1. **Never Execute Market Orders on Entries:** Always use Limit Orders at S1/S2 support floors.
-2. **Immediate Ledger Update:** Whenever an order fills or is staged, record the ticker, share count, execution price, and capital delta in this table.
-3. **Compounding Delta Calculation:** Calculate the exact progress toward the **Cycle 1 Target of $12,200** and the **Final $20,000 Target**.
-4. **Enforce 10-15% Dry Powder:** Never allow cash buying power to drop below $1,500.
+For every transaction review:
+1. **Never Execute Market Orders on Entries:** Always use Limit Orders at live S2/S3 support floors during confirmed windows (`9:45–10:30 AM ET`).
+2. **Live Broker Pull First:** Pull filled and open orders dynamically via `get_equity_orders` — never trust cached trade history.
+3. **Compounding Delta Calculation:** Compute live progress toward the active Cycle Target and Final `$20,000` Target from live `total_value` and `get_realized_pnl`.
+4. **Enforce `15%+` Dry Powder:** Flag immediately whenever spendable cash / `SGOV` drops below `15%` (`$1,500` on `$10,000` base).

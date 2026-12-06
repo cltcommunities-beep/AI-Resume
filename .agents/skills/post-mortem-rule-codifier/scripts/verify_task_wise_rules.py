@@ -7,6 +7,7 @@ Checks:
   3. Valid YAML frontmatter + non-empty description on all .agents/rules/*.md
   4. AGENTS.md + always_on rules strictly under 16,000 tokens (clean headroom below 20k budget)
   5. All 6 Task Skills exist under .agents/skills/ with valid SKILL.md frontmatter and unbroken rule links
+  6. Zero static stock rosters, hardcoded spot prices, or dated portfolio snapshots in AGENTS.md, always_on rules, and core roster/ledger governance files
 """
 
 from __future__ import annotations
@@ -32,6 +33,78 @@ EXPECTED_SKILLS = (
     "breaking-news-crisis-audit",
     "post-mortem-rule-codifier",
 )
+
+# Guarded core/roster/ledger files that must stay free of frozen stock rosters,
+# hardcoded spot prices, or dated portfolio balance snapshots.
+STATIC_DATA_GUARDED_RULES = {
+    "fourteen_layer_ai_ecosystem_rule.md",
+    "best_stocks_roster_and_entry_timing_rule.md",
+    "premarket_news_exclusion_rule.md",
+    "daily_sector_rotation_prediction_rule.md",
+    "ultimate_gold_investment_rule.md",
+    "mandatory_stock_dependency_competition_and_basket_contagion_rule.md",
+    "mandatory_quantitative_portfolio_risk_manager_rule.md",
+    "live_portfolio_transaction_ledger_and_compounding_tracker_rule.md",
+    "regular_portfolio_audit_and_10k_to_20k_allocation_rule.md",
+    "target_10k_to_20k_six_month_compounding_rule.md",
+    "mandatory_robinhood_mcp_portfolio_review_rule.md",
+}
+
+ALLOWED_MODEL_DOLLARS = {
+    "$0", "$0.00", "$1", "$50", "$1,500", "$3,500", "$4,000", "$4,500",
+    "$10,000", "$10,000.00", "$10,500", "$12,200", "$14,650", "$17,300",
+    "$20,000", "$20,000.00", "$20,500", "$2,200", "$2,450", "$2,650",
+    "$3,200", "$10k", "$20k", "$20B", "$7T",
+}
+
+ALLOWED_BENCHMARK_ETFS = {
+    "SPY", "QQQ", "IWM", "DIA", "XLK", "XLP", "XLV", "XLU", "XLE", "XLF",
+    "XLI", "XLY", "XLC", "XLB", "XLRE", "TLT", "SHY", "SGOV", "SHV", "HYG",
+    "LQD", "GLD", "IAU", "SLV", "USO", "UNG", "SMH", "SOXX", "VOO", "VTI",
+    "VIX", "SPX", "NDX", "DXY", "USD", "JPY", "KRW",
+}
+
+NON_STOCK_UPPER = {
+    "ETF", "EPS", "PEG", "FCF", "OCF", "CAPEX", "EBITDA", "GAAP", "RPO", "ATM",
+    "SEC", "CPI", "PPI", "PCE", "FOMC", "NFP", "GDP", "ISM", "QE", "QT", "RVOL",
+    "VWAP", "SMA", "EMA", "RSI", "MACD", "HUD", "GTC", "DTE", "IV", "OI", "USA",
+    "ADR", "IPO", "CEO", "DOJ", "FBI", "FED", "AI", "GPU", "HBM", "EUV", "DLC",
+    "SMR", "CPO", "SSD", "NAND", "PCIE", "ASIC", "API", "MCP", "JSON", "HTML",
+    "YAML", "CSV", "PASS", "FAIL", "HOLD", "TRIM", "BUY", "SELL", "WAIT",
+    "GREEN", "RED", "NEW", "OLD", "ALL", "ANY", "NOT", "YES", "NO", "MAX",
+    "MIN", "AVG", "PCT", "YOY", "QOQ", "MOM", "TTM", "FWD", "EST", "EDT", "ET",
+    "UTC", "LT", "ST", "PT", "EV", "PB", "PE", "PS", "ROE", "ROA", "OPEX",
+    "DCF", "L2", "S1", "S2", "S3", "R1", "R2", "R3", "MFA", "MVVMC", "MVVM",
+    "SOP", "PDF", "PNG", "SVG", "CLI", "IDE", "SDK", "HTTP", "URL", "ATH",
+    "QTY", "LIVE", "TICKER", "PRICE", "LIMIT", "STOP", "SELLS", "BUYS",
+}
+
+PRICE_PAT = re.compile(r"\$[0-9][0-9,\.]*(?:[BMKT]\b|\b)")
+DATED_SNAPSHOT_PAT = re.compile(
+    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:[-–]\d{1,2})?,\s*202\d\b"
+)
+BACKTICK_TICKER_PAT = re.compile(r"`([A-Z]{2,5})`")
+
+
+def check_static_data(name: str, text: str) -> list[str]:
+    issues: list[str] = []
+    bad_prices = [p for p in PRICE_PAT.findall(text) if p not in ALLOWED_MODEL_DOLLARS]
+    if bad_prices:
+        issues.append(f"{name}: hardcoded $ numbers {bad_prices[:6]}")
+    bad_dates = DATED_SNAPSHOT_PAT.findall(text)
+    if bad_dates:
+        issues.append(f"{name}: dated snapshots {bad_dates[:5]}")
+    tickers = sorted({
+        t for t in BACKTICK_TICKER_PAT.findall(text)
+        if t not in ALLOWED_BENCHMARK_ETFS
+        and t not in NON_STOCK_UPPER
+        and not t.endswith("MFA")
+        and not re.match(r"^Q[1-4]$", t)
+        and not re.match(r"^[SR][1-3]$", t)
+    })
+    if len(tickers) >= 4:
+        issues.append(f"{name}: static stock roster ({len(tickers)} tickers: {tickers[:8]})")
+    return issues
 
 
 def parse_frontmatter(text: str) -> tuple[bool, dict[str, str]]:
@@ -143,6 +216,19 @@ def main() -> int:
     if uncovered:
         failures.append(f"Rules not routed to Tier 0 or Tasks 1-6 ({len(uncovered)}): {uncovered}")
 
+    # Gate 6: Static-data guard across AGENTS.md, always_on rules, and core roster/ledger rules
+    static_violations: list[str] = []
+    with open(AGENTS_MD, "r", encoding="utf-8") as f:
+        static_violations.extend(check_static_data("AGENTS.md", f.read()))
+    guarded_names = {n for n, _ in always_on_files} | STATIC_DATA_GUARDED_RULES
+    for path in rule_files:
+        name = os.path.basename(path)
+        if name in guarded_names:
+            with open(path, "r", encoding="utf-8") as f:
+                static_violations.extend(check_static_data(name, f.read()))
+    if static_violations:
+        failures.extend(f"Static data violation — {v}" for v in static_violations)
+
     print("=== TASK-WISE RULES & SKILLS VERIFICATION GATE ===")
     print(f"  AGENTS.md size          : {agents_bytes:,} B (~{agents_bytes // 4:,} tok) [cap {MAX_FILE_BYTES:,} B]")
     print(f"  always_on rules ({len(always_on_files)})    : {always_on_bytes:,} B (~{always_on_bytes // 4:,} tok)")
@@ -154,6 +240,7 @@ def main() -> int:
     print(f"  Missing frontmatter     : {len(missing_fm)}")
     print(f"  Empty descriptions      : {len(empty_desc)}")
     print(f"  Task skills verified    : {len(EXPECTED_SKILLS)}")
+    print(f"  Static-data guard ({len(guarded_names) + 1} files): {len(static_violations)} violations")
 
     if failures:
         print("\n❌ VERIFICATION FAILED:")

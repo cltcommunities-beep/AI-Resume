@@ -24,29 +24,15 @@ The assistant MUST enforce the **Ultimate Gold Investment Rule** for all stock r
 - **Requirement:** Company MUST pass the 4-Point Fundamental Gate (Cash > Debt, Profitable, +FCF, Real Customer Revenue).
 
 ### 4. 🧮 100% Debt Clearance by Formula 1 or Formula 2 PLUS Positive Cash Flow After Cleaning
-- **Requirement:** Total Debt MUST be 100% CLEARED by Formula 1 (Prepaid Cash) or Formula 2 (3-Year Cumulative Operating Cash Flow), AND the company MUST maintain **Positive Free Cash Flow AFTER debt clearance** (+$X.XX Billion Net Cash Surplus).
-- **Prohibition:** If F1 or F2 leaves a negative net debt balance remaining (e.g., Energy Transfer `ET`), the stock is STRICTLY BANNED from new capital allocation.
+- **Requirement:** Total Debt MUST be 100% CLEARED by Formula 1 (Prepaid Cash) or Formula 2 (3-Year Cumulative Operating Cash Flow), AND the company MUST maintain **Positive Free Cash Flow AFTER debt clearance** (`+$X.XX` Net Cash Surplus).
+- **Prohibition:** If F1 or F2 leaves a negative net debt balance remaining, the stock is STRICTLY BANNED from new capital allocation.
 
 ---
 
-## Approved Gold Portfolio Roster
+## Live Gold Qualification Output Schema (Zero Static Rosters)
 
-| Stock Ticker | Company Name | Business Growth Status | F1/F2 Debt Clearance & Post-Cleaning Cash Surplus | Gold Status |
-| :--- | :--- | :--- | :--- | :--- |
-| 🟢 **`GOOG`** | **Alphabet Inc.** | +15% YoY Revenue Growth | 🏆 **100% Debt Cleared → +$466.0B Cash Surplus After Cleaning** | 🏆 **APPROVED GOLD** |
-| 🟢 **`NVDA`** | **NVIDIA Corp.** | +112% YoY Revenue Growth | 🏆 **100% Debt Cleared → +$307.3B Cash Surplus After Cleaning** | 🏆 **APPROVED GOLD** |
-| 💳 **`SOFI`** | **SoFi Technologies** | +43% YoY Revenue Growth | 🏆 **100% Debt Cleared → +$50.57B Cash Surplus After Cleaning** | 🏆 **APPROVED GOLD** |
-| 🧲 **`MP`** | **MP Materials** | +10.5% YoY Revenue Growth | 🏆 **100% Debt Cleared → +$1.45B Cash Surplus After Cleaning** | 🏆 **APPROVED GOLD** |
-| 🔬 **`GLW`** | **Corning Inc.** | +32% Optical YoY Growth | 🏆 **100% Debt Cleared by F2 → +$14.54B Cash Surplus After Cleaning** | 🏆 **APPROVED GOLD** |
-| ⚡ **`BE`** | **Bloom Energy** | +165.5% YoY Revenue Growth | 🏆 **100% Debt Cleared by F2 → +$1.43B Cash Surplus After Cleaning** | 🏆 **APPROVED GOLD** |
+> **Dynamic Verification Mandate:** NEVER hardcode permanent "Approved" or "Banned" ticker rosters or stale cash-surplus numbers here. Recompute each candidate's Gold Status **live** from the latest SEC 10-Q/10-K filings and Robinhood MCP financials (`get_financials`, `get_equity_fundamentals`) every time it is audited.
 
----
-
-## Rejected / Banned Roster
-
-| Stock Ticker | Company Name | Why Banned? | Status |
-| :--- | :--- | :--- | :--- |
-| 🔴 **`XE`** | **X-Energy** | -$271M Loss / Negative Cash Flow / Pre-Revenue | 🔴 **BANNED** |
-| 🔴 **`ASTS`** | **AST SpaceMobile** | -$165M Loss / Negative Cash Flow / Pre-Commercial | 🔴 **BANNED** |
-| 🔴 **`UAMY`** | **U.S. Antimony** | -$12.4M Loss / Negative Cash Flow / Mining Delays | 🔴 **BANNED** |
-| 🔴 **`ET`** | **Energy Transfer** | F2 leaves -$22.4B Debt remaining after cleaning | 🔴 **BANNED** |
+| Stock Ticker | Company Name | Live YoY Growth & Net Income | Live F1/F2 Debt Clearance & Post-Cleaning Surplus | Live Gold Verdict |
+| :--- | :--- | :--- | :--- | :---: |
+| `[TICKER]` | `[Company]` | `[Live YoY % & 2Q Net Income]` | `[Live F1/F2 Surplus or Remaining Debt]` | 🏆 **APPROVED GOLD** / 🔴 **BANNED** |

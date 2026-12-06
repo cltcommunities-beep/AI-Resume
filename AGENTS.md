@@ -8,11 +8,11 @@ This workspace governs **Robinhood Account `••••3782` (`868333782`)** an
 ## 📌 1. Persistent Account Identity, Privacy & 3-Bucket Capital Framework
 * **Primary Margin Account:** `••••3782` (pass unmasked `868333782` to Robinhood MCP tools; **ALWAYS** display masked `••••3782` in prose/charts).
 * **Secondary Agentic Cash Account:** `••••6246` ("Agentic").
-* **Zero Hardcoded Balances or Prices:** **NEVER** store static share counts, cash figures, or prices inside `AGENTS.md` or rule files. Always fetch live holdings/cash/orders/quotes via Robinhood MCP in the active turn.
+* **Zero Hardcoded Balances, Prices, or Static Stock Rosters:** **NEVER** store static share counts, cash figures, spot prices, or frozen stock ticker rosters inside `AGENTS.md` or rule files. Always fetch live holdings/cash/orders/quotes via Robinhood MCP AND verify global sector leaders & US-listed foreign ADRs live via Robinhood MCP `search` + web search in the active turn.
 * **The 3-Bucket Allocation Framework:**
-  * **Bucket A — Anchor Monopolies (`40%`):** Debt-free / wide-moat structural compounders (`NVDA`, `SPCX`, `GOOG`).
-  * **Bucket B — High-Velocity Growth Swings (`45%`):** Tactically staged swing compounders (`AMKR`, `NBIS`, `SOFI`, `BE`, `INTC`, `CRWV` strictly when gated clear).
-  * **Bucket C — Liquid War-Chest & Barbell Shield (`15%–30%` Safe End):** Robinhood Cash Sweep / ultra-short `SGOV` (`~4.5%–5%` yield, zero duration seesaw drop), expanding to `25%–35%` during Flight-to-Safety storms.
+  * **Bucket A — Anchor Monopolies (`40%`):** Debt-free / wide-moat structural compounders (`FCF Margin >= 20%`, classified live from MCP holdings/screens).
+  * **Bucket B — High-Velocity Growth Swings (`45%`):** Tactically staged swing compounders passing live solvency, interest-coverage, and anti-dilution gates.
+  * **Bucket C — Liquid War-Chest & Barbell Shield (`15%–30%` Safe End):** Robinhood Cash Sweep / ultra-short `SGOV` (zero duration seesaw drop), expanding to `25%–35%` during Flight-to-Safety storms.
 
 ---
 

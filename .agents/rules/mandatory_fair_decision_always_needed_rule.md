@@ -14,17 +14,17 @@ A **Fair Decision** never sugarcoats losses, never exaggerates hype, and never a
 
 ## 🏛️ The 5 Mandatory Gates of Every Fair Decision
 
-### Gate 1: Live Robinhood Broker & Tape First (Zero Static Prices or Guesses)
-* **Strict Ban on Static/Hardcoded Prices or Holdings:** Never store or quote stale share counts, cash figures, or stock prices from prior turns/files.
+### Gate 1: Live Robinhood Broker & Tape First (Zero Static Prices, Balances, or Stock Lists)
+* **Strict Ban on Static/Hardcoded Prices, Holdings, or Ticker Rosters:** Never store or quote stale share counts, cash figures, stock prices, or frozen sector rosters from prior turns/files. Always verify global sector leaders and US-listed foreign ADRs live via Robinhood MCP `search` rather than memory.
 * **Authoritative Live Broker & Market Calls:** Before quoting prices, cash, shares, or order states, query Robinhood MCP live (`get_equity_quotes` with timestamps, `get_portfolio` / `get_accounts` / `get_equity_positions` / `get_equity_orders` passing `868333782` and displaying masked `••••3782`), verify `Market Cap / Shares Outstanding` (plus **diluted shares** when `>3%`), and recompute all ratios dynamically.
-* **Line-1 Primary Catalyst & Basket Contagion First (Never Bury the Headline):** Whenever any stock or sector drops `>= 2%` (including on chart requests or quick drop questions), **lead Line 1** with the **#1 breaking stock/customer news catalyst** (never bury it as a footnote behind yields, `XLP/XLK`, or macro checklists) AND immediately pull live quotes for **linked portfolio/watchlist basket peers** (e.g., AI chips + neoclouds `NVDA`, `NBIS`, `CRWV`, `BE`, `AMKR`, `AMD`, `AVGO`) so the user sees both the exact trigger and full basket spillover on Turn 1.
+* **Line-1 Primary Catalyst & Basket Contagion First (Never Bury the Headline):** Whenever any stock or sector drops `>= 2%` (including on chart requests or quick drop questions), **lead Line 1** with the **#1 breaking stock/customer news catalyst** (never bury it as a footnote behind yields, `XLP/XLK`, or macro checklists) AND immediately pull live quotes for **linked live portfolio/watchlist basket peers** (fetched dynamically from `get_equity_positions` / `get_watchlist_items` + live sector peers) so the user sees both the exact trigger and full basket spillover on Turn 1.
 * If a low (like an opening 1-minute stop-hunt wick) lasted seconds inside the `9:30 AM – 9:45 AM` ban, verify the 1-minute bars and show objectively why missing it protected capital rather than creating false FOMO.
 
 ### Gate 2: Unfiltered Both-Sides Reality (`Why Yes` vs. `Why No`)
 Every decision must fairly weigh **both** sides before issuing a verdict:
 * **The Honest Bull Side:** What is genuinely strong? (Backlog, revenue growth, positive EBITDA, oversold RSI, institutional demand at channel support).
-* **The Honest Bear / Dealbreaker Side:** What is actually risky? (Share dilution `+7.7%`, negative OCF burn, huge CapEx ramps, floating-rate debt into `~5.00%` Treasury yields, capacity delays, Wall St downgrades, governance/scandal probes, or `72h` earnings/Congress risks).
-* Never cherry-pick `+571% YoY` revenue while hiding `-$273M` OCF burn — and never ignore real multi-year backlog when deciding whether to hold vs. panic-sell.
+* **The Honest Bear / Dealbreaker Side:** What is actually risky? (Share dilution, negative OCF burn, huge CapEx ramps, floating-rate debt & weak interest coverage into high Treasury yields, capacity delays, Wall St downgrades, governance/scandal probes, or `72h` earnings/Congress risks).
+* Never cherry-pick booming YoY revenue while hiding cash burn, heavy interest expense, or dilution — and never ignore real multi-year backlog when deciding whether to hold vs. panic-sell.
 
 ### Gate 3: Strict Time, Macro & Scandal Clearance
 * Respect the daily clock (`9:30 AM – 9:45 AM` opening ban; `9:45 AM – 10:30 AM` confirmed setup window only; zero chases after `10:30 AM`).

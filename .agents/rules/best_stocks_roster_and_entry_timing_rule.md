@@ -12,21 +12,23 @@ The assistant MUST determine precise **Entry Timing (Recommended Buy Zone, Suppo
 
 ---
 
-## 🏆 The Approved Best Stocks Roster
+## 🏆 Dynamic Category Qualification Matrix (Zero Static Tickers or Prices)
 
-| Category | Approved Best Tickers | Primary Investment Role | Entry Strategy / Allocation Status |
+> **Live Data Mandate:** NEVER hardcode stock tickers, share counts, support prices, limit orders, or earnings dates in this rule. Pull live holdings/orders from Robinhood MCP (`get_equity_positions`, `get_equity_orders`), pull user watchlists (`get_watchlists` / `get_watchlist_items`) and `/notes/` research plans, and screen current leaders live via Robinhood MCP `search` + fundamentals (including US-listed foreign ADRs).
+
+| Category | Qualification Criteria (Audit Live) | Primary Investment Role | Dynamic Entry Strategy |
 | :--- | :--- | :--- | :--- |
-| **Primary Semiconductors** | `NVDA` *(Anchor)*<br>*(Frozen: `INTC`, `MRVL`)* | Dominant GPU Compute & CUDA Software Ecosystem | Accumulate strictly at S1/S2 Support Floors ($164.50 / $149.50) ahead of Nov 18 earnings. |
-| **Datacenter Infrastructure & Cooling** | **`NVT`** *(Approved Compounder)* | AI Liquid Cooling, Datacenter Power & Enclosures | **PRIMARY TARGET:** Staging Tranche 1 ($600.00) at S1 Support ($114–$116) during 9:45–10:30 AM EST window. |
-| **Advanced Packaging & Systems** | `AMKR`, `SMCI` | Chip Packaging (CoWoS) & High-Density AI Server Infrastructure | Buy on 4/4 Gate validation dips; trim near R1 targets ($54.00 AMKR limit active). |
-| **Enterprise AI & Compute Platforms** | `PLTR`<br>*(Frozen: `NBIS`, `CRWV`)* | Enterprise AI OS & Government/Commercial Intelligence Platforms | Accumulate on confirmed support pullbacks. `NBIS` frozen ($0.00) post-Q3 on capacity delays; `CRWV` frozen on debt bleed. |
-| **AI Power & Baseload Infrastructure** | `BE`, `SOFI`<br>*(Owned: `OKLO`)* | 24/7 Clean Energy Fuel Cells & High-Margin Digital Banking | Strong cash flow compounders. `OKLO` held (41.02 sh, 5.07% cap); $0.00 freeze on adding more shares. `SMR` vetoed ($0.00). |
+| **Primary Semiconductors & Memory** | Wide-moat GPU/ASIC/HBM/Foundry leaders passing 4/4 Solvency Gate | Core AI Compute & Memory Backbone | Accumulate strictly at live S1/S2/S3 Support Floors after verifying upcoming earnings (`72h` freeze). |
+| **Datacenter Infrastructure, Electrical & Cooling** | Profitable, low-debt thermal/switchgear/enclosure compounders | AI Liquid Cooling, Switchgear & Power Delivery | Stage tranches at confirmed S2/Golden-Pocket floors during `9:45–10:30 AM ET` window. |
+| **Advanced Packaging, Interconnects & Tools** | Profitable packaging, inspection, copper/optical interconnect leaders | Chip Packaging, Inspection & High-Speed Links | Buy on 4/4 Gate validation dips; harvest partial tranches near live R1/R2 resistance. |
+| **Enterprise AI & Cloud / Neocloud Platforms** | Verify Interest Coverage, Net Income, RPO Backlog & Dilution live | AI Software & GPU Cloud Infrastructure | Freeze (`$0.00`) any name with active debt bleed, capacity delays, or open ATM dilution. |
+| **AI Power, Baseload & Digital Financials** | Cash-flow-positive power generation & high-margin fintech compounders | 24/7 Clean Power & High-Margin Financials | Require positive OCF/FCF; keep pre-revenue/loss-making speculative names at `$0.00` new buys. |
 
 ---
 
 ## 🎯 Mandatory Entry Timing Execution Protocol
 
-For any ticker analyzed from this roster or semi stock query, the assistant MUST calculate:
+For any ticker analyzed from a live sector screen or user watchlist query, the assistant MUST calculate dynamically from live Robinhood MCP quotes:
 
 1. **🚀 Live Execution Price & Wall St Market Value:**
    - Format: `🚀 $XX.XX ($XX.XX Wall St Value = Market Cap / Total Shares)`
@@ -35,13 +37,13 @@ For any ticker analyzed from this roster or semi stock query, the assistant MUST
    - `S2 Support Floor` (Secondary pullback floor)
    - `S3 Support Floor` (Capitulation value base)
 3. **🎯 Recommended Buy Entry Directive:**
-   - Explicitly state the exact buy range and timing window: `Recommended Buy: $XX.XX – $XX.XX (Execute strictly during 9:45 AM – 10:30 AM EDT Morning Dip Window at S2/S3 floor)`. Enforce `mandatory_intraday_reality_and_morning_dip_rule.md`.
+   - Explicitly state the exact live buy range and timing window: `Recommended Buy: $XX.XX – $XX.XX (Execute strictly during 9:45 AM – 10:30 AM ET Morning Dip Window at S2/S3 floor)`. Enforce `mandatory_intraday_reality_and_morning_dip_rule.md`.
 4. **🛡️ 7 Risk Management Stop-Loss Buffer:**
    - Set Stop Loss **-2% to -3% BELOW S3 Floor** to prevent false intraday shakeouts.
 5. **🏆 Target Exit & Profit Recycling:**
-   - Set Limit Sell Order at `TradingView R1 Target`.
-6. **⏳ OKLO Special Directive:**
-   - Whenever `OKLO` is mentioned, mark as `⏳ FUTURE INVESTMENT — WAITING FOR OPTIMAL S1/S2 DIP CHANCE`.
+   - Set Limit Sell Order at live `R1 / R2 Target` resistance and recycle gains into Bucket C (`SGOV` / Cash Sweep).
+6. **⏳ Pre-Profit / Future-Watch Directive:**
+   - Whenever any pre-revenue or pre-profit speculative watchlist ticker is mentioned, mark it as `⏳ FUTURE WATCH — $0.00 NEW BUYS UNTIL COMMERCIAL PROFITABILITY & OPTIMAL S2/S3 SETUP`.
 
 ---
 

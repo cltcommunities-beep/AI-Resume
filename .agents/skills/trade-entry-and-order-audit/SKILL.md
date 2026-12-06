@@ -21,6 +21,7 @@ Execute these **4 Sequential Gates** before recommending or placing any buy, sel
   * [mandatory_intraday_reality_and_morning_dip_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_intraday_reality_and_morning_dip_rule.md)
   * [weekly_market_moving_catalysts_table_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/weekly_market_moving_catalysts_table_rule.md)
   * [macroeconomic_catalysts_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/macroeconomic_catalysts_rule.md)
+  * [mandatory_pre_buy_discipline_checklist_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_pre_buy_discipline_checklist_rule.md)
 
 ## Gate 2: Upfront Dealbreakers, Past/Future Announcements, Government Impact & Debt/Dilution
 * **Every-Penny Audit Mandate:** Even for `$1` fractional buys, run the **1-Glance 4-Pillar Check** (Past Announcements & Stock Reaction, Future Catalysts, CapEx/Growth Self-Funding vs. Dilution, and Government/Tariff/Regulatory/Fed Impacts).

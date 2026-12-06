@@ -65,23 +65,21 @@ Display a clean ASCII / markdown box containing:
 * Total Invested Cost Basis & Net Unrealized P&L
 
 ### Section 2: Comprehensive Live Holdings Performance & Allocation Table
-Render a complete Markdown table covering all active holdings, sorted by Portfolio Weight descending:
+Render a complete Markdown table covering all active holdings fetched from `get_equity_positions`, sorted by Portfolio Weight descending:
 
 | Ticker | Asset Category | Shares / Qty | Avg Buy Cost | Live RH Price | Market Value | Unrealized P&L ($) | Unrealized P&L (%) | Portfolio Weight |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `IAU` | 🟡 Gold Hedge | Qty | Cost | Live | Value | $ Delta | % Delta | Weight % |
-| `AMKR` | 💻 AI Packaging Core | Qty | Cost | Live | Value | $ Delta | % Delta | Weight % |
-| `NVDA` | 🚀 AI Compute Monopoly | Qty | Cost | Live | Value | $ Delta | % Delta | Weight % |
+| `[TICKER]` | `[Live Sector/Role]` | `[Live Qty]` | `[Live Cost]` | `[Live Price]` | `[Live Value]` | `[$ Delta]` | `[% Delta]` | `[Weight %]` |
 
-### Section 3: 4-Tier Asset Allocation Split
-Categorize holdings into functional institutional tiers per `regular_portfolio_audit_and_10k_to_20k_allocation_rule.md`:
-* **Tier 1: Over-Concentrated Hedging & Turnaround Assets** (`IAU`, `PATH`)
-* **Tier 2: Approved Core Growth & High-Velocity Swings** (`AMKR`, `NVDA`, `NBIS`, `CRWV`, `INTC`, `SPCX`, `AVGO`, `BE`)
-* **Tier 3: Speculative / High Dilution & Micro-Fractionals** (`APLD`, `OKLO`, micro-baskets)
-* **Tier 4: Spendable Buying Power** (Liquid cash reserve)
+### Section 3: 4-Tier Asset Allocation Split (Classify Live Holdings)
+Categorize live holdings dynamically into functional institutional tiers per `regular_portfolio_audit_and_10k_to_20k_allocation_rule.md` (never assume static tickers):
+* **Tier 1: Over-Concentrated Hedges & Turnarounds** (defensive ETFs/gold above target weight or turnaround positions)
+* **Tier 2: Approved Core Growth & High-Velocity Swings** (live Bucket A monopolies & Bucket B growth holdings)
+* **Tier 3: Speculative / High Dilution & Micro-Fractionals** (pre-profit, high-dilution, or `< $50` positions)
+* **Tier 4: Spendable Buying Power & Shield** (Cash Sweep / `SGOV` reserve)
 
 ### Section 4: Compact Solvency Summary Table
-Render the mandatory 5-column solvency summary per `compact_solvency_summary_table_rule.md` for core holdings:
+Render the mandatory 5-column solvency summary per `compact_solvency_summary_table_rule.md` for live core holdings:
 * Pure Cash Reserves
 * Total Debt Load
 * Standard Net Surplus / Deficit
@@ -89,9 +87,9 @@ Render the mandatory 5-column solvency summary per `compact_solvency_summary_tab
 
 ### Section 5: Actionable Institutional Rebalancing Plan
 Provide a concrete step-by-step roadmap detailing:
-1. **Dry Powder Restoration:** Explicit steps to harvest profits or trim over-concentrations to restore a minimum **$1,500 to $3,500 (15%) liquid cash war chest**.
-2. **De-Cluttering:** Liquidate micro-fractionals (<$50) and speculative dilution overhang stocks.
-3. **Core Holding Directives:** Enforce the **Retail Trap Protection Rule** on 4/4 Gate compounders (e.g. `AMKR` 22.80+ shares)—holding through noise and setting staged limit profit exits at R1 / R2 targets.
+1. **Dry Powder Restoration:** Explicit steps to harvest profits or trim over-concentrations (`> 15%` single-stock cap) to restore a minimum **`15%–25%` (`$1,500+`) liquid cash / `SGOV` war chest**.
+2. **De-Cluttering:** Liquidate micro-fractionals (`< $50`) and speculative dilution overhang stocks.
+3. **Core Holding Directives:** Enforce the **Retail Trap Protection Rule** on 4/4-Gate core compounders — holding through noise and setting staged limit profit exits at live `R1 / R2` resistance targets.
 
 ---
 

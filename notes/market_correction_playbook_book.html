@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>The Complete A-to-Z Stock Market Book — Swami's Field Guide</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      --background: #0b0f19;
+      --content: #111827;
+      --card: #161f32;
+      --border: #263248;
+      --card-border: #223047;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b0f19;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    [data-theme="light"] {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #7c3aed;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--background) 94%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-inline: -0.75rem;
+      padding-inline: 0.75rem;
+    }
+    @media (min-width: 640px) { .sticky-nav { margin-inline: 0; padding-inline: 0; } }
+
+    .book-tablist {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      gap: 0.15rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .book-tablist::-webkit-scrollbar { display: none; }
+    .book-tab {
+      position: relative;
+      flex: none;
+      min-height: 46px;
+      scroll-snap-align: start;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .book-tab:hover { color: var(--foreground); }
+    .book-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 6px; }
+    .book-tab[aria-selected="true"] { color: var(--primary); font-weight: 700; }
+    .book-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      border-block-end: 3px solid var(--primary);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 0.875rem;
+      background: var(--card);
+    }
+    .table-wrapper:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .playbook-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .playbook-table caption {
+      caption-side: top;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--foreground);
+      border-bottom: 1px solid var(--border);
+      background: var(--content);
+    }
+    .playbook-table thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--content);
+      color: var(--muted-foreground);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .playbook-table tbody th, .playbook-table tbody td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+    .playbook-table tbody tr:last-child th, .playbook-table tbody tr:last-child td { border-bottom: none; }
+    .playbook-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--card);
+      font-weight: 700;
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+    .playbook-table tbody tr.highlight-row th,
+    .playbook-table tbody tr.highlight-row td {
+      background: color-mix(in srgb, var(--warning) 10%, var(--card));
+    }
+
+    @container (width < 600px) {
+      .playbook-table, .playbook-table thead, .playbook-table tbody,
+      .playbook-table tr, .playbook-table th, .playbook-table td { display: block; }
+      .playbook-table thead { display: none; }
+      .playbook-table tbody tr {
+        margin: 0.7rem;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        background: var(--card);
+      }
+      .playbook-table tbody th {
+        position: static;
+        background: var(--content);
+        border-bottom: 1px solid var(--border);
+        white-space: normal;
+        font-size: 0.9375rem;
+      }
+      .playbook-table tbody td {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.6rem 0.9rem;
+      }
+      .playbook-table tbody td::before {
+        content: attr(data-label);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted-foreground);
+      }
+    }
+
+    .tint-success { background: color-mix(in srgb, var(--success) 12%, var(--card)); border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+    .tint-warning { background: color-mix(in srgb, var(--warning) 12%, var(--card)); border-color: color-mix(in srgb, var(--warning) 40%, var(--border)); }
+    .tint-error   { background: color-mix(in srgb, var(--error) 12%, var(--card));   border-color: color-mix(in srgb, var(--error) 40%, var(--border)); }
+    .tint-primary { background: color-mix(in srgb, var(--primary) 12%, var(--card)); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+    .tint-accent  { background: color-mix(in srgb, var(--accent) 12%, var(--card));  border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .book-card { background: var(--card); border: 1px solid var(--border); border-radius: 0.875rem; }
+    .touch-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .cycle-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--card));
+      color: var(--foreground);
+    }
+    .v-arrow {
+      display: flex; align-items: center; justify-content: center;
+      padding: 0.15rem 0; color: var(--muted-foreground);
+      font-size: 1rem; font-weight: 700; line-height: 1;
+    }
+    input[type="number"], select {
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      min-height: 44px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.875rem;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- BOOK COVER MASTHEAD -->
+    <header class="book-card p-4 sm:p-7 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3.5">
+        <div class="space-y-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge-pill tint-primary text-[var(--primary)]">COMPLETE A-TO-Z STOCK BOOK</span>
+            <span class="badge-pill border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">12 Chapters · Mobile Edition</span>
+            <button type="button" id="theme-toggle" class="badge-pill border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer hover:border-[var(--primary)] min-h-[34px]">Light Mode</button>
+          </div>
+          <h1 class="text-xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">
+            Everything About the Stock Market
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+            Swami's complete lifelong stock book — from <strong>Shares, Orders &amp; 11 Sectors</strong> to <strong>Financial Statements, Valuation Ratios, Candlesticks &amp; Chart Patterns, Earnings, Macro &amp; Smoke Alarms, History, Options, Taxes, and Risk Sizing</strong>.
+          </p>
+        </div>
+
+        <div class="book-card tint-warning p-3.5 text-xs space-y-1 sm:shrink-0">
+          <div class="font-semibold text-[var(--warning)] uppercase tracking-wider">Dec 6, 2026 Live Pulse</div>
+          <div class="text-sm font-bold text-[var(--foreground)]">SPY -6.85% · XLK -20.88%</div>
+          <div class="text-[var(--muted-foreground)]">10Y ~5.02% · VIX 21.67 · XLP 52W High</div>
+        </div>
+      </div>
+
+      <!-- FULL 10-CHAPTER TABLE OF CONTENTS -->
+      <details class="rounded-xl border border-[var(--card-border)] bg-[var(--content)]" open>
+        <summary class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--primary)] cursor-pointer select-none">
+          Table of Contents — Tap Any Chapter (1 to 12)
+        </summary>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 px-3 pb-3">
+          <button type="button" data-jump="0" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">1. Basics, Orders &amp; 11 Sectors</button>
+          <button type="button" data-jump="1" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">2. Statements &amp; Valuation</button>
+          <button type="button" data-jump="2" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">3. Earnings &amp; Value Traps</button>
+          <button type="button" data-jump="3" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">4. Candles, RSI &amp; Patterns</button>
+          <button type="button" data-jump="4" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">5. Drops &amp; All 7 Causes</button>
+          <button type="button" data-jump="5" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">6. 4 Universal Smoke Alarms</button>
+          <button type="button" data-jump="6" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">7. Macro, Jobs &amp; Bonds</button>
+          <button type="button" data-jump="7" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">8. History &amp; 5-Stage Cycle</button>
+          <button type="button" data-jump="8" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">9. Options, Traps &amp; Taxes</button>
+          <button type="button" data-jump="9" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">10. Portfolio, Sizing &amp; Gate</button>
+          <button type="button" data-jump="10" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg tint-warning border border-[var(--warning)] text-xs font-bold text-[var(--foreground)] cursor-pointer">11. Warren Buffett &amp; Stories</button>
+          <button type="button" data-jump="11" class="toc-btn touch-btn text-left justify-start px-3 py-2 rounded-lg tint-primary border border-[var(--primary)] text-xs font-bold text-[var(--foreground)] cursor-pointer">12. All 12 Micro Events (NEW!)</button>
+        </div>
+      </details>
+    </header>
+
+    <!-- STICKY CHAPTER BAR -->
+    <div class="tabs-root">
+      <div class="sticky-nav">
+        <div class="book-tablist" role="tablist" aria-label="Stock Market Book Chapters">
+          <button type="button" role="tab" id="tab-1"  class="book-tab" aria-selected="true"  tabindex="0">1 · Basics &amp; Orders</button>
+          <button type="button" role="tab" id="tab-2"  class="book-tab" aria-selected="false" tabindex="-1">2 · Valuation</button>
+          <button type="button" role="tab" id="tab-3"  class="book-tab" aria-selected="false" tabindex="-1">3 · Earnings</button>
+          <button type="button" role="tab" id="tab-4"  class="book-tab" aria-selected="false" tabindex="-1">4 · Charts &amp; Candles</button>
+          <button type="button" role="tab" id="tab-5"  class="book-tab" aria-selected="false" tabindex="-1">5 · 7 Drop Causes</button>
+          <button type="button" role="tab" id="tab-6"  class="book-tab" aria-selected="false" tabindex="-1">6 · Smoke Alarms</button>
+          <button type="button" role="tab" id="tab-7"  class="book-tab" aria-selected="false" tabindex="-1">7 · Macro &amp; Bonds</button>
+          <button type="button" role="tab" id="tab-8"  class="book-tab" aria-selected="false" tabindex="-1">8 · History &amp; Cycles</button>
+          <button type="button" role="tab" id="tab-9"  class="book-tab" aria-selected="false" tabindex="-1">9 · Options &amp; Taxes</button>
+          <button type="button" role="tab" id="tab-10" class="book-tab" aria-selected="false" tabindex="-1">10 · Portfolio &amp; Gate</button>
+          <button type="button" role="tab" id="tab-11" class="book-tab" aria-selected="false" tabindex="-1">11 · Warren Buffett</button>
+          <button type="button" role="tab" id="tab-12" class="book-tab" aria-selected="false" tabindex="-1">12 · Micro Events</button>
+        </div>
+      </div>
+
+      <!-- ==================== CHAPTER 1: STOCK BASICS, ORDERS & 11 SECTORS ==================== -->
+      <section role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 1 · Stock Market Foundations</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">How Stocks, Market Cap, Order Types &amp; Sectors Actually Work</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              A stock is NOT a lottery ticket — it is a <strong>real piece of ownership</strong> in a business. Never judge a stock by its share price alone ($15 can be wildly expensive while $500 can be cheap!).
+            </p>
+          </div>
+
+          <!-- Core Stock Building Blocks -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="book-card tint-primary p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">Market Cap (True Company Size)</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">Market Cap = Price &times; Total Shares</div>
+              <p class="text-xs text-[var(--muted-foreground)]">Small Cap (&lt;$2B), Mid Cap ($2B–$10B), Large Cap ($10B–$200B), Mega Cap (&gt;$200B). Always compare Market Cap, not share price!</p>
+            </div>
+            <div class="book-card tint-success p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--success)]">Buybacks vs. Dilution (The Pizza Rule)</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">Fewer Slices = Bigger Slice for You</div>
+              <p class="text-xs text-[var(--muted-foreground)]"><strong>Buybacks</strong> retire shares so your slice grows. <strong>Dilution (ATM/S-3)</strong> prints new shares, shrinking what each share you own is worth!</p>
+            </div>
+            <div class="book-card tint-accent p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--accent)]">ETFs vs. Individual Stocks</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">Basket of Stocks vs. 1 Company</div>
+              <p class="text-xs text-[var(--muted-foreground)]">An ETF like <strong>SPY</strong> holds 500 U.S. leaders in one ticker; <strong>QQQ</strong> holds 100 Nasdaq giants; <strong>SGOV</strong> holds safe 0–3 month Treasury bills.</p>
+            </div>
+            <div class="book-card p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--warning)]">Stock Splits &amp; Dividends</div>
+              <p class="text-xs text-[var(--foreground)]">A <strong>10-for-1 split</strong> cuts a $1,000 share into ten $100 shares (same total value!). <strong>Dividends</strong> are quarterly cash payouts shared from profits.</p>
+            </div>
+            <div class="book-card p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">Bid, Ask &amp; Level-2 Order Book</div>
+              <p class="text-xs text-[var(--foreground)]"><strong>Bid</strong> = highest price buyers offer now. <strong>Ask</strong> = lowest price sellers demand. Huge Bid stacks act as floors; huge Ask stacks act as ceilings!</p>
+            </div>
+            <div class="book-card p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--error)]">Regular Hours vs. Extended / 24h</div>
+              <p class="text-xs text-[var(--foreground)]">Regular hours (<strong>9:30 AM–4:00 PM ET</strong>) have deep volume. Pre-market, after-hours &amp; overnight books are thin — wide spreads trap market orders!</p>
+            </div>
+          </div>
+
+          <!-- ORDER TYPES TABLE -->
+          <div tabindex="0" role="region" aria-labelledby="orders-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="orders-cap">Order Types Every Stock Investor Must Master</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Order Type</th>
+                  <th scope="col">How It Works</th>
+                  <th scope="col">When to Use It</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <th scope="row">Limit Order (Default!)</th>
+                  <td data-label="How It Works">Sets the EXACT max price you'll pay (buy) or min price you'll accept (sell).</td>
+                  <td data-label="When to Use It"><strong>Use 99% of the time!</strong> Protects you from sudden spikes &amp; thin spreads.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Market Order</th>
+                  <td data-label="How It Works">Fills immediately at whatever Ask/Bid price is available right now.</td>
+                  <td data-label="When to Use It">Avoid on volatile stocks or opens — you often overpay during fast moves.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stop-Loss Order</th>
+                  <td data-label="How It Works">Triggers a market sell automatically if price drops to your safety line.</td>
+                  <td data-label="When to Use It">Caps downside on swings; place below real support (avoid obvious round numbers).</td>
+                </tr>
+                <tr>
+                  <th scope="row">Trailing Stop</th>
+                  <td data-label="How It Works">Follows a rising winner up (e.g., 5% below peak) and locks gains if it reverses.</td>
+                  <td data-label="When to Use It">Great for letting rebounding winners run without giving back profits.</td>
+                </tr>
+                <tr>
+                  <th scope="row">GTC vs. Day Order</th>
+                  <td data-label="How It Works">Day expires at 4 PM; GTC (Good-Til-Canceled) stays active up to 90 days.</td>
+                  <td data-label="When to Use It">Use GTC for patient deep S2/S3 bids — remember to cancel before earnings/FOMC!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- ALL 11 SECTORS -->
+          <div class="book-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-[var(--foreground)]">All 11 U.S. Stock Market Sectors (The Complete Shopping Mall)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-lg tint-primary border space-y-1.5">
+                <div class="font-bold text-[var(--primary)] uppercase">Offensive / Growth Sectors (Win in Bulls)</div>
+                <ul class="space-y-1 list-disc pl-4 text-[var(--foreground)]">
+                  <li><strong>Technology (XLK):</strong> Chips, AI, Cloud, Software</li>
+                  <li><strong>Communication (XLC):</strong> Google, Meta, Netflix</li>
+                  <li><strong>Consumer Discretionary (XLY):</strong> Amazon, Tesla, Retail</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-lg tint-warning border space-y-1.5">
+                <div class="font-bold text-[var(--warning)] uppercase">Cyclical Sectors (Follow Economy &amp; Rates)</div>
+                <ul class="space-y-1 list-disc pl-4 text-[var(--foreground)]">
+                  <li><strong>Financials (XLF):</strong> Banks, Brokers, Fintech</li>
+                  <li><strong>Industrials (XLI):</strong> Defense, Aerospace, Power Grid</li>
+                  <li><strong>Energy (XLE):</strong> Oil, Natural Gas, Pipelines</li>
+                  <li><strong>Materials (XLB) &amp; Real Estate (XLRE)</strong></li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-lg tint-success border space-y-1.5">
+                <div class="font-bold text-[var(--success)] uppercase">Defensive Sectors (Win in Storms!)</div>
+                <ul class="space-y-1 list-disc pl-4 text-[var(--foreground)]">
+                  <li><strong>Consumer Staples (XLP):</strong> Walmart, Costco, P&amp;G</li>
+                  <li><strong>Healthcare (XLV):</strong> Pharma, Insurers, Biotech</li>
+                  <li><strong>Utilities (XLU):</strong> Electric &amp; Water Providers</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 2: 3 FINANCIAL STATEMENTS & VALUATION ==================== -->
+      <section role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 2 · Fundamental Analysis (Reading Any Business Like a Pro)</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">The 3 Financial Statements &amp; Valuation Ratios</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Before investing real money in any stock, check its <strong>3 report cards</strong> (Income, Balance Sheet, Cash Flow) and verify you aren't paying a crazy price for its profits.
+            </p>
+          </div>
+
+          <!-- 3 FINANCIAL STATEMENTS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="book-card tint-primary p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">1. Income Statement (The Scoreboard)</div>
+              <p class="text-xs text-[var(--foreground)]">Shows money earned over a quarter/year:</p>
+              <ul class="text-xs text-[var(--muted-foreground)] list-disc pl-4 space-y-1">
+                <li><strong>Revenue:</strong> Total sales coming in the door.</li>
+                <li><strong>Gross Margin %:</strong> Pricing power after direct cost.</li>
+                <li><strong>Net Income &amp; EPS:</strong> Actual profit per share.</li>
+              </ul>
+            </div>
+            <div class="book-card tint-warning p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--warning)]">2. Balance Sheet (The Snapshot)</div>
+              <p class="text-xs text-[var(--foreground)]">Shows what the company owns vs. owes today:</p>
+              <ul class="text-xs text-[var(--muted-foreground)] list-disc pl-4 space-y-1">
+                <li><strong>Cash &amp; Short-Term Investments:</strong> Survival war chest.</li>
+                <li><strong>Total Debt:</strong> Loans &amp; bonds due (watch floating rates!).</li>
+                <li><strong>Net Cash = Cash - Debt:</strong> Positive is fortress-strong!</li>
+              </ul>
+            </div>
+            <div class="book-card tint-success p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--success)]">3. Cash Flow Statement (Truth Serum!)</div>
+              <p class="text-xs text-[var(--foreground)]">Profits can be massaged — cash cannot lie:</p>
+              <ul class="text-xs text-[var(--muted-foreground)] list-disc pl-4 space-y-1">
+                <li><strong>Operating Cash Flow (OCF):</strong> Real cash generated.</li>
+                <li><strong>CapEx:</strong> Cash spent building factories/GPUs.</li>
+                <li><strong>Free Cash Flow = OCF - CapEx:</strong> King of all metrics!</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- VALUATION RATIOS TABLE -->
+          <div tabindex="0" role="region" aria-labelledby="val-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="val-cap">Key Stock Valuation Ratios (Is This Stock Cheap or Overpriced?)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col">Simple Formula</th>
+                  <th scope="col">Healthy Rule of Thumb</th>
+                  <th scope="col">Red Flag Warning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">P/E Ratio</th>
+                  <td data-label="Simple Formula">Stock Price &divide; Annual EPS</td>
+                  <td data-label="Healthy Rule of Thumb">15x–25x for steady leaders; 25x–35x for fast compounders</td>
+                  <td data-label="Red Flag Warning">&gt;50x–100x with slowing growth (gets crushed when rates rise)</td>
+                </tr>
+                <tr class="highlight-row">
+                  <th scope="row">PEG Ratio (Best!)</th>
+                  <td data-label="Simple Formula">Forward P/E &divide; EPS Growth %</td>
+                  <td data-label="Healthy Rule of Thumb"><strong>&le; 1.0x</strong> = Bargain · <strong>1.0x–1.5x</strong> = Fair Growth</td>
+                  <td data-label="Red Flag Warning">&gt; 2.5x = Paying too much for future growth</td>
+                </tr>
+                <tr>
+                  <th scope="row">Price / Sales (P/S)</th>
+                  <td data-label="Simple Formula">Market Cap &divide; Annual Revenue</td>
+                  <td data-label="Healthy Rule of Thumb">2x–8x (used for early high-growth firms)</td>
+                  <td data-label="Red Flag Warning">&gt;15x–25x with negative cash flow (bubble zone)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Free Cash Flow Yield</th>
+                  <td data-label="Simple Formula">Annual FCF &divide; Market Cap</td>
+                  <td data-label="Healthy Rule of Thumb">&gt; 3%–5% real cash generation</td>
+                  <td data-label="Red Flag Warning">Deeply negative FCF funded by debt or new stock sales</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- INTERACTIVE STOCK VALUATION CALCULATOR -->
+          <div class="book-card p-4 sm:p-5 space-y-4">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive Stock Valuation Calculator</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Plug in Any Stock's Numbers &rarr; Check P/E &amp; PEG Instantly</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="space-y-1">
+                <label for="vc-price" class="block text-xs font-semibold text-[var(--muted-foreground)]">Stock Price ($)</label>
+                <input id="vc-price" type="number" step="0.01" value="140" />
+              </div>
+              <div class="space-y-1">
+                <label for="vc-eps" class="block text-xs font-semibold text-[var(--muted-foreground)]">Forward Annual EPS ($)</label>
+                <input id="vc-eps" type="number" step="0.01" value="5.00" />
+              </div>
+              <div class="space-y-1">
+                <label for="vc-growth" class="block text-xs font-semibold text-[var(--muted-foreground)]">Expected EPS Growth (%/yr)</label>
+                <input id="vc-growth" type="number" step="1" value="25" />
+              </div>
+            </div>
+            <div id="vc-result" class="p-4 rounded-xl border tint-primary grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+              <div>
+                <div class="text-xs text-[var(--muted-foreground)]">Forward P/E</div>
+                <div id="vc-pe" class="text-xl font-bold font-mono">28.0x</div>
+              </div>
+              <div>
+                <div class="text-xs text-[var(--muted-foreground)]">PEG Ratio</div>
+                <div id="vc-peg" class="text-xl font-bold font-mono">1.12x</div>
+              </div>
+              <div>
+                <div id="vc-badge" class="badge-pill"></div>
+                <div id="vc-note" class="text-xs text-[var(--muted-foreground)] pt-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 3: EARNINGS & VALUE TRAPS ==================== -->
+      <section role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 3 · Earnings Season &amp; Forensic Quality</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">Why Stocks Beat Earnings &amp; Still Drop — Plus Value Traps</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Every 3 months, public companies report quarterly earnings (10-Q / 10-K). Stock prices move on <strong>future expectations vs. reality</strong> — never buy right before earnings hoping for a lucky gamble!
+            </p>
+          </div>
+
+          <div class="book-card tint-warning p-4 sm:p-5 space-y-2.5">
+            <h3 class="text-base font-bold text-[var(--foreground)]">The 5 Pillars Wall Street Actually Grades on Earnings Night</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><strong>1. Whisper EPS</strong><br/>Must beat Wall Street's higher unofficial "whisper," not just bare consensus.</div>
+              <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><strong>2. Revenue Speed</strong><br/>Sales must stay strong or accelerate, not decelerate sharply.</div>
+              <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><strong>3. Core Engine</strong><br/>The #1 growth segment (Cloud, Data Center, AI) drives the multiple.</div>
+              <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><strong>4. Gross Margin</strong><br/>Shrinking margins warn of fierce competition or rising costs!</div>
+              <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><strong>5. Guidance</strong><br/>Next quarter's forecast matters 3x more than last quarter's beat.</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="book-card tint-success p-4 sm:p-5 space-y-2">
+              <div class="text-xs font-bold uppercase text-[var(--success)]">Quality Sale (Safe to Hold / Stage at Floors)</div>
+              <ul class="text-sm text-[var(--foreground)] space-y-1.5 list-disc pl-5">
+                <li><strong>Positive Free Cash Flow</strong> &amp; Cash &gt; Debt.</li>
+                <li><strong>Pre-Paid / Binding Backlog</strong> (customers locked in).</li>
+                <li><strong>Zero Active Dilution</strong> (share count flat or shrinking).</li>
+                <li><strong>Wide Moat:</strong> Competitors cannot easily copy it.</li>
+              </ul>
+            </div>
+            <div class="book-card tint-error p-4 sm:p-5 space-y-2">
+              <div class="text-xs font-bold uppercase text-[var(--error)]">Value Trap ("50% Off" Broken Toy — Avoid!)</div>
+              <ul class="text-sm text-[var(--foreground)] space-y-1.5 list-disc pl-5">
+                <li><strong>Heavy Cash Burn + Floating-Rate Debt</strong> in a 5% rate world.</li>
+                <li><strong>Active ATM / S-3 Share Offerings</strong> diluting holders nonstop.</li>
+                <li><strong>Guidance Cuts 2+ Quarters in a Row</strong> (shrinking business).</li>
+                <li><strong>Scandals / Delayed 10-Q / SEC Subpoenas:</strong> Enforce a strict <strong>3-Day Scandal Freeze ($0)</strong>!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 4: CANDLESTICKS, INDICATORS & PATTERNS ==================== -->
+      <section role="tabpanel" id="panel-4" aria-labelledby="tab-4" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 4 · Technical Analysis (Reading Charts Simply)</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">Candlesticks, Moving Averages, RSI, RVOL &amp; Chart Patterns</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Fundamentals tell you <strong>WHAT</strong> to buy; charts tell you <strong>WHEN</strong> to buy so you stop buying right into a ceiling or a falling knife.
+            </p>
+          </div>
+
+          <!-- VISUAL CANDLESTICK SVG GUIDE -->
+          <div class="book-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-[var(--foreground)]">1. How to Read the 5 Essential Candlesticks</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Every candle shows 4 prices: <strong>Open, High, Low, Close</strong>. The thick box is the Body; thin lines are Wicks (showing rejected prices!).
+            </p>
+            <div class="w-full">
+              <svg viewBox="0 0 600 185" class="w-full h-auto block" role="img" aria-label="Five essential candlestick shapes: Strong Green, Strong Red, Bullish Hammer, Bearish Shooting Star, and Indecision Doji">
+                <!-- 1. Strong Green -->
+                <line x1="60" y1="22" x2="60" y2="128" stroke="var(--success)" stroke-width="2.5"/>
+                <rect x="44" y="34" width="32" height="82" rx="4" fill="var(--success)"/>
+                <text x="60" y="148" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Strong Buy</text>
+                <text x="60" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Buyers won</text>
+
+                <!-- 2. Strong Red -->
+                <line x1="180" y1="22" x2="180" y2="128" stroke="var(--error)" stroke-width="2.5"/>
+                <rect x="164" y="34" width="32" height="82" rx="4" fill="var(--error)"/>
+                <text x="180" y="148" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Strong Sell</text>
+                <text x="180" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Sellers won</text>
+
+                <!-- 3. Hammer (Bottom Reversal) -->
+                <line x1="300" y1="30" x2="300" y2="128" stroke="var(--success)" stroke-width="2.5"/>
+                <rect x="285" y="34" width="30" height="26" rx="4" fill="var(--success)"/>
+                <text x="300" y="148" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Hammer</text>
+                <text x="300" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Dip bought up!</text>
+
+                <!-- 4. Shooting Star (Top Rejection) -->
+                <line x1="420" y1="22" x2="420" y2="122" stroke="var(--error)" stroke-width="2.5"/>
+                <rect x="405" y="92" width="30" height="26" rx="4" fill="var(--error)"/>
+                <text x="420" y="148" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Shooting Star</text>
+                <text x="420" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Hit roof &amp; fell</text>
+
+                <!-- 5. Doji (Pause / Tug of War) -->
+                <line x1="540" y1="28" x2="540" y2="124" stroke="var(--warning)" stroke-width="2.5"/>
+                <rect x="524" y="72" width="32" height="6" rx="2" fill="var(--warning)"/>
+                <text x="540" y="148" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">Doji</text>
+                <text x="540" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Tie / pause</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4 CORE INDICATORS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="book-card tint-primary p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">20 / 50 / 200-SMA</div>
+              <p class="text-xs text-[var(--foreground)]">Average price of last 20 (short), 50 (medium), &amp; 200 (long-term) days. Above = uptrend floor; Below = heavy ceiling.</p>
+            </div>
+            <div class="book-card tint-success p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-[var(--success)]">Volume &amp; RVOL</div>
+              <p class="text-xs text-[var(--foreground)]"><strong>RVOL</strong> compares today's volume to average. Breakouts need <strong>&ge;1.3x RVOL</strong>; bounces on 0.6x RVOL are usually fake!</p>
+            </div>
+            <div class="book-card tint-warning p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-[var(--warning)]">RSI (0 to 100 Speedometer)</div>
+              <p class="text-xs text-[var(--foreground)]"><strong>&gt;70</strong> = Overbought (stretched high, don't chase!). <strong>&lt;30</strong> = Oversold (stretched low, don't panic-sell!).</p>
+            </div>
+            <div class="book-card tint-accent p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-[var(--accent)]">4 Structural Zones</div>
+              <p class="text-xs text-[var(--foreground)]"><strong>Floor (S2/S3)</strong> = Bid wall buy zone · <strong>Pivot</strong> = Battle line · <strong>Vacuum</strong> = Fast air · <strong>Neckline (R1/R2)</strong> = Take profit!</p>
+            </div>
+          </div>
+
+          <!-- TOP 5 CHART PATTERNS TABLE -->
+          <div tabindex="0" role="region" aria-labelledby="pat-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="pat-cap">2. The 5 High-Probability Chart Patterns</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pattern</th>
+                  <th scope="col">Shape / Signal</th>
+                  <th scope="col">Bullish or Bearish?</th>
+                  <th scope="col">How to Confirm (Avoid Fakeouts!)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Double Bottom ("W")</th>
+                  <td data-label="Shape / Signal">Price tests a floor twice &amp; holds higher on Try #2.</td>
+                  <td data-label="Bullish or Bearish?"><span class="badge-pill tint-success text-[var(--success)]">Bullish Reversal</span></td>
+                  <td data-label="How to Confirm">Breaks above the middle peak on &ge;1.3x green volume.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Cup &amp; Handle</th>
+                  <td data-label="Shape / Signal">Rounded U-shaped base followed by a calm small pullback.</td>
+                  <td data-label="Bullish or Bearish?"><span class="badge-pill tint-success text-[var(--success)]">Bullish Breakout</span></td>
+                  <td data-label="How to Confirm">Quiet volume in the handle, then volume surge above the rim.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Bull Flag</th>
+                  <td data-label="Shape / Signal">Strong rally up, then tight sideways/gentle dip pause.</td>
+                  <td data-label="Bullish or Bearish?"><span class="badge-pill tint-success text-[var(--success)]">Bullish Continuation</span></td>
+                  <td data-label="How to Confirm">Holds above 20-SMA and breaks upper flag line cleanly.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head &amp; Shoulders</th>
+                  <td data-label="Shape / Signal">Peak, higher peak, then a LOWER right shoulder peak.</td>
+                  <td data-label="Bullish or Bearish?"><span class="badge-pill tint-error text-[var(--error)]">Bearish Top</span></td>
+                  <td data-label="How to Confirm">Cracks below the neckline on heavy red volume &rarr; trim early!</td>
+                </tr>
+                <tr>
+                  <th scope="row">Lower-High Staircase</th>
+                  <td data-label="Shape / Signal">Every bounce fails lower (e.g., XLK $203 &rarr; $191 &rarr; $176 &rarr; $168).</td>
+                  <td data-label="Bullish or Bearish?"><span class="badge-pill tint-error text-[var(--error)]">Active Downtrend</span></td>
+                  <td data-label="How to Confirm">Wait until price makes a Higher Low AND breaks the prior peak!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 5: DROP LADDER & ALL 7 CAUSES ==================== -->
+      <section role="tabpanel" id="panel-5" aria-labelledby="tab-5" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 5 · Every Disguise a Market Drop Can Wear</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">The 5-Level Drop Ladder &amp; All 7 Causes of Corrections</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Remember: <strong>yields are only ONE of 7 causes.</strong> Future drops rarely repeat the exact same headline twice in a row.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="book-card tint-success p-3.5 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold text-[var(--success)]">1. Dip</span><span class="font-mono text-xs font-bold text-[var(--success)]">-1% to -4.9%</span></div><p class="text-xs">Normal weekly noise.</p></div>
+            <div class="book-card tint-primary p-3.5 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold text-[var(--primary)]">2. Pullback</span><span class="font-mono text-xs font-bold text-[var(--primary)]">-5% to -9.9%</span></div><p class="text-xs">3–4x/yr; 3 of 4 bounce fast.</p></div>
+            <div class="book-card tint-warning p-3.5 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold text-[var(--warning)]">3. Correction</span><span class="font-mono text-xs font-bold text-[var(--warning)]">-10% to -19.9%</span></div><p class="text-xs">Reset every 1–2 yrs.</p></div>
+            <div class="book-card tint-error p-3.5 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold text-[var(--error)]">4. Bear Mkt</span><span class="font-mono text-xs font-bold text-[var(--error)]">-20%+ (Mos)</span></div><p class="text-xs">Multi-wave downtrend.</p></div>
+            <div class="book-card p-3.5 space-y-1 border-[var(--error)]"><div class="flex justify-between"><span class="text-xs font-bold text-[var(--error)]">5. Crash</span><span class="font-mono text-xs font-bold text-[var(--error)]">-20–35% (Days)</span></div><p class="text-xs">Systemic panic; VIX 40–80+.</p></div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="seven-causes-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="seven-causes-cap">All 7 Forces That Cause Future Corrections &amp; Bear Markets</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Force / Disguise</th>
+                  <th scope="col">Real Examples</th>
+                  <th scope="col">How It Hurts Stocks</th>
+                  <th scope="col">Early Clue to Spot It</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <th scope="row">1. Rising Yields &amp; Fed Hikes</th>
+                  <td data-label="Real Examples">1994, 2018, 2022, 2023, 2026</td>
+                  <td data-label="How It Hurts Stocks">5% risk-free bonds shrink growth P/E multiples &amp; raise debt costs.</td>
+                  <td data-label="Early Clue to Spot It">10Y Treasury spikes past 4.5% &rarr; 5.0%; Fed talks hawkish.</td>
+                </tr>
+                <tr>
+                  <th scope="row">2. Sticky Inflation Shock</th>
+                  <td data-label="Real Examples">1970s, 2022, 2026</td>
+                  <td data-label="How It Hurts Stocks">Squeezes profit margins &amp; forces the Fed to stay tight.</td>
+                  <td data-label="Early Clue to Spot It">Hot PPI &rarr; CPI &rarr; Core PCE prints above consensus.</td>
+                </tr>
+                <tr>
+                  <th scope="row">3. Recession &amp; Layoffs</th>
+                  <td data-label="Real Examples">1990, 2001, 2008</td>
+                  <td data-label="How It Hurts Stocks">Consumers cut spending; corporate earnings actually fall.</td>
+                  <td data-label="Early Clue to Spot It">Unemployment rises fast, ISM &lt; 50, weak Retail Sales.</td>
+                </tr>
+                <tr>
+                  <th scope="row">4. Valuation Bubble / Guidance Cut</th>
+                  <td data-label="Real Examples">2000 Dot-Com, AI ROI scare</td>
+                  <td data-label="How It Hurts Stocks">Crowded 50x–100x sector resets when growth slows.</td>
+                  <td data-label="Early Clue to Spot It">Mega-cap leaders miss whispers; narrow breadth (IWM lags SPY).</td>
+                </tr>
+                <tr>
+                  <th scope="row">5. Credit Crunch / Bank Stress</th>
+                  <td data-label="Real Examples">2008, Mar 2023 Regional Banks</td>
+                  <td data-label="How It Hurts Stocks">Lending freezes; debt-heavy firms can't refinance.</td>
+                  <td data-label="Early Clue to Spot It">Junk bonds (HYG) drop &gt; -1.5%/wk while Treasuries (TLT) rise.</td>
+                </tr>
+                <tr>
+                  <th scope="row">6. Oil, War, Tariffs &amp; Yen Carry</th>
+                  <td data-label="Real Examples">2018 Tariffs, Aug 2024 Yen</td>
+                  <td data-label="How It Hurts Stocks">Supply chains break, oil fuels inflation, or funds liquidate overnight.</td>
+                  <td data-label="Early Clue to Spot It">Oil spikes, tariff deadlines, or USD/JPY plunges &gt; 2%.</td>
+                </tr>
+                <tr>
+                  <th scope="row">7. Sudden Black Swan Shock</th>
+                  <td data-label="Real Examples">Mar 2020 COVID, 9/11</td>
+                  <td data-label="How It Hurts Stocks">Unpredictable outside event knocks all stocks down at once.</td>
+                  <td data-label="Early Clue to Spot It">Zero warning — permanent 15%–25% SGOV seatbelt is your protection!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 6: 4 UNIVERSAL SMOKE ALARMS ==================== -->
+      <section role="tabpanel" id="panel-6" aria-labelledby="tab-6" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card tint-accent p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">Chapter 6 · Works Even When the Next Headline Is Brand New</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">The 4 Universal Smoke Alarms Flowchart &amp; All-Weather Simulator</h2>
+            <p class="text-sm text-[var(--foreground)]">
+              You don't need to guess the next headline — watch the <strong>4 Smoke Alarms</strong> that ring before almost every major market drop, regardless of the cause.
+            </p>
+          </div>
+
+          <!-- MOBILE VERTICAL FLOWCHART -->
+          <div class="sm:hidden space-y-1">
+            <div class="book-card tint-primary p-3.5 space-y-1"><div class="text-xs font-bold text-[var(--primary)]">ALARM #1 · PRICE TREND BREAK</div><div class="text-sm font-bold">SPY / XLK below 50 &amp; 200-SMA with lower-high bounces?</div></div>
+            <div class="v-arrow" aria-hidden="true">&darr;</div>
+            <div class="book-card tint-warning p-3.5 space-y-1"><div class="text-xs font-bold text-[var(--warning)]">ALARM #2 · FLIGHT TO SAFETY</div><div class="text-sm font-bold">Groceries (XLP) &amp; Bonds (TLT) surging while Tech drops?</div></div>
+            <div class="v-arrow" aria-hidden="true">&darr;</div>
+            <div class="book-card tint-error p-3.5 space-y-1"><div class="text-xs font-bold text-[var(--error)]">ALARM #3 · CREDIT &amp; FEAR</div><div class="text-sm font-bold">Junk Bonds (HYG) weak &amp; VIX climbing above 22–25+?</div></div>
+            <div class="v-arrow" aria-hidden="true">&darr;</div>
+            <div class="grid grid-cols-1 gap-2.5 pt-1">
+              <div class="book-card tint-error p-4 space-y-1"><span class="badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]">2+ ALARMS &rarr; STORM MODE</span><div class="text-sm font-bold">$0 New Growth Buys · Keep 20%–30% SGOV Shield</div></div>
+              <div class="book-card tint-success p-4 space-y-1"><span class="badge-pill bg-[var(--card)] border-[var(--success)] text-[var(--success)]">0–1 ALARMS &rarr; HEALTHY MARKET</span><div class="text-sm font-bold">Ride Winners · Keep 15% Permanent SGOV Seatbelt</div></div>
+            </div>
+          </div>
+
+          <!-- DESKTOP SVG FLOWCHART -->
+          <div class="hidden sm:block book-card p-5">
+            <svg viewBox="0 0 840 440" class="w-full h-auto block" role="img" aria-label="Four Universal Smoke Alarms Flowchart">
+              <defs>
+                <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker>
+                <marker id="arr6-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/></marker>
+                <marker id="arr6-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+              </defs>
+              <rect x="200" y="10" width="440" height="46" rx="10" fill="var(--content)" stroke="var(--accent)" stroke-width="2"/>
+              <text x="420" y="38" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">ANY HEADLINE &rarr; CHECK THE 3 LIVE SMOKE ALARMS</text>
+              <line x1="420" y1="56" x2="145" y2="92" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr6)"/>
+              <line x1="420" y1="56" x2="420" y2="92" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr6)"/>
+              <line x1="420" y1="56" x2="695" y2="92" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr6)"/>
+
+              <rect x="20" y="96" width="250" height="96" rx="12" fill="var(--content)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="145" y="120" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">ALARM #1 · PRICE TREND</text>
+              <text x="145" y="142" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Below 50/200-SMA?</text>
+              <text x="145" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Lower highs + heavy red vol</text>
+
+              <rect x="295" y="96" width="250" height="96" rx="12" fill="var(--content)" stroke="var(--warning)" stroke-width="2"/>
+              <text x="420" y="120" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">ALARM #2 · ROTATION</text>
+              <text x="420" y="142" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Flight to Safety On?</text>
+              <text x="420" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">XLP beats XLK +2.5% / TLT up</text>
+
+              <rect x="570" y="96" width="250" height="96" rx="12" fill="var(--content)" stroke="var(--error)" stroke-width="2"/>
+              <text x="695" y="120" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">ALARM #3 · CREDIT &amp; FEAR</text>
+              <text x="695" y="142" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">HYG Weak / VIX &gt; 22?</text>
+              <text x="695" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Corporate debt stress &amp; fear</text>
+
+              <line x1="145" y1="192" x2="420" y2="236" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr6)"/>
+              <line x1="420" y1="192" x2="420" y2="236" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr6)"/>
+              <line x1="695" y1="192" x2="420" y2="236" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr6)"/>
+
+              <rect x="245" y="240" width="350" height="46" rx="10" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.8" stroke-dasharray="5 3"/>
+              <text x="420" y="268" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">HOW MANY ALARMS ARE RINGING?</text>
+
+              <path d="M 320 286 L 320 308 L 210 308 L 210 328" fill="none" stroke="var(--error)" stroke-width="2.2" marker-end="url(#arr6-r)"/>
+              <path d="M 520 286 L 520 308 L 630 308 L 630 328" fill="none" stroke="var(--success)" stroke-width="2.2" marker-end="url(#arr6-g)"/>
+
+              <rect x="28" y="332" width="365" height="92" rx="12" fill="var(--content)" stroke="var(--error)" stroke-width="2"/>
+              <text x="210" y="356" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">2 OR 3 ALARMS &rarr; CORRECTION / BEAR RISK</text>
+              <text x="210" y="378" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">$0 New Growth Buys · Keep 20%–30% SGOV</text>
+              <text x="210" y="402" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Stop catching tiny dips; wait for Stabilization.</text>
+
+              <rect x="447" y="332" width="365" height="92" rx="12" fill="var(--content)" stroke="var(--success)" stroke-width="2"/>
+              <text x="630" y="356" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">0 OR 1 ALARM &rarr; HEALTHY MARKET</text>
+              <text x="630" y="378" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Bull Market or Routine -5% Pullback</text>
+              <text x="630" y="402" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Ride winners; keep 15% SGOV seatbelt intact.</text>
+            </svg>
+          </div>
+
+          <!-- ALL-WEATHER SIMULATOR -->
+          <div class="book-card p-4 sm:p-5 space-y-4">
+            <div class="space-y-2.5">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive All-Weather Market Simulator</div>
+                <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Test Any Future Regime &rarr; See What Happens Next</h3>
+              </div>
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                <button type="button" id="sim-p-now" class="touch-btn px-3 py-2 rounded-lg text-xs font-bold border border-[var(--warning)] tint-warning text-[var(--foreground)] cursor-pointer">Dec 2026 (Now)</button>
+                <button type="button" id="sim-p-bull" class="touch-btn px-3 py-2 rounded-lg text-xs font-bold border border-[var(--success)] tint-success text-[var(--foreground)] cursor-pointer">Healthy Bull</button>
+                <button type="button" id="sim-p-rec" class="touch-btn px-3 py-2 rounded-lg text-xs font-bold border border-[var(--error)] tint-error text-[var(--foreground)] cursor-pointer">Recession / Credit</button>
+                <button type="button" id="sim-p-stag" class="touch-btn px-3 py-2 rounded-lg text-xs font-bold border border-[var(--accent)] tint-accent text-[var(--foreground)] cursor-pointer">Stagflation</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="space-y-1"><label for="aw-trend" class="block text-xs font-semibold">1. SPY / XLK Trend</label><select id="aw-trend"><option value="up">Above 50 &amp; 200-SMA</option><option value="chop">Choppy Near 50-SMA</option><option value="down" selected>Below 50/200-SMA</option></select></div>
+              <div class="space-y-1"><label for="aw-macro" class="block text-xs font-semibold">2. Economy &amp; Jobs</label><select id="aw-macro"><option value="goldilocks">Goldilocks (Cool CPI)</option><option value="hot" selected>Sticky Inflation (5%)</option><option value="recession">Layoffs / ISM &lt; 50</option><option value="stagflation">Hot CPI + Slow Jobs</option></select></div>
+              <div class="space-y-1"><label for="aw-rot" class="block text-xs font-semibold">3. Safety Rotation</label><select id="aw-rot"><option value="riskon">Tech &amp; Broad Leading</option><option value="mixed">Mixed / Neutral</option><option value="safety" selected>XLP / TLT Surging</option></select></div>
+              <div class="space-y-1"><label for="aw-credit" class="block text-xs font-semibold">4. Credit &amp; VIX</label><select id="aw-credit"><option value="calm">HYG Strong · VIX &lt; 18</option><option value="nervous" selected>HYG Weak · VIX 20–26</option><option value="panic">HYG Crash · VIX &gt; 30</option></select></div>
+            </div>
+
+            <div id="aw-out" class="p-4 rounded-xl border space-y-2 transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2"><span id="aw-badge" class="badge-pill"></span><span id="aw-score" class="text-xs font-mono font-bold"></span></div>
+              <div id="aw-title" class="text-base font-bold text-[var(--foreground)]"></div>
+              <p id="aw-desc" class="text-sm text-[var(--muted-foreground)]"></p>
+              <div id="aw-move" class="pt-2 border-t border-[var(--card-border)] text-sm font-semibold text-[var(--foreground)]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 7: MACRO ENGINE & BONDS ==================== -->
+      <section role="tabpanel" id="panel-7" aria-labelledby="tab-7" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 7 · The Economic Engine</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">Inflation Trinity, Jobs Reports, 4 Seasons &amp; The Bond Seesaw</h2>
+          </div>
+
+          <div class="book-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-[var(--foreground)]">1. Inflation Pipeline: PPI &rarr; CPI &rarr; Core PCE</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center">
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--primary)] text-center"><div class="text-xs font-bold text-[var(--primary)]">1. PPI</div><div class="text-xs">Factory Costs</div></div>
+              <div class="text-center font-bold text-[var(--muted-foreground)]"><span class="sm:hidden">&darr;</span><span class="hidden sm:inline">&rarr;</span></div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-center"><div class="text-xs font-bold text-[var(--warning)]">2. CPI</div><div class="text-xs">Store &amp; Rent Prices</div></div>
+              <div class="text-center font-bold text-[var(--muted-foreground)]"><span class="sm:hidden">&darr;</span><span class="hidden sm:inline">&rarr;</span></div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-center"><div class="text-xs font-bold text-[var(--error)]">3. Core PCE</div><div class="text-xs">Fed's 2.0% Target</div></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-lg tint-success border"><strong class="text-[var(--success)]">COOLER PRINT:</strong> Yields fall &rarr; Fed pauses/cuts &rarr; Tech multiples expand!</div>
+              <div class="p-3 rounded-lg tint-error border"><strong class="text-[var(--error)]">HOTTER PRINT:</strong> Yields spike &rarr; Fed stays hawkish &rarr; Freeze buys 24–72h!</div>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="seasons7-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="seasons7-cap">2. The 4 Economic Seasons (Winners vs. Losers)</caption>
+              <thead><tr><th scope="col">Season</th><th scope="col">Meaning</th><th scope="col">Winners</th><th scope="col">Losers</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Disinflation (Best!)</th><td data-label="Meaning">Inflation cools while growth stays healthy.</td><td data-label="Winners" class="text-[var(--success)] font-semibold">AI, Tech, Growth Stocks</td><td data-label="Losers">Sitting 100% in cash</td></tr>
+                <tr><th scope="row">Reflation</th><td data-label="Meaning">Growth &amp; inflation both rise together.</td><td data-label="Winners">Energy, Industrials, SGOV</td><td data-label="Losers">Long Bonds (TLT)</td></tr>
+                <tr><th scope="row">Deflation / Recession</th><td data-label="Meaning">Rising layoffs &amp; shrinking GDP/ISM &lt; 50.</td><td data-label="Winners">TLT, SGOV, Staples (XLP)</td><td data-label="Losers" class="text-[var(--error)]">High-debt &amp; cyclicals</td></tr>
+                <tr class="highlight-row"><th scope="row">Stagflation (Worst!)</th><td data-label="Meaning">Hot inflation + slowing economy together.</td><td data-label="Winners">SGOV, Gold, Energy, Staples</td><td data-label="Losers" class="text-[var(--error)]">BOTH Growth &amp; TLT!</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="book-card p-4 space-y-2 text-xs">
+              <h3 class="text-sm font-bold text-[var(--foreground)]">3. Jobs Report (NFP) Quick Guide</h3>
+              <div class="p-2.5 rounded-lg tint-warning border"><strong>Too Hot:</strong> Huge jobs + hot wages (&gt;+0.4%) &rarr; yields jump &rarr; tech dips.</div>
+              <div class="p-2.5 rounded-lg tint-success border"><strong>Goldilocks:</strong> Steady jobs + ~0.2% wages &rarr; best setup for rallies.</div>
+              <div class="p-2.5 rounded-lg tint-error border"><strong>Too Cold:</strong> Job losses &rarr; recession alarm &rarr; protect cash/SGOV/XLP.</div>
+            </div>
+            <div class="book-card p-4 space-y-2 text-xs">
+              <h3 class="text-sm font-bold text-[var(--foreground)]">4. Bond Seesaw (Rates UP &rarr; Bond Price DOWN)</h3>
+              <div class="p-2.5 rounded-lg tint-success border"><strong>SGOV (0–3 Mo):</strong> Near-zero drop even if Fed hikes! Pays ~4–5% yield.</div>
+              <div class="p-2.5 rounded-lg tint-primary border"><strong>SHY (1–3 Yr):</strong> Small moves; good once Fed pauses.</div>
+              <div class="p-2.5 rounded-lg tint-error border"><strong>TLT (20+ Yr):</strong> Drops -5% to -10%+ on hikes! Use ONLY on rate cuts/recession.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 8: HISTORY & 5-STAGE CYCLE ==================== -->
+      <section role="tabpanel" id="panel-8" aria-labelledby="tab-8" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 8 · Lessons From 2000–2026 &amp; The 5-Stage Cycle</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">History Explorer &amp; How Every Market Cycle Turns Around</h2>
+          </div>
+
+          <div class="book-card p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" aria-label="Select historical market crisis">
+              <button type="button" class="cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2000" aria-pressed="false">2000 · Dot-Com</button>
+              <button type="button" class="cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2008" aria-pressed="false">2008 · Banks</button>
+              <button type="button" class="cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2018" aria-pressed="false">2018 · Fed/Tariffs</button>
+              <button type="button" class="cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2020" aria-pressed="false">2020 · COVID</button>
+              <button type="button" class="cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2022" aria-pressed="false">2022 · Inflation</button>
+              <button type="button" class="cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2023" aria-pressed="true">2023 · 5% Yield</button>
+              <button type="button" class="cycle-btn touch-btn col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-cycle="2026" aria-pressed="false">2026 · Now</button>
+            </div>
+            <div id="cycle-detail" class="grid grid-cols-1 md:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- 5-STAGE CYCLE (Mobile Vertical + Desktop Row) -->
+          <div class="book-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-[var(--foreground)]">The 5-Stage Institutional Market Cycle (Since 1947)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl border tint-error space-y-1"><div class="font-bold text-[var(--error)]">1. Markdown</div><div>Lower lows below 50/200-SMA. <strong>Move: $0 new buys.</strong></div></div>
+              <div class="p-3 rounded-xl border tint-warning space-y-1"><div class="font-bold text-[var(--warning)]">2. Stabilization</div><div>3–5+ days NO new low; VIX cools. <strong>Move: Prep list.</strong></div></div>
+              <div class="p-3 rounded-xl border tint-primary space-y-1"><div class="font-bold text-[var(--primary)]">3. Accumulation</div><div>Confirmed Higher Low + green vol. <strong>Move: Stage buys!</strong></div></div>
+              <div class="p-3 rounded-xl border tint-success space-y-1"><div class="font-bold text-[var(--success)]">4. Expansion</div><div>Above 20/50/200-SMA; VIX &lt; 20. <strong>Move: Ride winners!</strong></div></div>
+              <div class="p-3 rounded-xl border tint-warning space-y-1"><div class="font-bold text-[var(--warning)]">5. Distribution</div><div>XLP beats XLK near highs. <strong>Move: Trim 20%–30%!</strong></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 9: OPTIONS, TRAPS, SEASONS & TAXES ==================== -->
+      <section role="tabpanel" id="panel-9" aria-labelledby="tab-9" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 9 · Options Basics, Traps, Seasons &amp; Stock Taxes</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">Reading Options Flow, Avoiding Traps &amp; Keeping More After Tax</h2>
+          </div>
+
+          <!-- OPTIONS IN 60 SECONDS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="book-card tint-success p-4 space-y-1">
+              <div class="font-bold uppercase text-[var(--success)]">Call Option (Bet Price Goes UP)</div>
+              <p class="text-[var(--foreground)]">Right to BUY 100 shares at a set Strike price before Expiration. Heavy Call buying = bullish institutional bet.</p>
+            </div>
+            <div class="book-card tint-error p-4 space-y-1">
+              <div class="font-bold uppercase text-[var(--error)]">Put Option (Bet Price Goes DOWN / Insurance)</div>
+              <p class="text-[var(--foreground)]">Right to SELL 100 shares at a Strike price. Big funds buy Puts as crash insurance — high Put/Call ratio = fear.</p>
+            </div>
+            <div class="book-card tint-warning p-4 space-y-1">
+              <div class="font-bold uppercase text-[var(--warning)]">IV, Time Decay &amp; 0DTE Warning</div>
+              <p class="text-[var(--foreground)]">Options lose value every day (Theta decay) and can expire at <strong>$0</strong>. Use Options flow as a <em>weather gauge</em>; stick to owning quality shares!</p>
+            </div>
+          </div>
+
+          <!-- 6 TRAPS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="book-card p-4 space-y-1"><div class="font-bold text-[var(--error)]">1. 9:30–9:45 AM Opening Trap</div><p>Observe only for the first 15 minutes — wild stop-hunts trap impatient buyers.</p></div>
+            <div class="book-card p-4 space-y-1"><div class="font-bold text-[var(--warning)]">2. Buy the Rumor, Sell the News</div><p>Trim into +15% pre-event hype; never chase opening spikes on expected good news.</p></div>
+            <div class="book-card p-4 space-y-1"><div class="font-bold text-[var(--accent)]">3. Short Squeeze / Blow-Off Top</div><p>Vertical +25%–40% spike in 1–2 days = harvest 33%–50%, never buy at the top!</p></div>
+            <div class="book-card p-4 space-y-1"><div class="font-bold text-[var(--error)]">4. Friday S1 De-Grossing Trap</div><p>Funds reduce risk ahead of weekends; skip shallow S1 buys on Fridays.</p></div>
+            <div class="book-card p-4 space-y-1"><div class="font-bold text-[var(--warning)]">5. Mega-IPO Liquidity Drain</div><p>Giant $20B+ IPOs drain cash out of tech stocks for 48–72 hours. Wait for settlement.</p></div>
+            <div class="book-card p-4 space-y-1"><div class="font-bold text-[var(--primary)]">6. Breakevenitis</div><p>Don't sell 100% of a strong rebounding winner at $0 profit; sell 50% + trail a stop!</p></div>
+          </div>
+
+          <!-- STOCK TAXES MADE SIMPLE -->
+          <div tabindex="0" role="region" aria-labelledby="tax-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="tax-cap">U.S. Stock Taxes &amp; Wash-Sale Rules Every Investor Must Know</caption>
+              <thead><tr><th scope="col">Tax Rule</th><th scope="col">How It Works</th><th scope="col">Smart Investor Habit</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Short-Term Capital Gains</th><td data-label="How It Works">Profits on shares held <strong>&le; 1 year</strong> are taxed at your regular salary rate (up to 37%).</td><td data-label="Smart Investor Habit">Set aside a slice of swing profits for April taxes!</td></tr>
+                <tr class="highlight-row"><th scope="row">Long-Term Capital Gains</th><td data-label="How It Works">Profits on shares held <strong>&gt; 1 year</strong> get lower tax rates (0%, 15%, or 20%).</td><td data-label="Smart Investor Habit">Hold core Bucket A anchor compounders &gt; 1 year when possible.</td></tr>
+                <tr><th scope="row">30-Day Wash-Sale Rule</th><td data-label="How It Works">If you sell a stock at a loss and re-buy it within <strong>30 days before or after</strong>, the IRS disallows that tax deduction right away.</td><td data-label="Smart Investor Habit">Wait 31+ days before re-buying a tax-loss sold ticker!</td></tr>
+                <tr><th scope="row">Tax-Loss Harvesting</th><td data-label="How It Works">Realized losses offset realized gains (plus up to $3,000/yr of regular income).</td><td data-label="Smart Investor Habit">Expect artificial selling on YTD losers every Nov–Dec, then January rebounds.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 10: PORTFOLIO, SIZING & MASTER GATE ==================== -->
+      <section role="tabpanel" id="panel-10" aria-labelledby="tab-10" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 10 · Building Wealth Safely for Life</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">3-Bucket Barbell, 1% Risk Sizing Calculator &amp; Master 6-Point Gate</h2>
+          </div>
+
+          <!-- 3-BUCKET BARBELL -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="book-card tint-primary p-4 space-y-1"><div class="flex justify-between font-bold text-[var(--primary)]"><span>BUCKET A · ANCHORS</span><span class="font-mono">40%</span></div><p>Debt-free wide-moat monopolies (max <strong>15%</strong> in any 1 stock).</p></div>
+            <div class="book-card tint-accent p-4 space-y-1"><div class="flex justify-between font-bold text-[var(--accent)]"><span>BUCKET B · SWINGS</span><span class="font-mono">35%–45%</span></div><p>Staged in 3 tranches (25% / 35% / 40%) spaced by TIME, trimmed at R1/R2.</p></div>
+            <div class="book-card tint-success p-4 space-y-1"><div class="flex justify-between font-bold text-[var(--success)]"><span>BUCKET C · SHIELD</span><span class="font-mono">15%–30%</span></div><p>Rainproof <strong>SGOV</strong> / Cash Sweep (~4–5% yield). Expands in storms!</p></div>
+          </div>
+
+          <!-- INTERACTIVE 1% RISK POSITION SIZING CALCULATOR -->
+          <div class="book-card p-4 sm:p-5 space-y-4">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive 1% Risk Position-Sizing Calculator</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Calculate Your Exact Safe Share Count Before Buying</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="space-y-1"><label for="rs-acct" class="block text-xs font-semibold text-[var(--muted-foreground)]">Account Size ($)</label><input id="rs-acct" type="number" step="100" value="17800" /></div>
+              <div class="space-y-1"><label for="rs-risk" class="block text-xs font-semibold text-[var(--muted-foreground)]">Max Risk (%)</label><input id="rs-risk" type="number" step="0.25" value="1.0" /></div>
+              <div class="space-y-1"><label for="rs-entry" class="block text-xs font-semibold text-[var(--muted-foreground)]">Entry Limit ($)</label><input id="rs-entry" type="number" step="0.01" value="100" /></div>
+              <div class="space-y-1"><label for="rs-stop" class="block text-xs font-semibold text-[var(--muted-foreground)]">Stop-Loss ($)</label><input id="rs-stop" type="number" step="0.01" value="92" /></div>
+            </div>
+            <div class="p-4 rounded-xl border tint-success grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><div class="text-xs text-[var(--muted-foreground)]">Max $ Risk</div><div id="rs-maxloss" class="text-lg font-bold font-mono text-[var(--error)]">$178</div></div>
+              <div><div class="text-xs text-[var(--muted-foreground)]">Safe Shares</div><div id="rs-shares" class="text-lg font-bold font-mono text-[var(--success)]">22</div></div>
+              <div><div class="text-xs text-[var(--muted-foreground)]">Position Cost</div><div id="rs-cost" class="text-lg font-bold font-mono">$2,200</div></div>
+              <div><div class="text-xs text-[var(--muted-foreground)]">% of Account (Cap 15%)</div><div id="rs-pct" class="text-lg font-bold font-mono">12.4%</div></div>
+            </div>
+          </div>
+
+          <!-- MASTER 6-POINT PRE-BUY GATE -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 book-card p-4 sm:p-5 space-y-2.5">
+              <div class="text-sm font-bold text-[var(--foreground)]">Master 6-Point Pre-Buy Gate Checklist</div>
+              <label class="flex items-start gap-3 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer min-h-[52px]"><input type="checkbox" class="gate-check mt-0.5 w-5 h-5 shrink-0 accent-[var(--primary)]"/><div><div class="text-sm font-semibold">1. Fewer Than 2 Universal Smoke Alarms Ringing?</div><div class="text-xs text-[var(--muted-foreground)]">Trend holding, no Flight-to-Safety surge, HYG &amp; VIX calm.</div></div></label>
+              <label class="flex items-start gap-3 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer min-h-[52px]"><input type="checkbox" class="gate-check mt-0.5 w-5 h-5 shrink-0 accent-[var(--primary)]"/><div><div class="text-sm font-semibold">2. Sector Stabilized? (No Lower-High Staircase)</div><div class="text-xs text-[var(--muted-foreground)]">3–5+ sessions without new lows &amp; Higher Low forming.</div></div></label>
+              <label class="flex items-start gap-3 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer min-h-[52px]"><input type="checkbox" class="gate-check mt-0.5 w-5 h-5 shrink-0 accent-[var(--primary)]"/><div><div class="text-sm font-semibold">3. Next 72-Hour Macro &amp; Earnings Calendar Clear?</div><div class="text-xs text-[var(--muted-foreground)]">No FOMC, CPI, PCE, NFP, or ticker earnings within 72h.</div></div></label>
+              <label class="flex items-start gap-3 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer min-h-[52px]"><input type="checkbox" class="gate-check mt-0.5 w-5 h-5 shrink-0 accent-[var(--primary)]"/><div><div class="text-sm font-semibold">4. Fortress Company Quality? (Not a Value Trap)</div><div class="text-xs text-[var(--muted-foreground)]">Healthy FCF/solvency, fair PEG, zero active ATM dilution or scandal.</div></div></label>
+              <label class="flex items-start gap-3 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer min-h-[52px]"><input type="checkbox" class="gate-check mt-0.5 w-5 h-5 shrink-0 accent-[var(--primary)]"/><div><div class="text-sm font-semibold">5. Limit Order at Confirmed Floor (9:45–10:30 AM ET)?</div><div class="text-xs text-[var(--muted-foreground)]">Never chase 9:30 AM spikes or buy right beneath a Neckline ask wall.</div></div></label>
+              <label class="flex items-start gap-3 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer min-h-[52px]"><input type="checkbox" class="gate-check mt-0.5 w-5 h-5 shrink-0 accent-[var(--primary)]"/><div><div class="text-sm font-semibold">6. 15%–25% SGOV Shield &amp; 15% Single-Stock Cap Intact?</div><div class="text-xs text-[var(--muted-foreground)]">Your safety seatbelt stays untouched even after this trade.</div></div></label>
+            </div>
+            <div id="gate-verdict-card" class="book-card p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Master Pre-Buy Verdict</div>
+                <div id="gate-score" class="text-4xl font-bold font-mono">0 / 6</div>
+                <div id="gate-badge" class="badge-pill"></div>
+                <p id="gate-msg" class="text-sm text-[var(--foreground)] pt-1"></p>
+              </div>
+              <button type="button" id="gate-reset" class="touch-btn w-full py-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold text-[var(--foreground)] cursor-pointer">Reset All 6 Checks</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 11: WARREN BUFFETT'S RULES, FLOWCHART & STORIES ==================== -->
+      <section role="tabpanel" id="panel-11" aria-labelledby="tab-11" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card tint-warning p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--warning)]">Chapter 11 · The Oracle of Omaha's Timeless Playbook</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">Warren Buffett's 6 Golden Rules, Castle Flowchart &amp; Real Investment Stories</h2>
+            <p class="text-sm text-[var(--foreground)]">
+              Warren Buffett turned a small partnership into a ~$1 Trillion empire <strong>without day-trading, without chasing hype, and without using margin</strong>. Read his exact rules, trace his 4-Gate Flowchart, and tap his real trades (wins <em>and</em> mistakes!) to see how he actually thinks.
+            </p>
+          </div>
+
+          <!-- BUFFETT'S 6 GOLDEN RULES -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="book-card tint-error p-4 space-y-1.5">
+              <div class="font-bold uppercase text-[var(--error)]">Rule 1 · Never Lose Money</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">"Rule #2: Never Forget Rule #1"</div>
+              <p class="text-[var(--muted-foreground)]">Means avoid <strong>permanent</strong> loss from debt-heavy, unprofitable, or hype stocks. A -50% drop needs a +100% gain just to get even!</p>
+            </div>
+            <div class="book-card tint-primary p-4 space-y-1.5">
+              <div class="font-bold uppercase text-[var(--primary)]">Rule 2 · Wide Economic Moat</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">A Castle Surrounded by Crocodiles</div>
+              <p class="text-[var(--muted-foreground)]">Buy businesses competitors cannot copy — brand addiction (Apple, Coca-Cola), high switching costs, or toll-bridge monopolies.</p>
+            </div>
+            <div class="book-card tint-accent p-4 space-y-1.5">
+              <div class="font-bold uppercase text-[var(--accent)]">Rule 3 · Circle of Competence</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">Say "Pass" on 95% of Stocks</div>
+              <p class="text-[var(--muted-foreground)]">Only invest in businesses you can explain simply in 2 sentences. In investing, there are <strong>no called strikes</strong> — wait for your fat pitch!</p>
+            </div>
+            <div class="book-card tint-success p-4 space-y-1.5">
+              <div class="font-bold uppercase text-[var(--success)]">Rule 4 · Margin of Safety</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">Buy a $1.00 Business for $0.65</div>
+              <p class="text-[var(--muted-foreground)]">Even a wonderful company is a bad investment if you overpay at peak euphoria. Build a cushion into your entry price.</p>
+            </div>
+            <div class="book-card tint-warning p-4 space-y-1.5">
+              <div class="font-bold uppercase text-[var(--warning)]">Rule 5 · Cash Is Oxygen in Panic</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">"Be Greedy When Others Are Fearful"</div>
+              <p class="text-[var(--muted-foreground)]">Buffett parks hundreds of billions in <strong>short-term U.S. T-Bills (SGOV-style!)</strong> when stocks get pricey so he has cash ready during storms.</p>
+            </div>
+            <div class="book-card tint-primary p-4 space-y-1.5">
+              <div class="font-bold uppercase text-[var(--primary)]">Rule 6 · Ignore "Mr. Market"</div>
+              <div class="text-sm font-bold text-[var(--foreground)]">Own Businesses, Not Ticker Flashes</div>
+              <p class="text-[var(--muted-foreground)]">Imagine a moody neighbor yelling wild prices every morning. Use his panic to buy cheap &amp; his euphoria to trim — never let his mood boss you!</p>
+            </div>
+          </div>
+
+          <!-- BUFFETT'S 4-GATE CASTLE DECISION FLOWCHART -->
+          <div class="book-card p-4 sm:p-5 space-y-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Buffett's Buying Flowchart</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">The 4-Gate "Castle Filter" Before Spending $1</h3>
+            </div>
+
+            <!-- Mobile Vertical Flowchart -->
+            <div class="sm:hidden space-y-1">
+              <div class="book-card tint-primary p-3.5 space-y-0.5"><div class="text-xs font-bold text-[var(--primary)]">GATE 1 · CIRCLE OF COMPETENCE</div><div class="text-sm font-bold">Can I explain how it makes money 10 years from now?</div></div>
+              <div class="v-arrow" aria-hidden="true">&darr; <span class="text-xs ml-1 text-[var(--success)]">YES</span></div>
+              <div class="book-card tint-accent p-3.5 space-y-0.5"><div class="text-xs font-bold text-[var(--accent)]">GATE 2 · WIDE MOAT &amp; CASH FLOW</div><div class="text-sm font-bold">Strong brand/monopoly + Positive Free Cash Flow + Low Debt?</div></div>
+              <div class="v-arrow" aria-hidden="true">&darr; <span class="text-xs ml-1 text-[var(--success)]">YES</span></div>
+              <div class="book-card tint-warning p-3.5 space-y-0.5"><div class="text-xs font-bold text-[var(--warning)]">GATE 3 · TRUSTWORTHY LEADERS</div><div class="text-sm font-bold">Honest management buying back shares (zero scandals/dilution)?</div></div>
+              <div class="v-arrow" aria-hidden="true">&darr; <span class="text-xs ml-1 text-[var(--success)]">YES</span></div>
+              <div class="book-card tint-success p-3.5 space-y-0.5"><div class="text-xs font-bold text-[var(--success)]">GATE 4 · MARGIN OF SAFETY PRICE</div><div class="text-sm font-bold">Is Mr. Market offering it at a fair/discounted P/E today?</div></div>
+              <div class="v-arrow" aria-hidden="true">&swarr; &nbsp;&nbsp;&nbsp;&nbsp; &searr;</div>
+              <div class="grid grid-cols-1 gap-2.5 pt-1">
+                <div class="book-card tint-success p-3.5"><span class="badge-pill bg-[var(--card)] border-[var(--success)] text-[var(--success)]">ALL 4 YES &rarr; SWING HARD!</span><div class="text-xs font-semibold pt-1.5">Buy meaningfully &amp; hold for years while compounding works its magic.</div></div>
+                <div class="book-card tint-error p-3.5"><span class="badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]">ANY NO &rarr; PASS &amp; WAIT IN T-BILLS!</span><div class="text-xs font-semibold pt-1.5">Park cash in SGOV/T-Bills (~4–5% yield) and wait patiently for the next fat pitch!</div></div>
+              </div>
+            </div>
+
+            <!-- Desktop Wide SVG Flowchart -->
+            <div class="hidden sm:block">
+              <svg viewBox="0 0 840 310" class="w-full h-auto block" role="img" aria-label="Warren Buffett 4-Gate Decision Flowchart from Circle of Competence, Moat, Management, and Margin of Safety to Buy or Wait in T-Bills">
+                <defs>
+                  <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+                  <marker id="arr-br" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/></marker>
+                </defs>
+                <!-- 4 Gates Row -->
+                <rect x="14"  y="24" width="180" height="104" rx="12" fill="var(--content)" stroke="var(--primary)" stroke-width="2"/>
+                <text x="104" y="48" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">GATE 1</text>
+                <text x="104" y="70" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Understand It?</text>
+                <text x="104" y="92" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Clear 10-yr future</text>
+                <text x="104" y="110" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">(Circle of Competence)</text>
+
+                <line x1="194" y1="76" x2="220" y2="76" stroke="var(--success)" stroke-width="2" marker-end="url(#arr-b)"/>
+
+                <rect x="224" y="24" width="180" height="104" rx="12" fill="var(--content)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="314" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">GATE 2</text>
+                <text x="314" y="70" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Wide Moat &amp; FCF?</text>
+                <text x="314" y="92" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">High margins, low debt</text>
+                <text x="314" y="110" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">&amp; pricing power</text>
+
+                <line x1="404" y1="76" x2="430" y2="76" stroke="var(--success)" stroke-width="2" marker-end="url(#arr-b)"/>
+
+                <rect x="434" y="24" width="180" height="104" rx="12" fill="var(--content)" stroke="var(--warning)" stroke-width="2"/>
+                <text x="524" y="48" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">GATE 3</text>
+                <text x="524" y="70" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Honest Leaders?</text>
+                <text x="524" y="92" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Buybacks, zero fraud,</text>
+                <text x="524" y="110" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">smart capital use</text>
+
+                <line x1="614" y1="76" x2="640" y2="76" stroke="var(--success)" stroke-width="2" marker-end="url(#arr-b)"/>
+
+                <rect x="644" y="24" width="182" height="104" rx="12" fill="var(--content)" stroke="var(--success)" stroke-width="2"/>
+                <text x="735" y="48" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">GATE 4</text>
+                <text x="735" y="70" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Margin of Safety?</text>
+                <text x="735" y="92" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Buy $1 for $0.65–$0.80</text>
+                <text x="735" y="110" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">(Not peak hype!)</text>
+
+                <!-- Any NO drops down to PASS / T-BILLS -->
+                <line x1="104" y1="128" x2="104" y2="176" stroke="var(--error)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <line x1="314" y1="128" x2="314" y2="176" stroke="var(--error)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <line x1="524" y1="128" x2="524" y2="176" stroke="var(--error)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <path d="M 104 176 L 524 176 M 240 176 L 240 206" fill="none" stroke="var(--error)" stroke-width="2" marker-end="url(#arr-br)"/>
+                <text x="314" y="168" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">IF ANY GATE = NO</text>
+
+                <!-- ALL 4 YES drops to BUY & HOLD -->
+                <line x1="735" y1="128" x2="735" y2="206" stroke="var(--success)" stroke-width="2.4" marker-end="url(#arr-b)"/>
+                <text x="782" y="168" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">ALL 4 YES</text>
+
+                <!-- Bottom Action Boxes -->
+                <rect x="44" y="210" width="390" height="82" rx="12" fill="var(--card)" stroke="var(--error)" stroke-width="2"/>
+                <text x="239" y="236" text-anchor="middle" fill="var(--error)" font-size="13" font-weight="700">PASS! WAIT IN T-BILLS (SGOV / CASH SWEEP)</text>
+                <text x="239" y="258" text-anchor="middle" fill="var(--foreground)" font-size="12">Earn 4%–5% safely with zero stress until Mr. Market panics.</text>
+                <text x="239" y="278" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">"The stock market transfers money from the impatient to the patient."</text>
+
+                <rect x="470" y="210" width="356" height="82" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+                <text x="648" y="236" text-anchor="middle" fill="var(--success)" font-size="13" font-weight="700">FAT PITCH! BUY &amp; COMPOUND FOR YEARS</text>
+                <text x="648" y="258" text-anchor="middle" fill="var(--foreground)" font-size="12">Own like a partner; trim only if P/E becomes wildly stretched</text>
+                <text x="648" y="278" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">or the business moat permanently cracks.</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE REAL-LIFE BUFFETT STORIES (WINS + HONEST MISTAKES) -->
+          <div class="book-card p-4 sm:p-5 space-y-4">
+            <div class="space-y-1">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--warning)]">Real-Life Case Studies (Tap Each Story!)</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Buffett's Greatest Trades &amp; Honest Mistakes — And What Each Teaches Us</h3>
+            </div>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" aria-label="Select Warren Buffett investment story">
+              <button type="button" class="buffett-btn cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-story="apple" aria-pressed="true">Apple (2016–24)</button>
+              <button type="button" class="buffett-btn cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-story="amex" aria-pressed="false">AmEx Scandal (1964)</button>
+              <button type="button" class="buffett-btn cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-story="coke" aria-pressed="false">Coca-Cola (1988)</button>
+              <button type="button" class="buffett-btn cycle-btn touch-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-story="bac" aria-pressed="false">Bank of America (2011)</button>
+              <button type="button" class="buffett-btn cycle-btn touch-btn col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-story="mistakes" aria-pressed="false">Airlines &amp; IBM (Mistakes!)</button>
+            </div>
+            <div id="buffett-story-box" class="space-y-3"></div>
+          </div>
+
+          <!-- QUICK COMPARISON TABLE OF BUFFETT EXAMPLES -->
+          <div tabindex="0" role="region" aria-labelledby="buffett-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="buffett-cap">At-a-Glance Summary: 5 Buffett Investments &amp; The Lesson for Swami</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Investment</th>
+                  <th scope="col">What Everyone Else Feared</th>
+                  <th scope="col">What Buffett Actually Saw</th>
+                  <th scope="col">Lesson You Can Use Today</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <th scope="row">Apple (2016 &amp; 2024)</th>
+                  <td data-label="What Everyone Else Feared">2016: "iPhone growth is dead!" (11x P/E)</td>
+                  <td data-label="What Buffett Actually Saw">Unbreakable consumer addiction + huge buybacks; trimmed half in 2024 at 30x+ P/E into T-Bills!</td>
+                  <td data-label="Lesson You Can Use Today">Buy wide-moat cash machines on sale; trim into euphoria into SGOV!</td>
+                </tr>
+                <tr>
+                  <th scope="row">American Express (1964)</th>
+                  <td data-label="What Everyone Else Feared">Fraud scandal knocked stock -50% overnight</td>
+                  <td data-label="What Buffett Actually Saw">Checked real restaurants — customers still swiped AmEx cards nonstop!</td>
+                  <td data-label="Lesson You Can Use Today">Separate temporary fixable scares from permanently broken businesses.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Coca-Cola (1988)</th>
+                  <td data-label="What Everyone Else Feared">Still terrified after the Oct 1987 -22% crash</td>
+                  <td data-label="What Buffett Actually Saw">Global brand selling billions of drinks daily; now pays $750M+/yr in dividends alone!</td>
+                  <td data-label="Lesson You Can Use Today">Great moats bought right after a crash build generational compounding.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Bank of America (2011)</th>
+                  <td data-label="What Everyone Else Feared">Stock crashed -50% on European debt fear</td>
+                  <td data-label="What Buffett Actually Saw">Had billions of cash ready when others panicked; turned $5B into $30B+.</td>
+                  <td data-label="Lesson You Can Use Today">Keeping 15%–25% SGOV cash lets you be the buyer when panic peaks!</td>
+                </tr>
+                <tr>
+                  <th scope="row">Airlines &amp; IBM (Mistakes)</th>
+                  <td data-label="What Everyone Else Feared">Hoped beaten-down legacy names would rebound</td>
+                  <td data-label="What Buffett Actually Saw">Admitted the moat cracked &amp; debt/burn exploded — sold fast &amp; moved on.</td>
+                  <td data-label="Lesson You Can Use Today">Never let ego trap you in a broken business — admit mistakes quickly!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 12: ALL 12 MICRO (COMPANY) EVENTS & REACTIONS ==================== -->
+      <section role="tabpanel" id="panel-12" aria-labelledby="tab-12" tabindex="0" hidden="until-found">
+        <div class="pt-4 space-y-5">
+          <div class="book-card tint-primary p-4 sm:p-5 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Chapter 12 · Company-Specific News Playbook</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">All 12 Micro (Company) Events: Purpose, Real Market Reactions &amp; Your Move</h2>
+            <p class="text-sm text-[var(--foreground)]">
+              <strong>Macro events</strong> (CPI, Fed, Jobs) are the weather over the whole city. <strong>Micro events</strong> happen inside ONE specific company — and can move that stock <strong>&plusmn;10% to &plusmn;40% overnight</strong> even on a calm market day!
+            </p>
+          </div>
+
+          <!-- MICRO EVENT DECISION FLOWCHART -->
+          <div class="book-card p-4 sm:p-5 space-y-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">Instant Reaction Flowchart</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">When Breaking Company News Hits Your Stock — Follow These 3 Paths</h3>
+            </div>
+
+            <!-- Mobile Vertical Flowchart -->
+            <div class="sm:hidden space-y-1">
+              <div class="book-card tint-primary p-3.5"><div class="text-xs font-bold text-[var(--primary)]">BREAKING MICRO EVENT HITS</div><div class="text-sm font-bold">Ask: Does this permanently change Future Cash Flow or Trust?</div></div>
+              <div class="v-arrow" aria-hidden="true">&darr;</div>
+              <div class="space-y-2.5">
+                <div class="book-card tint-success p-3.5 space-y-1">
+                  <span class="badge-pill bg-[var(--card)] border-[var(--success)] text-[var(--success)]">PATH A · POSITIVE CATALYST</span>
+                  <div class="text-xs font-bold">Big Contract, Buyback, S&amp;P 500 Add, Insider Cluster Buy</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Never chase a +15% 9:30 AM spike! Wait for a calm pullback hold to avoid "Sell the News."</div>
+                </div>
+                <div class="book-card tint-warning p-3.5 space-y-1">
+                  <span class="badge-pill bg-[var(--card)] border-[var(--warning)] text-[var(--warning)]">PATH B · TEMPORARY NOISE</span>
+                  <div class="text-xs font-bold">1 Analyst Trim, Lockup Expiry, Sympathy Dip</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Do NOT panic-sell quality; let the 1–3 day supply wave clear at support.</div>
+                </div>
+                <div class="book-card tint-error p-3.5 space-y-1">
+                  <span class="badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]">PATH C · TRUST / DILUTION SHOCK</span>
+                  <div class="text-xs font-bold">Delayed 10-Q, SEC/DOJ Subpoena, ATM Dilution, Guidance Cut</div>
+                  <div class="text-xs text-[var(--muted-foreground)]"><strong>Enforce 3-Day Freeze ($0 buys)!</strong> Cancel resting S1/S2 bids until full truth prints.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Desktop SVG Flowchart -->
+            <div class="hidden sm:block">
+              <svg viewBox="0 0 840 280" class="w-full h-auto block" role="img" aria-label="Micro event reaction flowchart splitting into Positive Catalyst, Temporary Noise, and Trust or Dilution Shock">
+                <defs>
+                  <marker id="arr-m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+                  <marker id="arr-m-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"/></marker>
+                  <marker id="arr-m-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/></marker>
+                </defs>
+                <rect x="200" y="12" width="440" height="54" rx="12" fill="var(--content)" stroke="var(--primary)" stroke-width="2"/>
+                <text x="420" y="34" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">MICRO (COMPANY) HEADLINE BREAKS</text>
+                <text x="420" y="54" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Does It Change Long-Term Cash Flow, Dilution, or Trust?</text>
+
+                <path d="M 320 66 L 320 92 L 140 92 L 140 120" fill="none" stroke="var(--success)" stroke-width="2" marker-end="url(#arr-m-g)"/>
+                <line x1="420" y1="66" x2="420" y2="120" stroke="var(--warning)" stroke-width="2" marker-end="url(#arr-m-y)"/>
+                <path d="M 520 66 L 520 92 L 700 92 L 700 120" fill="none" stroke="var(--error)" stroke-width="2" marker-end="url(#arr-m-r)"/>
+
+                <rect x="14"  y="124" width="252" height="140" rx="12" fill="var(--content)" stroke="var(--success)" stroke-width="2"/>
+                <text x="140" y="148" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">POSITIVE CATALYST</text>
+                <text x="140" y="170" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Buyback / Deal / S&amp;P Add</text>
+                <text x="140" y="194" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Usually spikes +5% to +20%.</text>
+                <text x="140" y="216" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">Move: Don't chase 9:30 AM gap;</text>
+                <text x="140" y="236" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">wait for Day-2/3 pullback hold!</text>
+
+                <rect x="294" y="124" width="252" height="140" rx="12" fill="var(--content)" stroke="var(--warning)" stroke-width="2"/>
+                <text x="420" y="148" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">TEMPORARY NOISE</text>
+                <text x="420" y="170" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Analyst Trim / Lockup</text>
+                <text x="420" y="194" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Short -3% to -10% supply dip.</text>
+                <text x="420" y="216" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">Move: Hold core quality;</text>
+                <text x="420" y="236" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">wait for selling wave to finish.</text>
+
+                <rect x="574" y="124" width="252" height="140" rx="12" fill="var(--content)" stroke="var(--error)" stroke-width="2"/>
+                <text x="700" y="148" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">TRUST / DILUTION SHOCK</text>
+                <text x="700" y="170" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">10-Q Delay / ATM / Probe</text>
+                <text x="700" y="194" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Violent -10% to -30% drop.</text>
+                <text x="700" y="216" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Move: 3-Day Freeze ($0)!</text>
+                <text x="700" y="236" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">Cancel resting buy orders fast.</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- COMPLETE 12 MICRO EVENTS REFERENCE TABLE -->
+          <div tabindex="0" role="region" aria-labelledby="micro-cap" class="table-wrapper">
+            <table class="playbook-table">
+              <caption id="micro-cap">Complete Guide: All 12 Micro Events — Purpose, Real Market Reaction &amp; Playbook Move</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Micro Event</th>
+                  <th scope="col">What Its Purpose Is</th>
+                  <th scope="col">Real Market Reaction Example</th>
+                  <th scope="col">Your Smart Move</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <th scope="row">1. 10-Q / 10-K Filings (or Delay)</th>
+                  <td data-label="What Its Purpose Is">Audited quarterly (10-Q) &amp; annual (10-K) legal financial reports filed with the SEC.</td>
+                  <td data-label="Real Market Reaction Example">Clean beat lifts stock; <strong>delayed 10-Q / control weakness</strong> (e.g., Nvidia Dec 2026, SMCI 2024) causes instant <strong>-10% to -30%</strong> dumping.</td>
+                  <td data-label="Your Smart Move">Never buy a stock with a delayed 10-Q until audited filings clear!</td>
+                </tr>
+                <tr>
+                  <th scope="row">2. Secondary / ATM Offering (S-3)</th>
+                  <td data-label="What Its Purpose Is">Company prints and sells new shares to raise cash for debt or expansion.</td>
+                  <td data-label="Real Market Reaction Example">Usually drops <strong>-8% to -20%</strong> right away (e.g., cash-burning AI/neocloud/biotech raises) because each share gets diluted.</td>
+                  <td data-label="Your Smart Move">Avoid buying into active ATM dilution; wait until offering closes &amp; base forms.</td>
+                </tr>
+                <tr>
+                  <th scope="row">3. Share Buyback Program</th>
+                  <td data-label="What Its Purpose Is">Company uses spare cash to buy back and cancel shares, boosting EPS for owners.</td>
+                  <td data-label="Real Market Reaction Example">Often sparks <strong>+3% to +8%</strong> jump &amp; steady floor on dips (Apple's $100B+ buybacks!).</td>
+                  <td data-label="Your Smart Move">Huge green flag — prioritize net buyback compounders!</td>
+                </tr>
+                <tr>
+                  <th scope="row">4. Stock Split (Forward vs. Reverse)</th>
+                  <td data-label="What Its Purpose Is">Forward (10-for-1) lowers ticket price for accessibility; Reverse (1-for-10) rescues penny stocks from delisting.</td>
+                  <td data-label="Real Market Reaction Example"><strong>Forward</strong> (NVDA 2024) rallies <strong>+5% to +15%</strong> pre-split then cools; <strong>Reverse</strong> usually crashes <strong>-15% to -30%</strong>!</td>
+                  <td data-label="Your Smart Move">Don't chase forward split euphoria; stay completely away from reverse splits.</td>
+                </tr>
+                <tr>
+                  <th scope="row">5. M&amp;A (Buyout / Merger)</th>
+                  <td data-label="What Its Purpose Is">A larger firm offers cash/stock to acquire another business for growth or patents.</td>
+                  <td data-label="Real Market Reaction Example"><strong>Target</strong> surges <strong>+20% to +50%</strong> near the offer price; <strong>Buyer</strong> often dips <strong>-3% to -8%</strong> from spending cash/debt.</td>
+                  <td data-label="Your Smart Move">If you own a bought-out target, lock gains near offer price (deals can fail regulators).</td>
+                </tr>
+                <tr class="highlight-row">
+                  <th scope="row">6. CEO Ouster / SEC / DOJ Subpoena</th>
+                  <td data-label="What Its Purpose Is">Sudden leadership crisis or government investigation into legal/accounting practices.</td>
+                  <td data-label="Real Market Reaction Example">Triggers violent <strong>-10% to -25%</strong> drop &amp; multi-day headline spirals (e.g., Nvidia Nov 2026 CEO drama &amp; CA AG subpoena).</td>
+                  <td data-label="Your Smart Move"><strong>3-Day Scandal Freeze ($0 buys)</strong> + cancel resting buy orders immediately!</td>
+                </tr>
+                <tr>
+                  <th scope="row">7. Major Contract / Product Keynote</th>
+                  <td data-label="What Its Purpose Is">Proves binding customer demand (pre-paid backlog) or unveils next-gen product roadmap.</td>
+                  <td data-label="Real Market Reaction Example">Surprise hyperscaler deal jumps <strong>+10% to +25%</strong>; hyped keynotes often rally <em>before</em> and fade on <strong>"Sell the News."</strong></td>
+                  <td data-label="Your Smart Move">Trim 25% into pre-keynote hype; buy real pre-paid deals on Day-2/3 pullbacks.</td>
+                </tr>
+                <tr>
+                  <th scope="row">8. Insider Buying vs. Selling (Form 4)</th>
+                  <td data-label="What Its Purpose Is">Legal filing showing when CEOs/Directors buy or sell shares with personal money.</td>
+                  <td data-label="Real Market Reaction Example"><strong>Cluster open-market buying</strong> lifts stocks <strong>+5% to +12%</strong>; scheduled 10b5-1 sales are normal noise.</td>
+                  <td data-label="Your Smart Move">Treat cluster cash buys by 2+ executives as a strong institutional floor clue.</td>
+                </tr>
+                <tr>
+                  <th scope="row">9. Wall St Analyst Upgrade / Downgrade</th>
+                  <td data-label="What Its Purpose Is">Major banks (Goldman, JPM, Morgan Stanley) update Buy/Sell ratings &amp; price targets.</td>
+                  <td data-label="Real Market Reaction Example">Triggers sharp <strong>&plusmn;3% to &plusmn;8%</strong> morning gaps; wave of downgrades caps rallies for weeks.</td>
+                  <td data-label="Your Smart Move">Ignore 1 lone upgrade spike; respect a cluster of post-earnings PT cuts.</td>
+                </tr>
+                <tr>
+                  <th scope="row">10. Index Addition (S&amp;P 500 / Nasdaq-100)</th>
+                  <td data-label="What Its Purpose Is">Adds stock to benchmark indexes, forcing passive ETFs (SPY/VOO) to buy millions of shares.</td>
+                  <td data-label="Real Market Reaction Example">Spikes <strong>+6% to +15%</strong> on Friday announcement, then often dips right <em>after</em> effective date!</td>
+                  <td data-label="Your Smart Move">Never chase the Friday evening spike; wait until after index-rebalance dust settles.</td>
+                </tr>
+                <tr>
+                  <th scope="row">11. IPO Lockup Expiration (180 Days)</th>
+                  <td data-label="What Its Purpose Is">Ends the restriction barring early employees &amp; VCs from selling shares after an IPO.</td>
+                  <td data-label="Real Market Reaction Example">Sudden wave of insider supply pushes many recent IPOs down <strong>-8% to -15%</strong> around Day 180.</td>
+                  <td data-label="Your Smart Move">Check IPO lockup dates before buying young stocks — wait until supply clears!</td>
+                </tr>
+                <tr>
+                  <th scope="row">12. FDA / NRC / Export Ban Ruling</th>
+                  <td data-label="What Its Purpose Is">Government approval/rejection for a drug, nuclear permit (OKLO/SMR), or chip export rule.</td>
+                  <td data-label="Real Market Reaction Example">Massive binary <strong>&plusmn;15% to &plusmn;40%</strong> overnight gap (approval = rocket; export ban = instant plunge).</td>
+                  <td data-label="Your Smart Move">Never bet oversized ahead of a binary government ruling; keep position &le;5%–10%.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CHAPTER PAGINATION -->
+    <nav aria-label="Chapter pagination" class="flex items-center justify-between gap-3 pt-2">
+      <button type="button" id="btn-prev-ch" class="touch-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">&larr; Prev Chapter</button>
+      <span id="ch-counter" class="text-xs font-mono text-[var(--muted-foreground)]">1 / 12</span>
+      <button type="button" id="btn-next-ch" class="touch-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[var(--primary)] tint-primary text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Next Chapter &rarr;</button>
+    </nav>
+
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pt-3 border-t border-[var(--card-border)]">
+      <span>Everything About the Stock Market · Complete 12-Chapter Book</span>
+      <span>Swami's Field Guide · Account ••••3782</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      /* Theme Toggle */
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      themeBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        themeBtn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
+        if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#f8fafc' : '#0b0f19');
+      });
+
+      /* 10-Chapter Tabs + TOC + Pagination */
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      const prevBtn = document.getElementById('btn-prev-ch');
+      const nextBtn = document.getElementById('btn-next-ch');
+      const counterEl = document.getElementById('ch-counter');
+      const tocDetails = document.querySelector('details');
+      let currentIdx = 0;
+
+      function selectTab(idx, focusTab, scrollTop) {
+        currentIdx = Math.max(0, Math.min(tabs.length - 1, idx));
+        tabs.forEach((tab, i) => {
+          const isSel = i === currentIdx;
+          tab.setAttribute('aria-selected', String(isSel));
+          tab.tabIndex = isSel ? 0 : -1;
+          const panel = panels[i];
+          if (isSel) { panel.removeAttribute('hidden'); panel.tabIndex = 0; }
+          else { panel.setAttribute('hidden', 'until-found'); panel.removeAttribute('tabindex'); }
+        });
+        prevBtn.disabled = currentIdx === 0;
+        nextBtn.disabled = currentIdx === tabs.length - 1;
+        counterEl.textContent = (currentIdx + 1) + ' / ' + tabs.length;
+        tabs[currentIdx].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        if (focusTab) tabs[currentIdx].focus();
+        if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => selectTab(idx, false, false));
+        tab.addEventListener('keydown', (e) => {
+          let next = null;
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          if (next !== null) { e.preventDefault(); selectTab(next, true, false); }
+        });
+      });
+
+      document.querySelectorAll('.toc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectTab(parseInt(btn.dataset.jump, 10), false, true);
+          if (tocDetails) tocDetails.open = false;
+        });
+      });
+      prevBtn.addEventListener('click', () => selectTab(currentIdx - 1, false, true));
+      nextBtn.addEventListener('click', () => selectTab(currentIdx + 1, false, true));
+      panels.forEach((p, i) => p.addEventListener('beforematch', () => selectTab(i, false, false)));
+      prevBtn.disabled = true;
+
+      /* Ch 2: Valuation Calculator */
+      const vcPrice = document.getElementById('vc-price');
+      const vcEps = document.getElementById('vc-eps');
+      const vcGrowth = document.getElementById('vc-growth');
+      const vcPe = document.getElementById('vc-pe');
+      const vcPeg = document.getElementById('vc-peg');
+      const vcBadge = document.getElementById('vc-badge');
+      const vcNote = document.getElementById('vc-note');
+      const vcRes = document.getElementById('vc-result');
+
+      function updateValuation() {
+        const p = parseFloat(vcPrice.value) || 0;
+        const e = parseFloat(vcEps.value) || 0;
+        const g = parseFloat(vcGrowth.value) || 0;
+        vcRes.classList.remove('tint-success', 'tint-warning', 'tint-error', 'tint-primary');
+        if (e <= 0 || g <= 0 || p <= 0) {
+          vcPe.textContent = 'N/A'; vcPeg.textContent = 'N/A';
+          vcRes.classList.add('tint-error');
+          vcBadge.className = 'badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]';
+          vcBadge.textContent = 'UNPROFITABLE / CHECK FCF';
+          vcNote.textContent = 'Negative or zero earnings — check cash runway & debt extra carefully!';
+          return;
+        }
+        const pe = p / e;
+        const peg = pe / g;
+        vcPe.textContent = pe.toFixed(1) + 'x';
+        vcPeg.textContent = peg.toFixed(2) + 'x';
+        if (peg <= 1.2) {
+          vcRes.classList.add('tint-success');
+          vcBadge.className = 'badge-pill bg-[var(--card)] border-[var(--success)] text-[var(--success)]';
+          vcBadge.textContent = 'ATTRACTIVE GROWTH VALUE';
+          vcNote.textContent = 'PEG <= 1.2x: You are getting strong growth at a reasonable price.';
+        } else if (peg <= 2.0) {
+          vcRes.classList.add('tint-warning');
+          vcBadge.className = 'badge-pill bg-[var(--card)] border-[var(--warning)] text-[var(--warning)]';
+          vcBadge.textContent = 'FAIR / WATCH SUPPORT';
+          vcNote.textContent = 'Fairly priced — stage buys at S2 support floors rather than chasing highs.';
+        } else {
+          vcRes.classList.add('tint-error');
+          vcBadge.className = 'badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]';
+          vcBadge.textContent = 'EXPENSIVE / STRETCHED';
+          vcNote.textContent = 'PEG > 2.0x: High risk of multiple compression if rates rise or growth slows.';
+        }
+      }
+      [vcPrice, vcEps, vcGrowth].forEach(el => el.addEventListener('input', updateValuation));
+      updateValuation();
+
+      /* Ch 6: All-Weather Simulator */
+      const awTrend = document.getElementById('aw-trend');
+      const awMacro = document.getElementById('aw-macro');
+      const awRot = document.getElementById('aw-rot');
+      const awCredit = document.getElementById('aw-credit');
+      const awOut = document.getElementById('aw-out');
+      const awBadge = document.getElementById('aw-badge');
+      const awScore = document.getElementById('aw-score');
+      const awTitle = document.getElementById('aw-title');
+      const awDesc = document.getElementById('aw-desc');
+      const awMove = document.getElementById('aw-move');
+
+      function updateAllWeather() {
+        const t = awTrend.value, m = awMacro.value, r = awRot.value, c = awCredit.value;
+        let alarms = 0;
+        if (t === 'down') alarms += 30; else if (t === 'chop') alarms += 14;
+        if (m === 'stagflation') alarms += 30; else if (m === 'recession') alarms += 28; else if (m === 'hot') alarms += 22;
+        if (r === 'safety') alarms += 22; else if (r === 'mixed') alarms += 10;
+        if (c === 'panic') alarms += 25; else if (c === 'nervous') alarms += 14;
+        alarms = Math.min(100, alarms);
+
+        awOut.classList.remove('tint-success', 'tint-warning', 'tint-error', 'tint-accent');
+        awScore.textContent = 'Danger Index: ' + alarms + '/100';
+
+        if (m === 'stagflation' && alarms >= 60) {
+          awOut.classList.add('tint-accent');
+          awBadge.className = 'badge-pill bg-[var(--card)] border-[var(--accent)] text-[var(--accent)]';
+          awBadge.textContent = 'STAGFLATION WARNING';
+          awScore.style.color = 'var(--accent)';
+          awTitle.textContent = 'Forecast: Worst Regime for BOTH Growth Stocks & Long Bonds (TLT)';
+          awDesc.textContent = 'Hot inflation blocks rate cuts while slowing growth squeezes profits.';
+          awMove.textContent = 'Move: Maximum SGOV shield (25%–35%) + Gold/Staples; $0 high-P/E chasing.';
+        } else if ((m === 'recession' || c === 'panic') && alarms >= 65) {
+          awOut.classList.add('tint-error');
+          awBadge.className = 'badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]';
+          awBadge.textContent = 'RECESSION / CREDIT BEAR RISK';
+          awScore.style.color = 'var(--error)';
+          awTitle.textContent = 'Forecast: Broad Bear Market (-20%+) & Earnings Cuts';
+          awDesc.textContent = 'Credit stress (HYG) or rising layoffs hits corporate profits directly.';
+          awMove.textContent = 'Move: 30%+ Safe Shield (SGOV + TLT + XLP). Wait for Fed cuts + HYG floor.';
+        } else if (alarms >= 60) {
+          awOut.classList.add('tint-error');
+          awBadge.className = 'badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]';
+          awBadge.textContent = 'CORRECTION / SECTOR BEAR ACTIVE';
+          awScore.style.color = 'var(--error)';
+          awTitle.textContent = 'Forecast: Valuation Reset (-10% to -20%+) With Lower-High Waves';
+          awDesc.textContent = 'Multiple smoke alarms ringing; tiny -5% dips tend to break lower.';
+          awMove.textContent = 'Move: $0 new growth buys; keep 20%–25% SGOV shield; wait for Stabilization.';
+        } else if (alarms >= 30) {
+          awOut.classList.add('tint-warning');
+          awBadge.className = 'badge-pill bg-[var(--card)] border-[var(--warning)] text-[var(--warning)]';
+          awBadge.textContent = 'CHOPPY PULLBACK / TRANSITION';
+          awScore.style.color = 'var(--warning)';
+          awTitle.textContent = 'Forecast: Routine Pullback (-5% to -9.9%) or Sideways Base';
+          awDesc.textContent = 'Some macro friction exists, but systemic stress is not widespread.';
+          awMove.textContent = 'Move: Keep 15%–20% SGOV shield; stage only patient S2 floor limits.';
+        } else {
+          awOut.classList.add('tint-success');
+          awBadge.className = 'badge-pill bg-[var(--card)] border-[var(--success)] text-[var(--success)]';
+          awBadge.textContent = 'SUNNY EXPANSION · BULL MARKET';
+          awScore.style.color = 'var(--success)';
+          awTitle.textContent = 'Forecast: Healthy Uptrend — Confirmed Dips Are Buyable!';
+          awDesc.textContent = 'All 4 Smoke Alarms quiet: uptrend, Goldilocks economy, healthy credit.';
+          awMove.textContent = 'Move: Ride core winners, buy confirmed floors, keep 15% SGOV seatbelt.';
+        }
+      }
+      [awTrend, awMacro, awRot, awCredit].forEach(el => el.addEventListener('change', updateAllWeather));
+      document.getElementById('sim-p-now').addEventListener('click', () => { awTrend.value='down'; awMacro.value='hot'; awRot.value='safety'; awCredit.value='nervous'; updateAllWeather(); });
+      document.getElementById('sim-p-bull').addEventListener('click', () => { awTrend.value='up'; awMacro.value='goldilocks'; awRot.value='riskon'; awCredit.value='calm'; updateAllWeather(); });
+      document.getElementById('sim-p-rec').addEventListener('click', () => { awTrend.value='down'; awMacro.value='recession'; awRot.value='safety'; awCredit.value='panic'; updateAllWeather(); });
+      document.getElementById('sim-p-stag').addEventListener('click', () => { awTrend.value='down'; awMacro.value='stagflation'; awRot.value='safety'; awCredit.value='nervous'; updateAllWeather(); });
+      updateAllWeather();
+
+      /* Ch 8: Historical Cycles */
+      const cycles = {
+        '2000': { spark: 'Dot-Com tech stocks traded at 80x–200x valuations with little profit.', trough: 'S&P -49%, Nasdaq -78% over ~30 months.', turn: 'Valuations reset & real earnings stabilized.', after: 'Proved Cash Flow & P/E discipline matter most.' },
+        '2008': { spark: 'Housing collapse froze global bank credit (Lehman failure).', trough: 'S&P -57% over 17 months; HYG cracked, VIX > 80.', turn: '0% Fed rates + QE liquidity + bank rescue.', after: 'Launched an 11-year historic bull market.' },
+        '2018': { spark: 'Fed rate hikes (2.5%) + QT + U.S.–China tariffs.', trough: 'S&P -20.2% in 3 months (Sep–Dec 24).', turn: 'Powell signaled Fed Pause / Pivot in Jan 2019.', after: 'Recovered all losses in just 4 months.' },
+        '2020': { spark: 'Sudden global COVID-19 lockdown (Black Swan).', trough: 'Fastest crash ever: -34% in 33 days (VIX 82).', turn: 'Emergency 0% Fed cuts + unlimited QE + stimulus.', after: 'New highs in 5 months; proved cash shield power.' },
+        '2022': { spark: '9.1% inflation + fastest Fed hikes in 40 years.', trough: 'S&P -24.5% over 9 months; stocks & long bonds fell.', turn: 'Inflation peaked (Disinflation) + slower hikes.', after: 'Oct 2022 bottom launched the AI bull market.' },
+        '2023': { spark: '10Y yield surged 3.3% -> 5.0% (Jul–Oct).', trough: 'Classic -10.3% Official Correction (~3 mos).', turn: '10Y peaked right at 5.0% & rolled down.', after: 'Immediate rally finished 2023 up +24%.' },
+        '2026': { spark: '10Y ~5.02% + Dec 9 Fed hike + Nvidia 10-Q/AI shock.', trough: 'SPY -12.14% low (now -6.85%); XLK -20.88% Bear.', turn: 'Watching Dec 9 FOMC + Dec 10 CPI for 10Y < 5% & pause.', after: 'Pause -> Jan Effect rebound; more hikes -> retest lows.' }
+      };
+      const cycleBtns = Array.from(document.querySelectorAll('.cycle-btn'));
+      const cycleDetail = document.getElementById('cycle-detail');
+      function renderCycle(yr) {
+        const c = cycles[yr];
+        cycleBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cycle === yr)));
+        cycleDetail.innerHTML = [
+          { title: '1. The Spark', body: c.spark, cls: 'tint-warning' },
+          { title: '2. The Drop', body: c.trough, cls: 'tint-error' },
+          { title: '3. What Ended It', body: c.turn, cls: 'tint-primary' },
+          { title: '4. Lesson', body: c.after, cls: 'tint-success' }
+        ].map(card => `<div class="p-3.5 rounded-xl border ${card.cls} space-y-1"><div class="text-xs font-bold uppercase">${card.title}</div><p class="text-xs leading-relaxed">${card.body}</p></div>`).join('');
+      }
+      cycleBtns.forEach(btn => btn.addEventListener('click', () => renderCycle(btn.dataset.cycle)));
+      renderCycle('2023');
+
+      /* Ch 10: 1% Risk Position Sizing Calculator */
+      const rsAcct = document.getElementById('rs-acct');
+      const rsRisk = document.getElementById('rs-risk');
+      const rsEntry = document.getElementById('rs-entry');
+      const rsStop = document.getElementById('rs-stop');
+      const rsMaxLoss = document.getElementById('rs-maxloss');
+      const rsShares = document.getElementById('rs-shares');
+      const rsCost = document.getElementById('rs-cost');
+      const rsPct = document.getElementById('rs-pct');
+
+      function updateRiskSizing() {
+        const acct = parseFloat(rsAcct.value) || 0;
+        const rPct = parseFloat(rsRisk.value) || 1;
+        const entry = parseFloat(rsEntry.value) || 0;
+        const stop = parseFloat(rsStop.value) || 0;
+        const maxLoss = acct * (rPct / 100);
+        const riskPerShare = entry - stop;
+        rsMaxLoss.textContent = '$' + Math.round(maxLoss).toLocaleString();
+        if (riskPerShare <= 0 || entry <= 0 || acct <= 0) {
+          rsShares.textContent = '0'; rsCost.textContent = '$0'; rsPct.textContent = 'Stop must be < Entry';
+          return;
+        }
+        const capShares = Math.floor((acct * 0.15) / entry);
+        const rawShares = Math.floor(maxLoss / riskPerShare);
+        const safeShares = Math.min(rawShares, capShares);
+        const cost = safeShares * entry;
+        const pct = (cost / acct) * 100;
+        rsShares.textContent = safeShares + (rawShares > capShares ? ' (15% cap)' : '');
+        rsCost.textContent = '$' + Math.round(cost).toLocaleString();
+        rsPct.textContent = pct.toFixed(1) + '%';
+      }
+      [rsAcct, rsRisk, rsEntry, rsStop].forEach(el => el.addEventListener('input', updateRiskSizing));
+      updateRiskSizing();
+
+      /* Ch 10: Master 6-Point Pre-Buy Gate */
+      const checks = Array.from(document.querySelectorAll('.gate-check'));
+      const gateCard = document.getElementById('gate-verdict-card');
+      const gateScore = document.getElementById('gate-score');
+      const gateBadge = document.getElementById('gate-badge');
+      const gateMsg = document.getElementById('gate-msg');
+      function updateGate() {
+        const count = checks.filter(c => c.checked).length;
+        gateScore.textContent = count + ' / 6';
+        gateCard.classList.remove('tint-success', 'tint-warning', 'tint-error');
+        if (count === 6) {
+          gateCard.classList.add('tint-success'); gateScore.style.color = 'var(--success)';
+          gateBadge.className = 'badge-pill bg-[var(--card)] border-[var(--success)] text-[var(--success)]';
+          gateBadge.textContent = 'GREEN LIGHT · STAGED ENTRY OK';
+          gateMsg.textContent = 'All 6 checks passed! Safe to stage a calm limit order at confirmed support.';
+        } else if (count >= 4) {
+          gateCard.classList.add('tint-warning'); gateScore.style.color = 'var(--warning)';
+          gateBadge.className = 'badge-pill bg-[var(--card)] border-[var(--warning)] text-[var(--warning)]';
+          gateBadge.textContent = 'YELLOW CAUTION · DEEP S2 ONLY';
+          gateMsg.textContent = '1–2 risks remain. Skip shallow chases; stage small deep-support limits only.';
+        } else {
+          gateCard.classList.add('tint-error'); gateScore.style.color = 'var(--error)';
+          gateBadge.className = 'badge-pill bg-[var(--card)] border-[var(--error)] text-[var(--error)]';
+          gateBadge.textContent = 'RED STOP · $0 NEW BUYS';
+          gateMsg.textContent = 'Too many alarms active! Keep cash safe in SGOV / Cash Sweep and wait.';
+        }
+      }
+      checks.forEach(c => c.addEventListener('change', updateGate));
+      document.getElementById('gate-reset').addEventListener('click', () => { checks.forEach(c => { c.checked = false; }); updateGate(); });
+      updateGate();
+
+      /* Ch 11: Interactive Warren Buffett Stories */
+      const buffettStories = {
+        apple: {
+          title: 'Apple (2016–2024) — His Greatest Trade Ever (~$35B -> $170B+)',
+          tag: 'WIDE MOAT + TRIM INTO HIGH P/E',
+          setup: 'In 2016, Wall Street dumped Apple down to ~11x P/E claiming "everyone already owns an iPhone, growth is dead." Buffett — who famously avoided tech for decades — looked at Apple NOT as a fragile tech gadget, but as the world\'s stickiest consumer product.',
+          action: 'He noticed that if you offered people $10,000 to never use an iPhone again, they\'d say NO! Plus Apple was generating massive Free Cash Flow and buying back tens of billions of its own shares every year. He invested ~$35B. Then in 2024, after Apple\'s P/E tripled past 30x+, he calmly trimmed over half into strength and parked the cash in safe U.S. T-Bills!',
+          lesson: 'Buy unbreakable consumer/ecosystem monopolies when Wall Street temporarily hates them at low P/E — AND have the discipline to harvest profits into T-Bills (SGOV) when valuations stretch sky-high!'
+        },
+        amex: {
+          title: 'American Express (1964) — The "Salad Oil Scandal" (-50% Drop)',
+          tag: 'TEMPORARY CRISIS VS. BROKEN BUSINESS',
+          setup: 'A crooked borrower tricked an AmEx warehouse subsidiary with tanks filled with water instead of salad oil! AmEx faced huge legal bills and the stock plunged -50% as Wall Street screamed bankruptcy.',
+          action: 'Instead of staring at scary headlines, Buffett sat in local Omaha restaurants and watched the cash register: every single customer was STILL paying with American Express cards and traveler\'s checks! The brand moat was 100% intact. He put 40% of his partnership into AmEx, tripled his money in 2 years, and Berkshire STILL holds it 60+ years later.',
+          lesson: 'When a great company gets hit by a scandal or shock, ask ONE question: are real customers leaving forever, or is this a temporary fixable headline? Wait for dust to settle, verify real demand, and never confuse temporary fear with a dead business.'
+        },
+        coke: {
+          title: 'Coca-Cola (1988) — Buying Right After the 1987 Market Crash',
+          tag: 'POST-CRASH COMPOUNDING MACHINE',
+          setup: 'In October 1987, the stock market suffered the worst single-day crash in history (-22.6% in one day!). Most investors swore off stocks in terror.',
+          action: 'While fear lingered in 1988, Buffett quietly invested $1.3 Billion into Coca-Cola — a debt-light global brand selling billions of drinks every single day. He NEVER sold a share. Today, Coca-Cola pays Berkshire over $750 Million EVERY YEAR in dividends alone — over 55% of his original purchase price back in cash every single year!',
+          lesson: 'You don\'t need 50 lucky trades to build wealth. Buying a few wide-moat cash machines AFTER a scary correction/crash and letting them compound for years beats frantic trading every single time.'
+        },
+        bac: {
+          title: 'Bank of America (2011) — Why Keeping a Cash Shield Prints Money',
+          tag: 'POWER OF THE BARBELL CASH WAR CHEST',
+          setup: 'In August 2011, panic over European debt and lawsuits crushed Bank of America stock by more than -50%. Most investors were already 100% invested and frozen in losses.',
+          action: 'Because Buffett ALWAYS keeps a giant pile of safe cash/T-Bills untouched during sunny times, he called BAC\'s CEO while taking a bath and offered $5 Billion in exchange for 6% annual preferred dividends PLUS warrants to buy 700 million shares at $7.14. That single panicked-market deal turned into $30 Billion+!',
+          lesson: 'Your 15%–25% SGOV / Cash Shield isn\'t "wasted money" — it is the weapon that lets you buy generational bargains when everyone else is out of cash!'
+        },
+        mistakes: {
+          title: 'Airlines (2020) & IBM (2011–2018) — Buffett\'s Honest Mistakes',
+          tag: 'CUT BROKEN THESES WITHOUT EGO',
+          setup: 'Buffett is brutally honest about his own errors. He bought IBM thinking its legacy contracts were a moat (while AWS/Azure cloud ate its lunch), and he bought 4 major U.S. airlines right before COVID lockdowns froze global travel and exploded airline debt.',
+          action: 'Instead of stubbornly praying for breakeven for 10 years, Buffett looked at the fresh math, admitted "I was wrong — the business reality changed," took the loss cleanly, and redeployed the cash into far stronger compounders like Apple.',
+          lesson: 'Even the greatest investor in history gets some picks wrong. Never let ego or "waiting to break even" trap your money in a company whose moat broke or whose debt/dilution spiraled out of control!'
+        }
+      };
+
+      const bBtns = Array.from(document.querySelectorAll('.buffett-btn'));
+      const bBox = document.getElementById('buffett-story-box');
+      function renderBuffettStory(key) {
+        const s = buffettStories[key];
+        bBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.story === key)));
+        bBox.innerHTML = `
+          <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-base font-bold text-[var(--foreground)]">${s.title}</div>
+              <span class="badge-pill tint-warning text-[var(--warning)]">${s.tag}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-bold uppercase text-[var(--error)]">1. The Situation &amp; Fear</div>
+                <p class="text-[var(--foreground)] leading-relaxed">${s.setup}</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-bold uppercase text-[var(--primary)]">2. What Buffett Actually Did</div>
+                <p class="text-[var(--foreground)] leading-relaxed">${s.action}</p>
+              </div>
+              <div class="p-3.5 rounded-lg tint-success border space-y-1">
+                <div class="font-bold uppercase text-[var(--success)]">3. Your Takeaway Lesson</div>
+                <p class="text-[var(--foreground)] font-medium leading-relaxed">${s.lesson}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      bBtns.forEach(btn => btn.addEventListener('click', () => renderBuffettStory(btn.dataset.story)));
+      renderBuffettStory('apple');
+    })();
+  </script>
+</body>
+</html>

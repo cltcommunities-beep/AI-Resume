@@ -9,42 +9,42 @@ This institutional quantitative rule permanently governs the risk monitoring, ti
 
 ---
 
-## 🏛️ 1. The 3-Tier Quantitative Allocation Architecture
+## 🏛️ 1. The 3-Tier Quantitative Allocation Architecture (Dynamic Holdings)
 
-The portfolio capital structure is strictly anchored to three distinct risk tiers:
+The portfolio capital structure is strictly anchored to three distinct risk tiers. Classify actual holdings dynamically from live Robinhood MCP `get_equity_positions` (never rely on static ticker lists):
 
-| Tier | Target Allocation | Permitted Assets & Constituents | Core Objective |
+| Tier | Target Allocation | Permitted Asset Criteria | Core Objective |
 | :--- | :--- | :--- | :--- |
-| **Tier 1: Elite Cash-Flow Compounders** | **35.0%** | `GOOG`, `AAPL`, `NVDA` | Unassailable economic moats, pristine balance sheets, and immense Free Cash Flow generation. |
-| **Tier 2: Mid-Level Non-Tech Stocks** | **50.0%** | Strict Non-Tech: Financials (`SOFI`), Industrials/Infrastructure, Healthcare, Energy, and Physical Gold (`IAU`) | Cross-sector macro stability, defensive cash flow, and zero correlation to tech valuation multiples. |
-| **Tier 3: Emerging Long-Term Growth** | **15.0%** | Disruptive innovators: `NBIS`, `SPCX`, `SMCI` | High-beta compounding engines with secular TAM tailwinds and pre-funded customer contracts. |
+| **Tier 1: Elite Cash-Flow Compounders** | **35.0%** | Debt-free / wide-moat mega-cap monopolies with `FCF Margin >= 20%` | Unassailable economic moats, pristine balance sheets, and immense Free Cash Flow generation. |
+| **Tier 2: Mid-Level Non-Tech & Defensive** | **50.0%** | Strict Non-Tech: Financials, Industrials/Infrastructure, Healthcare, Energy, Cash Sweep/`SGOV`, and Physical Gold (`IAU`/`GLD`) | Cross-sector macro stability, defensive cash flow, and lower correlation to tech valuation multiples. |
+| **Tier 3: Emerging Long-Term Growth** | **15.0%** | High-velocity growth innovators passing 4/4 Solvency & Dilution checks | High-beta compounding engines with secular TAM tailwinds and pre-funded customer contracts. |
 
 ---
 
 ## 🔬 2. The 5 Hard Analytical Filters (Applied to Every Stock Request)
 
 1. **Filter 1: The 15% Single-Stock Concentration Alert:**
-   - Compute `Concentration = Position Market Value / Total Portfolio Value`.
+   - Compute `Concentration = Position Market Value / Total Portfolio Value` from live Robinhood MCP positions.
    - If ANY individual company exceeds **15.0%**, immediately flag it for mandatory partial liquidation down to **10.0%**.
    - Liquidated capital is systematically recycled back into the underfunded portfolio tiers.
 
 2. **Filter 2: Elite Tier Free Cash Flow Margin Floor (<20% Review):**
-   - For all Tier 1 constituents (`GOOG`, `AAPL`, `NVDA`), verify:
+   - For all Tier 1 holdings, verify live:
      `FCF Margin = (Operating Cash Flow - CapEx) / Revenue >= 20.0%`.
    - If FCF Margin drops below **20.0%**, trigger an immediate structural review to determine whether margin compression is temporary or structural.
 
 3. **Filter 3: Forward PEG Ratio Overvaluation Guardrail (>1.5x Ceiling):**
-   - For all high-growth components, calculate:
+   - For all high-growth components, calculate live:
      `Forward PEG = Forward P/E / Projected Annual EPS Growth Rate`.
-   - Flag any asset trading at `PEG > 1.5x` as structurally overvalued. Require a minimum pullback to PEG <= 1.5x before authorizing new capital entries.
+   - Flag any asset trading at `PEG > 1.5x` as structurally overvalued. Require a minimum pullback to `PEG <= 1.5x` before authorizing new capital entries.
 
-4. **Filter 4: Systemic Hyperscaler CapEx Guidance Scan & Downstream NVDA Sensitivity:**
-   - Continuously monitor quarterly CapEx guidance across mega-cap buyers: Alphabet (`GOOG`), Microsoft (`MSFT`), and Meta (`META`).
-   - If two or more hyperscalers announce a permanent deceleration or freeze in data-center CapEx, model downstream cyclical revenue risk to `NVDA` and issue a prompt to tighten stop-losses or trim exposure.
+4. **Filter 4: Systemic Hyperscaler CapEx Guidance Scan & Downstream Chip Sensitivity:**
+   - Continuously monitor quarterly CapEx guidance across the top cloud hyperscalers via live earnings transcripts.
+   - If two or more hyperscalers announce a permanent deceleration or freeze in data-center CapEx, model downstream cyclical revenue risk to semiconductor holdings and tighten stop-losses or trim exposure.
 
 5. **Filter 5: Mid-Level Tier Cross-Sector Diversification (Strict Non-Tech Constraint):**
-   - The 50% Mid-Level tier must contain **ZERO technology stocks**.
-   - Enforce strict cross-sector diversification across Consumer, Financials, Healthcare, Industrials, Utilities, and Commodities/Gold (`IAU`).
+   - The 50% Mid-Level tier must contain **ZERO pure-tech stocks**.
+   - Enforce strict cross-sector diversification across Consumer, Financials, Healthcare, Industrials, Utilities, Short T-Bills (`SGOV`), and Gold (`IAU`/`GLD`).
 
 ---
 
