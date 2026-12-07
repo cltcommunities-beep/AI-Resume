@@ -20,7 +20,7 @@ Every data adapter, coordinator, chart renderer, and rule file MUST enforce all 
 * **Never** fall back to `results[0]` or `books[0]` when `results[0]["symbol"] != target_symbol` — silent index-0 fallbacks are the `#1` cause of cross-stock price, fundamental, and Level-2 order-book leakage.
 
 ### Layer 2: Dynamic Ticker-Only Annotations (Zero Reference-Screenshot or Template Copy/Paste)
-* Never copy HTML files, JS arrays, prose descriptions, CEO names, or event boxes from a prior ticker's chart or reference screenshot (`"Anthropic IPO"`, `"June 9 Spcx IPO"`, `"Bloom Energy"`, `"Nebius"`).
+* Never copy HTML files, JS arrays, prose descriptions, CEO names, or event boxes from a prior ticker's chart or reference screenshot (e.g., `[PRIOR_COMPANY]`, `[PRIOR_IPO_EVENT]`, `[PRIOR_DATE_LABEL]`).
 * Every chart's rays, channels, support floors (`S1/S2/S3`), ask walls, and blue catalyst boxes must be computed dynamically from the target symbol's own verified OHLCV, L2, and `get_earnings_results` data.
 
 ### Layer 3: Account Privacy & Credential Shield (`••••3782` / `••••6246`)

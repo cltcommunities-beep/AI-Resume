@@ -32,7 +32,7 @@ Whenever the user or assistant initiates any of the following 4 actions, a live 
 
 ## 🛡️ 2. The 4 Rules of Broker Verification
 
-1. **The 'Zero Guessing' Law:** If the user asks *"check my NVDA order"*, *"what is OKLO at?"*, or *"how much cash do I have?"*, the assistant must NEVER answer from previous messages. A live tool call must be executed immediately in that exact turn.
+1. **The 'Zero Guessing' Law:** If the user asks *"check my `[TICKER]` order"*, *"what is `[TICKER]` at?"*, or *"how much cash do I have?"*, the assistant must NEVER answer from previous messages. A live tool call must be executed immediately in that exact turn.
 2. **Order Execution Validation:** Never assume an order has or has not filled based on price alone. Verify the order's exact state (`state: "filled"` vs `state: "confirmed"`) from `get_equity_orders`.
 3. **Transparent Live Timestamps:** When presenting prices or order statuses, state the real-time execution timestamp from the venue/broker (e.g. `Filled @ 9:29:58 AM EDT via Robinhood API`).
 4. **Account Privacy Standard:** Always pass the unmasked account number `868333782` to Robinhood MCP tools, but display it masked as `••••3782` in all user-facing markdown responses.
