@@ -9,16 +9,16 @@ This reference preserves the complete verbatim specification from `mandatory_pre
 Before writing any chart HTML, execute ALL live data fetches (zero static memory):
 
 1. **Real-Time Tape, Safe-Haven Weather & Index Divergence (`get_equity_quotes`):**
-   * Fetch `[TICKER]`, `SPY`, `QQQ`, `IWM`, `XLK`, `XLP`, `WMT`, `IAU`, `TLT`, `SHY`, `SGOV`, `HYG`.
-   * Record live price (`Regular` / `Pre-Market` / `After-Hours`), `Bid / Ask`, official prior-session close, `>= 1.5%` relative index divergence check, **Beginner Weather Light (`💻 Tech XLK` vs `🛒 Groceries XLP/WMT` vs `🏦 Piggy Bank TLT/SHY/SGOV`)**, and **Credit Spread (`HYG` vs `TLT`)**.
-2. **Intraday Live Bars for `● Today (5m)` & `2D` Tabs (`get_equity_historicals`):**
+   * Fetch `[TICKER]`, `SPY`, `QQQ`, `IWM`, `XLK`, `XLP`, `IAU`, `TLT`, `SHY`, `SGOV`, `HYG`.
+   * Record live price (`Regular` / `Pre-Market` / `After-Hours`), `Bid / Ask`, official prior-session close, `>= 1.5%` relative index divergence check, **Beginner Weather Light (`💻 Tech XLK` vs `🛒 Groceries XLP` vs `🏦 Piggy Bank TLT/SHY/SGOV`)**, and **Credit Spread (`HYG` vs `TLT`)**.
+2. **Intraday Live Bars for `TODAY (5m)` Cockpit Tab & Intraday Context (`get_equity_historicals`):**
    * **Today (`24/5` 1-Minute -> Aggregated 5-Minute):** Call `interval: "minute"`, `bounds: "24_5"`, `start_time: "<TODAY>T00:00:00-05:00"`. Aggregate non-interpolated bars into **5-minute candlesticks** with session flags (`OVN`, `PRE`, `RTH`, `AH`) and compute **exact session-reset cumulative Intraday VWAP** for every bar.
-   * **2-Day Context (`Prior Day + Today`):** Call `interval: "5minute"`, `bounds: "extended"`, starting at prior trading day `09:30 AM ET`. Aggregate to **10-minute candlesticks** (`~70–85` bars) with day-reset VWAP.
-3. **12-Month Daily & 52-Week Weekly History (`get_equity_historicals` + `get_equity_fundamentals` + `get_equity_technical_indicators`):**
-   * **Daily (`interval: "day"`, `>= 15 months` warm-up):** Compute `20-SMA`, `50-SMA`, `200-SMA`, `14-Day RSI`, and **Classic Pivot Points (`Pivot / S1–S3 / R1–R3`)**; append today's live `*` candle; display the cleanest **`45–46` recent daily bars** in `1D Daily`.
-   * **Weekly (`interval: "week"`, `>= 2 years` warm-up):** Compute Weekly `20-SMA` & `50-SMA`; display **`52` weekly bars** (including live `*` week) in `1W Weekly`.
+   * **Extended 2-Day Context Array (`TWO_DAY_BARS` for under-the-hood continuity):** Call `interval: "5minute"`, `bounds: "extended"`, starting at prior trading day `09:30 AM ET`.
+3. **12-Month Daily & 52-Week Weekly History (`1M / 3M / 6M` Cockpit Tabs + Indicator Warm-Up):**
+   * **Daily (`interval: "day"`, `>= 15 months` warm-up):** Compute `20-SMA`, `50-SMA`, `200-SMA`, `14-Day RSI`, and **Classic Pivot Points (`Pivot / S1–S3 / R1–R3`)**; append today's live `*` candle; slice cleanly into the **`1M (~22d)`**, **`3M (~63d)`**, and **`6M (126d)`** Cockpit views while keeping full 252-day history in `DAILY_BARS` for `200-SMA` & `12M` gaps.
+   * **Weekly (`interval: "week"`, `>= 2 years` warm-up):** Compute Weekly `20-SMA` & `50-SMA` in `WEEKLY_BARS` for multi-timeframe trend & 70-pattern confirmation.
    * **Programmatic 12M Open-Gap Audit:** Scan all ~252 daily bars to list every unfilled **Lower Open Gap** (downside magnet) and **Upper Open Gap** (resistance/pull target).
-   * **Fundamentals & Solvency (`get_equity_fundamentals` + `get_financials`):** Extract `52W High/Low + Dates`, trailing/forward `P/E`, **Wall St Market Stock Value (`Market Cap / Shares Outstanding`)** (plus **Diluted Fair Value** if share count expanded `> 3%`), latest quarter **Cash, Gross Debt, Net Debt, OCF, FCF, and Buybacks vs. Dilution**.
+   * **Fundamentals & Business Health X-Ray (`get_equity_fundamentals` + `get_financials` + live SEC check):** Extract `52W High/Low + Dates`, **`P/S`** (trailing & run-rate), trailing/forward **`P/E`**, **`PEG`**, **Wall St Market Stock Value (`Market Cap / Shares Outstanding`, plus Diluted Fair Value if share count expanded `> 3%`)**, latest quarter **Operating Profit vs. Net Income**, **Net Interest Expense & Interest Coverage (`Operating Profit / Interest`)**, **Cash vs. Gross Debt**, **OCF / FCF**, and **Dilution vs. Buybacks**.
 4. **Live Volatility, L2 Depth & Multi-Horizon Options Chain (`0DTE` + `1M / 4M / 7M / 14M`):**
    * `get_index_quotes` (`VIX`, `SPX`, `NDX`, plus Brent `e316e480-6263-4c8c-8687-114fd4381b49` & Gold `aee755c2-b2b2-4a9b-984f-e66d383b9980`).
    * `preview_scan` (`ivRank`, `frontIV`, `backIV`, `optionsPutDayVolume`, `optionsCallDayVolume`, `Put/Call OI`).
@@ -69,12 +69,20 @@ Before writing any chart HTML, execute ALL live data fetches (zero static memory
 
 | Layer | Name | Required Elements |
 | :---: | :--- | :--- |
-| **1** | **🌦️ Market Weather FIRST** | `SPY`/`QQQ`/`VIX`, Beginner Weather Light (`XLK` vs `XLP`/`WMT` vs `TLT`/`SGOV`), 1947 Regime, Seesaw, Macro Calendar Gate, Seasonal Window. |
-| **2** | **📰 Live News & 3-Link Ecosystem** | 3 orthogonal web searches, `>= 1.5%` Divergence Siren, Suppliers -> Customers -> Competitors. |
-| **3** | **💎 Company Health & True Value** | Always-Visible Cyan Mkt Value (`Cap / Shares`), Cash vs. Debt, FCF, Dilution vs. Buybacks, Analyst Targets. |
-| **4** | **📈 4-TF Technicals & 12M Map** | `Today`, `2D`, `1D` (`252d` `200-SMA` + `12M` Gaps), `1W`, RSI, 4 Structural Zones (`Floor -> Pivot -> Vacuum -> Neckline`). |
-| **5** | **🧱 Live Order Flow & Options Odds** | 6-Zone L2 + Pill-Hover Callouts, 5 Options Horizons (`0D/1M/4M/7M/14M`), Always-On Purple Target (`★`). |
+| **1** | **🌦️ Market Weather FIRST** | `SPY`/`QQQ`/`VIX`, Beginner Weather Light (`XLK` vs `XLP` vs `TLT`/`SGOV`), 1947 Regime, Seesaw, Macro Calendar Gate, Seasonal Window. |
+| **2** | **📰 Live News, HQ-Country Geopolitics & 3-Link Ecosystem** | 3 orthogonal web searches, `>= 1.5%` Divergence Siren, **HQ-Country & Manufacturing-Region Geopolitical News Check** (auto-check breaking news in the company's HQ/supply-chain region — e.g. Israel, Taiwan, South Korea, EU, Middle East, US tariffs — even if the ticker isn't named, tagging chart impact as `🟢 Tailwind / 🟡 Volatility / 🔴 Headwind` in Row 2 Catalyst Pill & View C), plus Suppliers -> Customers -> Competitors (verify global leaders + US ADRs live). |
+| **3** | **💎 Company Health X-Ray** | Wall St Market Value (`Cap / Shares`), **`P/S`, `P/E`, `PEG`**, **Operating Profit vs. Net Income**, **Interest Coverage (`Op Profit / Interest`)**, Cash vs. Debt, FCF, Dilution vs. Buybacks, Analyst Targets — each paired with a 1-line plain-English health verdict. |
+| **4** | **📈 4-TF Technicals & 12M Map** | Clean 4-Tab Cockpit (`TODAY (5m)`, `1M`, `3M`, `6M`) backed by full `252d` `200-SMA`, `52W` weekly trend, `12M` Gaps, RSI, and 4 Structural Zones (`Floor -> Pivot -> Vacuum -> Neckline`). |
+| **5** | **🧱 Live Order Flow & Options Odds** | 6-Zone L2 + Plain-English Pill-Hover Action Callouts, 5 Options Horizons (`0D/1M/4M/7M/14M`), Always-On Purple Target (`★`). |
 | **6** | **💼 Your Account `••••3782` Reality** | Shares held, avg cost, buying power, open orders, Split Fair Decision (`Existing Shares` vs. `New Cash`). |
 | **7** | **📅 Corporate Events & Catalyst Calendar** | Earnings dates, regulatory/FDA/NRC, launches, Form 4, S-3/ATM offerings, lockups, announcements. |
 | **8** | **🛡️ Risk Management & Trade Validation** | Entry Price (or `$0.00` Freeze Trigger), Stop Loss, `T1/T2/T3`, `R:R`, Sizing (`$` & `%`), Max `$` Loss, Invalidation Rule. |
-| **9** | **🏭 Sector & Competitor Intelligence** | 3–5 peers: YoY Rev Growth, Net/Op/FCF Margin, Valuation (`P/E`/`P/S`), Moat/Share, Relative Performance. |
+| **9** | **🏭 Sector & Competitor Intelligence** | 3–5 peers (discovered live including US ADRs): YoY Rev Growth, Net/Op/FCF Margin, Valuation (`P/E`/`P/S`), Interest Coverage, Moat/Share, Relative Performance. |
+
+---
+
+## 🎨 Master Visual Clarity & 30-Second Understandability Checklist
+1. **5-Second Glance Test:** Candles, live price, `S1/S2/S3` floors, `R1/R2` ask wall, and Purple Target (`★`) read instantly without visual clutter.
+2. **Plain-English Dual Labels:** Every indicator (`L2`, `RVOL`, `VWAP`, `P/S`, `P/E`, `PEG`, `Interest Coverage`, `R:R`) explains what the number *means* in everyday words on hover or inside View C.
+3. **Consistent Color Language:** Green = Support/Buyers/Safe · Red = Resistance/Sellers/Danger · Purple = Target (`★`) · Gold/Amber = Pivot/Caution.
+4. **3-Audience Flow:** `View A` (Pro interactive canvas) -> `View B` (Beginner 4-step visual graph) -> `View C` (Plain-English story + Business Health X-Ray + `🧸 30-Second Kid Summary`).

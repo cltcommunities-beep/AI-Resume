@@ -65,11 +65,11 @@ Falling sales and starts with mortgage rates above `6.5%` = rate-sensitive secto
 
 ## 🖥️ 5. Mandatory Chart Integration (`<agent-embed>`)
 
-1. **Row 0 Next-Event Pill (always visible):** `NEXT EVENT: [Event] [Day Date Time ET] (T-minus) · GATE: 🟢/🟡/🟠/🔴 [State]` plus a second compact pill for the next Tier 1 if the nearest event is Tier 2/3. Never hidden at any width.
-2. **Canvas Event Markers (View A):** Thin dashed vertical markers with short labels (`CPI`, `FOMC`, `NFP`, `PCE`, `OpEx`) for events inside the visible window; for `1D`/`1W` timeframes also project the next 14 days into the forecast zone. Labels must not overlap candles or price pills (collision-avoid, `>= 12px` text).
+1. **Row 2 Catalyst Predictor Pill (inside `#ctrlStrip` — ZERO Row 0 bloat):** Show `NEXT EVENT: [Event] [Day Date Time ET] (T-minus) · GATE: 🟢/🟡/🟠/🔴 [State]` cleanly inside the compact Row 2 Catalyst Predictor strip (never create a bloated Row 0 banner!).
+2. **Canvas Event Markers (View A):** Thin dashed vertical markers with short labels (`CPI`, `FOMC`, `NFP`, `PCE`, `OpEx`) for events inside the visible window; on `1M`/`3M`/`6M` timeframes also project the next 14 days into the forecast zone. Labels must not overlap candles or price pills (collision-avoid, `>= 12px` text).
 3. **Forecast Zone Awareness:** The purple target line and 0DTE-to-14M cones must note which scheduled Tier 1 events fall before the target date (so the odds reflect event risk).
 4. **7-Signal HUD Linkage:** Signal #5 (`72h Binary Catalyst`) turns `🔴 +1 Red` on any Tier 1 inside 72h (not just earnings/FOMC); a hot/weak print inside the last 14 days also flags Signal #1.
-5. **View B / View C (Step 4 explanation):** The "what could change this" step lists the next two scheduled events and the if/then action for each.
+5. **View B / View C (Step 4 explanation):** The "what could change this" step lists the next two scheduled events and the plain-English if/then action for each.
 6. **Data honesty:** If a date or consensus could not be verified, show `unverified` on the pill instead of guessing.
 
 ---

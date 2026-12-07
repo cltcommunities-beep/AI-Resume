@@ -60,9 +60,9 @@ ALLOWED_MODEL_DOLLARS = {
 ALLOWED_BENCHMARK_ETFS = {
     "SPY", "QQQ", "IWM", "DIA", "RSP", "EFA", "EEM", "XLK", "XLP", "XLV",
     "XLU", "XLE", "XLF", "XLI", "XLY", "XLC", "XLB", "XLRE", "TLT", "SHY",
-    "SGOV", "SHV", "HYG", "LQD", "GLD", "IAU", "SLV", "USO", "UNG", "SMH",
-    "SOXX", "VOO", "VTI", "VIX", "VVIX", "SPX", "NDX", "DXY", "USD", "JPY",
-    "KRW",
+    "SGOV", "SHV", "HYG", "JNK", "LQD", "GLD", "IAU", "SLV", "USO", "UNG",
+    "UUP", "VUG", "VTV", "SMH", "SOXX", "VOO", "VTI", "VIX", "VVIX", "SPX",
+    "NDX", "DXY", "USD", "JPY", "KRW",
 }
 
 NON_STOCK_UPPER = {
@@ -78,7 +78,8 @@ NON_STOCK_UPPER = {
     "OPEX", "DCF", "L2", "S1", "S2", "S3", "R1", "R2", "R3", "MFA", "MVVMC",
     "MVVM", "SOP", "PDF", "PNG", "SVG", "CLI", "IDE", "SDK", "HTTP", "URL",
     "ATH", "QTY", "LIVE", "TICKER", "PRICE", "LIMIT", "STOP", "SELLS", "BUYS",
-    "TODAY", "POC", "VAH", "VAL",
+    "TODAY", "POC", "VAH", "VAL", "SPOT", "PIVOT", "OVN", "PRE", "RTH", "AH",
+    "BAN", "WIN", "EARN",
 }
 
 PRICE_PAT = re.compile(r"\$[0-9][0-9,\.]*(?:[BMKT]\b|\b)")
@@ -218,17 +219,23 @@ def main() -> int:
     if uncovered:
         failures.append(f"Rules not routed to Tier 0 or Tasks 1-6 ({len(uncovered)}): {uncovered}")
 
-    # Gate 6: Universal Static-Data Guard across ALL 89 files (AGENTS.md + every .agents/rules/*.md)
+    # Gate 6: Universal Static-Data Guard across ALL rules + ALL skill markdown files
     static_violations: list[str] = []
+    skill_md_files = sorted(glob.glob(os.path.join(SKILLS_DIR, "**", "*.md"), recursive=True))
     with open(AGENTS_MD, "r", encoding="utf-8") as f:
         static_violations.extend(check_static_data("AGENTS.md", f.read()))
     for path in rule_files:
         name = os.path.basename(path)
         with open(path, "r", encoding="utf-8") as f:
             static_violations.extend(check_static_data(name, f.read()))
+    for path in skill_md_files:
+        rel = os.path.relpath(path, SKILLS_DIR)
+        with open(path, "r", encoding="utf-8") as f:
+            static_violations.extend(check_static_data(f"skills/{rel}", f.read()))
     if static_violations:
         failures.extend(f"Static data violation — {v}" for v in static_violations)
 
+    total_guarded = len(rule_files) + len(skill_md_files) + 1
     print("=== TASK-WISE RULES & SKILLS VERIFICATION GATE ===")
     print(f"  AGENTS.md size          : {agents_bytes:,} B (~{agents_bytes // 4:,} tok) [cap {MAX_FILE_BYTES:,} B]")
     print(f"  always_on rules ({len(always_on_files)})    : {always_on_bytes:,} B (~{always_on_bytes // 4:,} tok)")
@@ -240,7 +247,7 @@ def main() -> int:
     print(f"  Missing frontmatter     : {len(missing_fm)}")
     print(f"  Empty descriptions      : {len(empty_desc)}")
     print(f"  Task skills verified    : {len(EXPECTED_SKILLS)}")
-    print(f"  Static-data guard ({len(rule_files) + 1} files): {len(static_violations)} violations")
+    print(f"  Static-data guard ({total_guarded} files): {len(static_violations)} violations")
 
     if failures:
         print("\n❌ VERIFICATION FAILED:")

@@ -3,8 +3,8 @@ name: stock-chart-builder
 description: >-
   Builds, validates, and embeds interactive 9-Layer Stock/ETF charts, 5-Layer
   Broad Market charts (SPY/QQQ), and on-demand Balance Sheet Column charts. Use
-  whenever the user asks for a chart (e.g., "NBIS chart", "BE chart", "market
-  chart", "balance sheet chart") or when auditing technical zones and L2 walls.
+  whenever the user asks for a chart (e.g., "[TICKER] chart", "market chart",
+  "balance sheet chart") or when auditing technical zones and L2 walls.
 ---
 
 # 📊 Task 1 Skill: Stock & Market Chart Builder (MVVMC ViewModel)
@@ -33,15 +33,15 @@ Follow this modular workflow strictly whenever generating or updating any chart 
 
 1. **Plan First (Rules 3 & 4):** Write/update a concise `<ticker>_chart_plan.md` artifact showing the MVVMC data-to-view flow before coding HTML.
 2. **Ingest Live Data (`100%` Fresh — Zero Legacy Copying):**
-   * Robinhood MCP: `get_equity_quotes` (`[TICKER]`, `SPY`, `QQQ`, `IWM`, `XLK`, `XLP`, `WMT`, `SGOV`, `SHY`, `TLT`, `HYG`, `IAU`, peers), `get_index_quotes` (`VIX`, `SPX`, `NDX`, Brent, Gold), `get_equity_historicals` (`minute/24_5`, `5minute/extended`, `day/year+`, `week/2y+`), `get_equity_fundamentals`, `get_financials`, `get_equity_price_book`, `get_option_chains` + `get_option_quotes` (`0D/1M/4M/7M/14M`), `get_earnings_calendar`, `get_earnings_results`, `get_equity_analyst_ratings`, plus `get_portfolio`/`get_equity_positions`/`get_equity_orders` (`868333782` masked as `••••3782`).
-   * **3 Orthogonal `search_web` Queries:** (a) Same-day Macro + Upcoming 14-day Calendar/FedWatch/10Y, (b) Unfiltered Wire Breaking News, (c) Adversarial/Regulatory/Balance-Sheet Sweep.
-3. **Compile & Isolate Ticker Data (Streamlined 4-Row Canvas Architecture):**
+   * Robinhood MCP: `get_equity_quotes` (`[TICKER]`, `SPY`, `QQQ`, `IWM`, `XLK`, `XLP`, `SGOV`, `SHY`, `TLT`, `HYG`, `IAU`, live sector peers including US-listed foreign ADRs), `get_index_quotes` (`VIX`, `SPX`, `NDX`, Brent, Gold), `get_equity_historicals` (`minute/24_5`, `5minute/extended`, `day/year+`, `week/2y+`), `get_equity_fundamentals`, `get_financials`, `get_equity_price_book`, `get_option_chains` + `get_option_quotes` (`0D/1M/4M/7M/14M`), `get_earnings_calendar`, `get_earnings_results`, `get_equity_analyst_ratings`, plus `get_portfolio`/`get_equity_positions`/`get_equity_orders` (`868333782` masked as `••••3782`).
+   * **3 Orthogonal `search_web` Queries:** (a) Same-day Macro + Upcoming 14-day Calendar/FedWatch/10Y + **HQ-Country / Manufacturing-Region Geopolitical News** (tagging direct chart impact `🟢 Tailwind / 🟡 Volatility / 🔴 Headwind` even when the ticker is not named in headlines), (b) Unfiltered Wire Breaking News, (c) Adversarial/Regulatory/Balance-Sheet Sweep (`P/S`, `P/E`, `PEG`, Operating Profit vs. Net Income, Net Interest Expense & Interest Coverage, Dilution vs. Buybacks).
+3. **Compile & Isolate Ticker Data (Streamlined 4-Row Cockpit + Master Visual Clarity):**
    * Store raw bars and computed levels (`SPOT`, `PREV_CLOSE`, `MKT_VAL`, `VWAP`, `PIVOT`, `SMA20/50/200`, `12M Gaps`, `HORIZONS`) in `<artifactDir>/scratch/<ticker>_bars_bundle.json`.
-   * **Eliminated Bloat Standard:** Zero Row 0 Red Alert/Weather/Inflation banners, zero Row 1B Market Value banners, zero Row 2B Target Sliders/Preset buttons, and zero hardcoded prices in checkbox labels. All macro weather, calendar gates, and valuation multiples belong exclusively in the written text report, keeping the chart canvas clean, fast, and 100% focused on candlesticks, L2 order books, and interactive pill hovers.
-   * Format strictly into 4 rows:
-     * **Row 1:** Header & Horizon Bar (Ticker/Company pill, 4 Timeframe buttons, Live Price badge, View A/B/C tabs, Theme toggle).
-     * **Row 2:** Clean Checkboxes & Coach Strip (Generic layer toggles without hardcoded price stamps, plus interactive coach tip).
-     * **Row 3:** Interactive Views (View A Canvas with direct right-axis pill hover action popups; View B Simple 4-Step Graph; View C 4-Step plain-English card walkthrough).
+   * **Eliminated Bloat Standard:** Zero Row 0 Red Alert/Weather/Inflation banners, zero Row 1B Market Value banners, zero Row 2B Target Sliders/Preset buttons, and zero hardcoded prices in checkbox labels. All macro weather, calendar gates, and full valuation writeups belong in the companion text report, keeping the chart canvas clean, fast, and instantly readable in 5 seconds.
+   * **Master 30-Second Clarity Standard:** Pair every indicator/pill (`L2`, `RVOL`, `VWAP`, `P/S`, `P/E`, `PEG`, `Interest Coverage`, `R:R`) with a 1-line plain-English translation on hover or in View C, keep color semantics strict (Green = Support/Safe, Red = Resistance/Danger, Purple = Target `★`, Gold/Amber = Pivot/Caution), and format strictly into 4 rows:
+     * **Row 1:** Header & Horizon Bar (Ticker/Company pill, 4 Clean Timeframe buttons `TODAY (5m)` / `1M` / `3M` / `6M`, Live Price badge, View A/B/C tabs, Theme toggle).
+     * **Row 2:** Clean Checkboxes, Catalyst Predictor Pill & Synchronized Coach Strip (Generic layer toggles without hardcoded price stamps, plus interactive coach tip).
+     * **Row 3:** Interactive Views (View A Pro Canvas with direct right-axis pill hover action popups; View B Beginner 10-Second 4-Step Graph; View C 4-Step Plain-English Cards + Business Health X-Ray + `🧸 30-Second Kid Summary`).
      * **Row 4:** Account `••••3782` Footer (Masked holdings, cost basis, unrealized P&L, protective note).
    * Write to a fresh anti-cache filename (e.g., `<ticker>_live_9layer_clean_chart.html`) using `write_file` (`UserFacing: true`, `RequestFeedback: false`).
 4. **Fast 1-Command Render + Built-In 4-Gate Verification (`scripts/render_chart_from_steps.py --verify` — PREFERRED):**

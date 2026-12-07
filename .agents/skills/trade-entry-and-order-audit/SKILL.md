@@ -25,7 +25,7 @@ Execute these **4 Sequential Gates** before recommending or placing any buy, sel
 
 ## Gate 2: Upfront Dealbreakers, Past/Future Announcements, Government Impact & Debt/Dilution
 * **Every-Penny Audit Mandate:** Even for `$1` fractional buys, run the **1-Glance 4-Pillar Check** (Past Announcements & Stock Reaction, Future Catalysts, CapEx/Growth Self-Funding vs. Dilution, and Government/Tariff/Regulatory/Fed Impacts).
-* List Upfront "Why NOT to Invest" red flags first, run the **3-Gate Forensic Debt & Dilution Audit** (ATM/S-3 shelves, `>12%` distressed yields, `>15%` interest burden), and audit **3 Ecosystem Links** (Upstream `NVDA`/`TSM` -> Downstream `MSFT`/`META` -> 72h Direct Competitors).
+* List Upfront "Why NOT to Invest" red flags first, run the **3-Gate Forensic Debt & Dilution Audit** (ATM/S-3 shelves, `>12%` distressed yields, `>15%` interest burden, Interest Coverage `< 1.5x`), and audit **3 Ecosystem Links** (Live Upstream Suppliers -> Live Downstream Hyperscalers/Customers -> 72h Direct Competitors including US-listed foreign ADRs).
 * Linked Rules:
   * [mandatory_pre_recommendation_news_and_divergence_audit_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_pre_recommendation_news_and_divergence_audit_rule.md)
   * [mandatory_why_not_to_invest_bullet_points_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_why_not_to_invest_bullet_points_rule.md)
