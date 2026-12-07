@@ -16,11 +16,17 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from trading_chart_engine.annotations import TradingViewAnnotationBuilder
+from trading_chart_engine.business_health import (
+    GOVERNANCE_FREEZE_KEYWORDS,
+    BusinessHealthXRayEngine,
+    extract_symbol_financials,
+)
 from trading_chart_engine.candle_patterns import CandlestickPatternDetector
 from trading_chart_engine.catalyst_predictor import MicroMacroCatalystPredictor
 from trading_chart_engine.chart_index import JsonlChartIndexStore
 from trading_chart_engine.chart_patterns import PriceChartPatternDetector
 from trading_chart_engine.contracts import (
+    BusinessHealthXRayProtocol,
     CandlePatternDetectorProtocol,
     CatalystPredictionProtocol,
     ChartAnnotationBuilderProtocol,
@@ -41,7 +47,7 @@ from trading_chart_engine.contracts import (
     TwelveFactorValidatorProtocol,
 )
 from trading_chart_engine.entry_signal import EntryExitSignalEngine, rvol_direction_fields
-from trading_chart_engine.html_renderer import ReusableHtmlChartRenderer
+from trading_chart_engine.html_renderer import ReusableHtmlChartRenderer, _select_resistance_levels
 from trading_chart_engine.investment_checklist import FiveStageInvestmentChecklistEvaluator
 from trading_chart_engine.market_drop_risk import SevenPillarMarketDropRiskEngine
 from trading_chart_engine.market_validation import TwelveFactorMarketValidator
@@ -264,6 +270,15 @@ def _compute_rvol_info(daily: Any, norm_fund: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_BULLISH_CONTINUATION_FLAG_TERMS: tuple[str, ...] = (
+    "flag",
+    "pennant",
+    "ascending triangle",
+    "flat base",
+    "cup and handle",
+)
+
+
 def _compute_active_neckline(
     spot: float,
     daily: Any,
@@ -274,7 +289,15 @@ def _compute_active_neckline(
     """Identifies the 1 primary active Gold Neckline closest to live price."""
     if spot <= 0:
         return None
+    sma20_v = daily.sma20[-1] if (daily and daily.sma20 and daily.sma20[-1] is not None) else None
+    sma200_v = daily.sma200[-1] if (daily and daily.sma200 and daily.sma200[-1] is not None) else None
+    below_key_sma = bool(
+        (sma20_v is not None and spot < float(sma20_v))
+        or (sma200_v is not None and spot < float(sma200_v))
+    )
+
     # 1. Forming bullish structural Price Chart pattern breakout level right above spot
+    # Guard: Never label a distant 52W peak as a "High and Tight Flag Break" while price is BELOW 20-SMA or 200-SMA!
     for d in report.detections:
         c = d.candidate
         if (
@@ -282,6 +305,9 @@ def _compute_active_neckline(
             and d.resolved_bias.value == "Bullish"
             and c.kind.value == "Price Chart"
         ):
+            name_lo = str(c.name or "").lower()
+            if below_key_sma and any(t in name_lo for t in _BULLISH_CONTINUATION_FLAG_TERMS):
+                continue
             lv = float(c.breakout_level)
             if spot * 1.01 <= lv <= spot * 1.25:
                 return {
@@ -293,13 +319,13 @@ def _compute_active_neckline(
                     "actionHeader": f"🟡 Active Gold Neckline (${lv:.2f} · {c.name})",
                     "actionTake": f"Boss-level breakout ceiling at ${lv:.2f}. Break ABOVE on RVOL >=1.5x confirms bullish rally; rejection below keeps stock range-bound.",
                 }
-    # 2. Recovery base (below 20-SMA): use Volume Profile VAL or recent rebound high as W Breakout Neckline
-    sma20_v = daily.sma20[-1] if (daily and daily.sma20 and daily.sma20[-1] is not None) else None
+    # 2. Recovery base (below 20-SMA or 200-SMA): use Volume Profile VAL, recent rebound high, or 20/200-SMA trend reclaim
     vp = getattr(twelve_factor, "volume_profile", None)
     val_p = float(vp.val) if (vp and getattr(vp, "val", None)) else 0.0
-    if sma20_v and spot < sma20_v:
+    if below_key_sma:
         cand_p = 0.0
         src_note = ""
+        short_tag = "W Breakout"
         if spot * 1.02 <= val_p <= spot * 1.20:
             cand_p = val_p
             src_note = "Volume Value Area Low & rebound neckline"
@@ -308,18 +334,23 @@ def _compute_active_neckline(
             if spot * 1.015 <= rec_hi <= spot * 1.22:
                 cand_p = rec_hi
                 src_note = "recent rebound middle peak"
-        if cand_p <= 0 and spot * 1.015 <= sma20_v <= spot * 1.22:
-            cand_p = sma20_v
+        if cand_p <= 0 and sma200_v is not None and spot * 1.005 <= float(sma200_v) <= spot * 1.22:
+            cand_p = float(sma200_v)
+            src_note = "200-Day SMA major trend reclaim neckline"
+            short_tag = "200-SMA Reclaim"
+        if cand_p <= 0 and sma20_v is not None and spot * 1.005 <= float(sma20_v) <= spot * 1.22:
+            cand_p = float(sma20_v)
             src_note = "20-Day SMA trend reclaim neckline"
+            short_tag = "20-SMA Reclaim"
         if cand_p > 0:
             return {
                 "price": round(cand_p, 2),
-                "kind": "W Breakout Neckline",
-                "short_tag": "W Breakout",
+                "kind": "Trend Reclaim / W Breakout Neckline",
+                "short_tag": short_tag,
                 "pill": f"${cand_p:.2f} NECKLINE",
-                "label": f"NECKLINE ${cand_p:.2f} (Break Above = W GO!)",
-                "actionHeader": f"🟡 Active Gold Neckline (${cand_p:.2f} · W Breakout)",
-                "actionTake": f"Key {src_note} at ${cand_p:.2f}. A strong close ABOVE ${cand_p:.2f} with RVOL >=1.5x confirms the 'W' Double Bottom breakout; rejection below means stay patient.",
+                "label": f"NECKLINE ${cand_p:.2f} (Reclaim Above = GO!)",
+                "actionHeader": f"🟡 Active Gold Neckline (${cand_p:.2f} · {short_tag})",
+                "actionTake": f"Key {src_note} at ${cand_p:.2f}. A strong close ABOVE ${cand_p:.2f} with RVOL >=1.5x confirms recovery breakout; rejection below means stay patient.",
             }
     # 3. Forming bearish pattern breakdown neckline below spot
     for d in report.detections:
@@ -510,6 +541,8 @@ def _compute_risk_reward_box(
     macro_note: str = "",
     rvol_info: dict[str, Any] | None = None,
     rr_disqualified_reason: str = "",
+    market_drop_risk: dict[str, Any] | None = None,
+    macro_gate_state: str = "",
 ) -> dict[str, Any] | None:
     """Computes TradingView-style Long Risk/Reward box AND enforces strict R:R Eligibility Gate.
 
@@ -611,8 +644,16 @@ def _compute_risk_reward_box(
     forensic_blob = f"{macro_note} {fund.get('description', '')} {rr_disqualified_reason}".lower()
     if rr_disqualified_reason:
         ineligible_reasons.append(str(rr_disqualified_reason))
-    elif any(k in forensic_blob for k in ("restatement", "non-reliance", "delist", "bankruptcy", "going concern")):
-        ineligible_reasons.append("Accounting restatement / forensic red flag (overnight gap risk)")
+    elif any(k in forensic_blob for k in GOVERNANCE_FREEZE_KEYWORDS):
+        ineligible_reasons.append("Governance / filing delay / forensic red flag ($0.00 Freeze)")
+
+    drop_risk_pct = _to_f((market_drop_risk or {}).get("drop_risk_pct"), 0.0)
+    if drop_risk_pct >= 55.0:
+        ineligible_reasons.append(f"Market Drop Risk {drop_risk_pct:.0f}% >= 55% ($0.00 Buy Freeze)")
+
+    mg_up = (macro_gate_state or "").strip().upper()
+    if any(k in mg_up for k in ("PRE-EVENT", "DAY-OF", "DAY-1", "FREEZE", "STORM")):
+        ineligible_reasons.append(f"Macro Gate {mg_up} ($0.00 New Buy Freeze)")
 
     eligible = len(ineligible_reasons) == 0
     if not eligible:
@@ -942,6 +983,7 @@ class TradingChartCoordinator:
         options_analyzer: OptionsTelemetryProtocol | None = None,
         surge_confidence_engine: SurgeConfidenceEvaluatorProtocol | None = None,
         market_drop_risk_engine: MarketDropRiskEvaluatorProtocol | None = None,
+        business_health_engine: BusinessHealthXRayProtocol | None = None,
         chart_index_store: ChartIndexStoreProtocol | None = None,
     ) -> None:
         self._data = data_provider or RobinhoodMarketDataAdapter()
@@ -961,6 +1003,7 @@ class TradingChartCoordinator:
         self._options_analyzer = options_analyzer or LiveOptionsTelemetryAnalyzer()
         self._surge_confidence = surge_confidence_engine or ThreeLayerSurgeConfidenceEngine()
         self._market_drop_risk = market_drop_risk_engine or SevenPillarMarketDropRiskEngine()
+        self._business_health = business_health_engine or BusinessHealthXRayEngine()
         self._chart_index = chart_index_store
 
     @property
@@ -1182,6 +1225,23 @@ class TradingChartCoordinator:
             as_of_date=str(as_of)[:10] if as_of else None,
             explicit_markers=payload.get("calendar_markers"),
         )
+        is_mkt_mode = bool(payload.get("is_market", False))
+        is_spy_or_mkt = is_mkt_mode or symbol.upper() == "SPY"
+        macro_gate_state_str = str(payload.get("macro_gate_state", "") or "")
+        market_drop_risk = self._market_drop_risk.evaluate(
+            macro_quotes=payload.get("macro_quotes") or {},
+            vix=payload.get("vix"),
+            ten_year_yield=payload.get("ten_year_yield"),
+            fed_hike_odds_pct=payload.get("fed_hike_odds_pct"),
+            spy_daily=all_series.get(Timeframe.DAILY) if is_spy_or_mkt else payload.get("spy_daily"),
+            spy_rvol_info=rvol_info if is_spy_or_mkt else payload.get("spy_rvol_info"),
+            macro_gate_state=macro_gate_state_str,
+            catalyst_prediction=catalyst_prediction,
+            spy_options_telemetry=options_telemetry if is_spy_or_mkt else payload.get("spy_options_telemetry"),
+            liquidity_drain_active=bool(payload.get("liquidity_drain_active", False)),
+            as_of=as_of,
+        )
+
         big_formula = _compute_big_formula(
             payload,
             all_series.get(Timeframe.DAILY),
@@ -1202,6 +1262,8 @@ class TradingChartCoordinator:
             macro_note=macro_note,
             rvol_info=rvol_info,
             rr_disqualified_reason=str(payload.get("rr_disqualified_reason", "") or ""),
+            market_drop_risk=market_drop_risk,
+            macro_gate_state=macro_gate_state_str,
         )
         now_et_raw = payload.get("now_et")
         now_et = None
@@ -1222,32 +1284,25 @@ class TradingChartCoordinator:
             now_et=now_et,
         )
 
-        # Resolve aligned S1/S2/R1/R2 levels for Surge Confidence (matches View B exactly)
+        # Resolve aligned S1/S2/R1/R2 levels for Surge Confidence via shared institutional helper (matches View A & B 100%)
         sup_map = {s.tier.upper(): float(s.price) for s in support_levels}
         sc_s1 = sup_map.get("S1", round(live_price * 0.96, 2))
         sc_s2 = sup_map.get("S2", round(sc_s1 * 0.95, 2))
-        ask_cands: list[float] = []
-        if effective_l2 and effective_l2.ask_walls:
-            for w in effective_l2.ask_walls:
-                if live_price * 1.005 <= w.price <= live_price * 1.65:
-                    if all(abs(w.price - ep) / max(live_price, 1e-6) >= 0.02 for ep in ask_cands):
-                        ask_cands.append(round(float(w.price), 2))
-                if len(ask_cands) >= 2:
-                    break
-        if not ask_cands:
-            d_ser = all_series.get(Timeframe.DAILY)
-            atr_sc = float(d_ser.latest_atr) if (d_ser and getattr(d_ser, "latest_atr", None)) else max(live_price * 0.03, 0.5)
-            ask_cands = [round(live_price + 2.0 * atr_sc, 2), round(live_price + 4.0 * atr_sc, 2)]
-        ask_cands.sort()
-        sc_r1 = ask_cands[0]
+        sc_res = _select_resistance_levels(
+            live_price,
+            effective_l2,
+            all_series.get(Timeframe.DAILY),
+            all_series.get(Timeframe.WEEKLY),
+            is_market=is_mkt_mode,
+        )
+        sc_r1 = round(float(sc_res[0]["price"]), 2) if sc_res else round(live_price * 1.04, 2)
         sc_neck = float((active_neckline or {}).get("price") or (risk_reward_box or {}).get("target") or 0.0)
-        higher_cands = [p for p in ask_cands if p > sc_r1 * 1.012]
-        if higher_cands:
-            sc_r2 = higher_cands[0]
+        if len(sc_res) >= 2 and float(sc_res[1]["price"]) > sc_r1 * 1.004:
+            sc_r2 = round(float(sc_res[1]["price"]), 2)
         elif sc_neck > sc_r1 * 1.012:
             sc_r2 = round(sc_neck, 2)
         else:
-            sc_r2 = round(sc_r1 * 1.05, 2)
+            sc_r2 = round(sc_r1 * (1.02 if is_mkt_mode else 1.05), 2)
 
         sc_in = dict(payload.get("surge_context") or {})
         if "live_change_pct" not in sc_in and payload.get("change_pct") is not None:
@@ -1280,20 +1335,16 @@ class TradingChartCoordinator:
             as_of=as_of,
         )
 
-        is_mkt_mode = bool(payload.get("is_market", False))
-        is_spy_or_mkt = is_mkt_mode or symbol.upper() == "SPY"
-        market_drop_risk = self._market_drop_risk.evaluate(
-            macro_quotes=payload.get("macro_quotes") or {},
-            vix=payload.get("vix"),
-            ten_year_yield=payload.get("ten_year_yield"),
-            fed_hike_odds_pct=payload.get("fed_hike_odds_pct"),
-            spy_daily=all_series.get(Timeframe.DAILY) if is_spy_or_mkt else payload.get("spy_daily"),
-            spy_rvol_info=rvol_info if is_spy_or_mkt else payload.get("spy_rvol_info"),
-            macro_gate_state=str(payload.get("macro_gate_state", "")),
-            catalyst_prediction=catalyst_prediction,
-            spy_options_telemetry=options_telemetry if is_spy_or_mkt else payload.get("spy_options_telemetry"),
-            liquidity_drain_active=bool(payload.get("liquidity_drain_active", False)),
-            as_of=as_of,
+        symbol_financials = extract_symbol_financials(payload.get("financials"), symbol)
+        business_health = self._business_health.evaluate(
+            symbol=symbol,
+            spot=live_price,
+            fundamentals=norm_fund,
+            financials=symbol_financials,
+            earnings_results=earnings_results,
+            health_context=payload.get("health_context") or {},
+            macro_note=macro_note,
+            is_market=is_mkt_mode,
         )
 
         ctx = {
@@ -1319,6 +1370,8 @@ class TradingChartCoordinator:
             "entry_signal": entry_signal,
             "surge_confidence": surge_confidence,
             "market_drop_risk": market_drop_risk,
+            "business_health": business_health,
+            "macro_gate_state": macro_gate_state_str,
             "default_tf": default_tf,
             "is_market": is_mkt_mode,
             "daily_limit": daily_limit,

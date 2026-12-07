@@ -25,6 +25,7 @@ ALLOWED_STATIC_KEYS: frozenset[str] = frozenset(
         "weekly_history",
         "monthly_history",
         "earnings_results",
+        "financials",
         "analyst_ratings",
         "option_id_meta",
         "spy_daily_history",
@@ -130,6 +131,24 @@ def _validate_and_sanitize_static_data(symbol: str, raw: dict[str, Any]) -> dict
             tagged["symbol"] = sym_up
             clean_er.append(tagged)
         out["earnings_results"] = clean_er
+
+    if "financials" in raw and raw["financials"] is not None:
+        fin_list = raw["financials"]
+        if not isinstance(fin_list, list):
+            raise ValueError("financials must be a list")
+        clean_fin: list[dict[str, Any]] = []
+        for item in fin_list:
+            if not isinstance(item, dict):
+                continue
+            item_sym = str(item.get("symbol", "")).strip().upper()
+            if item_sym and item_sym != sym_up:
+                raise ValueError(
+                    f"Cross-stock financials leak blocked: expected {sym_up}, got {item_sym}"
+                )
+            tagged = dict(item)
+            tagged["symbol"] = sym_up
+            clean_fin.append(tagged)
+        out["financials"] = clean_fin
 
     if "analyst_ratings" in raw and raw["analyst_ratings"] is not None:
         ar = raw["analyst_ratings"]

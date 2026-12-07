@@ -11,6 +11,7 @@ import html as html_lib
 import json
 from typing import Any
 
+from .business_health import GOVERNANCE_FREEZE_KEYWORDS
 from .entry_signal import rvol_direction_fields
 from .support_levels import aggregate_l2_zone_depth
 
@@ -123,44 +124,190 @@ def _fmt_usd_compact(usd: float) -> str:
     return f"${usd:.0f}"
 
 
+def _select_resistance_levels(
+    spot: float,
+    l2_book: L2OrderBookSnapshot | None,
+    daily: TimeframeSeries | None,
+    weekly: TimeframeSeries | None = None,
+    *,
+    is_market: bool = False,
+) -> list[dict[str, Any]]:
+    """Selects up to 2 realistic nearby overhead resistance ceilings (R1, R2) combining:
+    1. Institutional L2 Ask Walls (>= spot * 1.001, filtering out distant tiny retail dust asks)
+    2. Key technical overhead ceilings (20-SMA, 200-SMA, 50-SMA, 20d/60d swing highs)
+    3. ATR fallback when neither L2 nor historical ceilings are available.
+    Returns ascending list of dicts: [{price, shares, notional_usd, label, source}].
+    """
+    if spot <= 0:
+        return []
+    atr = (
+        float(daily.latest_atr)
+        if (daily and getattr(daily, "latest_atr", None))
+        else max(spot * (0.015 if is_market else 0.03), 0.5)
+    )
+    max_ask_px = spot * (1.14 if is_market else 1.30)
+    min_sep_pct = 0.0055 if is_market else 0.015
+
+    # 1. Institutional L2 ask wall candidates (allow immediate walls from +0.1%, reject far dust asks)
+    l2_cands: list[dict[str, Any]] = []
+    if l2_book and l2_book.ask_walls:
+        above_asks = [w for w in l2_book.ask_walls if spot * 1.001 <= w.price <= max_ask_px]
+        max_notional = max((float(w.notional_usd) for w in above_asks), default=0.0)
+        for w in above_asks:
+            # Dust filter: far-away (>+3%) tiny retail asks (<$50k and <8% of top wall, or <100 shares) must not steal R1/R2
+            is_far = w.price > spot * 1.03
+            is_dust = is_far and (
+                (float(w.notional_usd) < max(50_000.0, max_notional * 0.08))
+                or (float(w.shares) < 100.0)
+            )
+            if is_dust:
+                continue
+            l2_cands.append(
+                {
+                    "price": round(float(w.price), 2),
+                    "shares": float(w.shares),
+                    "notional_usd": float(w.notional_usd),
+                    "label": f"L2 Ask Wall ({_fmt_shs_compact(w.shares)} shs)",
+                    "source": "L2",
+                }
+            )
+    # Cluster nearby L2 walls within min_sep_pct keeping the strongest (tie-break: highest price inside tight cluster)
+    l2_cands.sort(key=lambda x: (-x["notional_usd"], -x["price"]))
+    clustered_l2: list[dict[str, Any]] = []
+    for c in l2_cands:
+        if all(abs(c["price"] - ex["price"]) / spot >= min_sep_pct for ex in clustered_l2):
+            clustered_l2.append(c)
+    clustered_l2.sort(key=lambda x: x["price"])
+
+    # 2. Key technical overhead ceilings (20-SMA, 200-SMA, 50-SMA, 20d/60d swing highs)
+    tech_cands: list[dict[str, Any]] = []
+    if daily and daily.bars:
+        sma_defs = [
+            ("20-SMA", daily.sma20[-1] if daily.sma20 else None),
+            ("200-SMA", daily.sma200[-1] if daily.sma200 else None),
+            ("50-SMA", daily.sma50[-1] if daily.sma50 else None),
+        ]
+        for lbl, sv in sma_defs:
+            if sv is not None and spot * 1.003 <= float(sv) <= max_ask_px:
+                tech_cands.append(
+                    {
+                        "price": round(float(sv), 2),
+                        "shares": 0.0,
+                        "notional_usd": 0.0,
+                        "label": f"{lbl} Resistance",
+                        "source": "SMA",
+                    }
+                )
+        for win, lbl in ((20, "20d High"), (60, "60d High")):
+            if len(daily.bars) >= 5:
+                hi = max(float(b.high) for b in daily.bars[-win:])
+                if spot * 1.008 <= hi <= max_ask_px:
+                    tech_cands.append(
+                        {
+                            "price": round(hi, 2),
+                            "shares": 0.0,
+                            "notional_usd": 0.0,
+                            "label": f"{lbl} Ceiling",
+                            "source": "SWING",
+                        }
+                    )
+    elif weekly and weekly.bars:
+        hi_w = max(float(b.high) for b in weekly.bars[-12:])
+        if spot * 1.008 <= hi_w <= max_ask_px:
+            tech_cands.append(
+                {
+                    "price": round(hi_w, 2),
+                    "shares": 0.0,
+                    "notional_usd": 0.0,
+                    "label": "12W High Ceiling",
+                    "source": "SWING",
+                }
+            )
+    # Deduplicate close technical ceilings (preferring SMA over raw swing, then higher-priority 200/50/20-SMA)
+    tech_cands.sort(key=lambda x: (x["price"], 0 if x["source"] == "SMA" else 1))
+
+    # 3. Combine realistically: prioritize nearby L2 walls first, then fill/pair with nearest major SMAs/swings
+    chosen: list[dict[str, Any]] = []
+    # Keep up to 2 real L2 walls if they are well-separated; otherwise take nearest L2 wall + nearest major technical ceiling
+    for c in clustered_l2:
+        if len(chosen) >= 2:
+            break
+        if all(abs(c["price"] - ex["price"]) / spot >= min_sep_pct for ex in chosen):
+            chosen.append(c)
+
+    if len(chosen) < 2:
+        # Prefer SMAs (200-SMA / 50-SMA / 20-SMA) before raw swing highs so R2 lands on institutional moving averages
+        ordered_tech = sorted(
+            tech_cands,
+            key=lambda x: (0 if x["source"] == "SMA" else 1, x["price"]),
+        )
+        for tc in ordered_tech:
+            if len(chosen) >= 2:
+                break
+            if all(abs(tc["price"] - ex["price"]) / spot >= min_sep_pct for ex in chosen):
+                chosen.append(tc)
+
+    if not chosen:
+        chosen = [
+            {"price": round(spot + 2.0 * atr, 2), "shares": 0.0, "notional_usd": 0.0, "label": "+2 ATR Ceiling", "source": "ATR"},
+            {"price": round(spot + 4.0 * atr, 2), "shares": 0.0, "notional_usd": 0.0, "label": "+4 ATR Ceiling", "source": "ATR"},
+        ]
+    elif len(chosen) == 1:
+        r1p = chosen[0]["price"]
+        r2p = round(max(r1p * (1.015 if is_market else 1.04), r1p + 1.5 * atr), 2)
+        chosen.append({"price": r2p, "shares": 0.0, "notional_usd": 0.0, "label": "Next Major Ceiling", "source": "ATR"})
+
+    chosen.sort(key=lambda x: x["price"])
+    return chosen[:2]
+
+
 def _pick_dynamic_levels(
     spot: float,
     l2_book: L2OrderBookSnapshot | None,
     daily: TimeframeSeries | None,
     weekly: TimeframeSeries | None,
     support_levels: tuple[SupportLevelAssessment, ...] = (),
+    is_market: bool = False,
 ) -> tuple[list[dict[str, Any]], float, float, float]:
-    """Builds clean S1/S2/S3 Bid Floors (from 6-Factor Institutional Engine) and top Ask Walls."""
+    """Builds clean S1/S2/S3 Bid Floors (from 6-Factor Institutional Engine) and realistic Ask/Resistance Walls."""
     levels: list[dict[str, Any]] = []
     min_ok = spot * 0.55
-    max_ok = spot * 1.65
-    atr = daily.latest_atr if daily else max(spot * 0.03, 0.5)
 
-    # Select up to 2 distinct Ask Walls above spot: (price, shares, notional_usd)
-    ask_prices: list[tuple[float, float, float]] = []
-    if l2_book and l2_book.ask_walls:
-        for w in l2_book.ask_walls:
-            if spot * 1.005 <= w.price <= max_ok:
-                if all(abs(w.price - ep) / max(spot, 1e-6) >= 0.02 for ep, _, _ in ask_prices):
-                    ask_prices.append((w.price, w.shares, w.notional_usd))
-            if len(ask_prices) >= 2:
-                break
-    if not ask_prices:
-        r1 = round(spot + 2.0 * atr, 2)
-        r2 = round(spot + 4.0 * atr, 2)
-        ask_prices = [(r1, 0.0, 0.0), (r2, 0.0, 0.0)]
+    has_book_depth = bool(
+        l2_book and (l2_book.effective_bid_levels > 0 or l2_book.effective_ask_levels > 0)
+    )
 
-    ask_prices.sort(key=lambda x: -x[0])
-    for idx, (ap, shs, notional) in enumerate(ask_prices):
-        shs_pill = f" {_fmt_shs_compact(shs)}" if shs > 0 else ""
-        not_txt = f" ({int(round(shs)):,} shs · {_fmt_usd_compact(notional)} resting)" if shs > 0 else ""
+    # Select up to 2 realistic nearby Resistance / Ask Walls (R1, R2) via shared institutional helper
+    res_list = _select_resistance_levels(spot, l2_book, daily, weekly, is_market=is_market)
+    tagged_res = [(f"R{i + 1}", rc) for i, rc in enumerate(res_list)]
+    tagged_res.sort(key=lambda x: -float(x[1]["price"]))
+    for idx, (rtier, rc) in enumerate(tagged_res):
+        ap = float(rc["price"])
+        lbl = str(rc.get("label", "Resistance"))
+        zone_a = aggregate_l2_zone_depth(l2_book, ap, side="ask", band_pct=0.01) if has_book_depth else {}
+        q_a = int(zone_a.get("queues", 0) or 0)
+        shs = max(float(rc.get("shares", 0.0)), float(zone_a.get("shares", 0.0) or 0.0))
+        notional = max(float(rc.get("notional_usd", 0.0)), float(zone_a.get("usd", 0.0) or 0.0))
+        if shs > 0:
+            q_tag = f"{q_a}A·" if q_a > 0 else "A·"
+            pill_tag = f"${ap:.2f} {rtier} {q_tag}{_fmt_shs_compact(shs)}"
+            not_txt = f" ({q_a}+ sell orders · {int(round(shs)):,} shs · {_fmt_usd_compact(notional)} resting)"
+            hdr = f"🔴 {rtier} Ask Wall (${ap:.2f} · {q_a}+ sells · {int(round(shs)):,} shs)"
+        elif has_book_depth:
+            pill_tag = f"${ap:.2f} {rtier} 0A"
+            not_txt = f" ({lbl} · 0 live L2 sell orders in ±1% zone)"
+            hdr = f"🔴 {rtier} {lbl} (${ap:.2f} · 0 live asks)"
+        else:
+            pill_tag = f"${ap:.2f} {rtier} (0A)"
+            not_txt = f" ({lbl} · L2 Closed: 0 live sells)"
+            hdr = f"🔴 {rtier} {lbl} (${ap:.2f} · L2 Closed)"
         levels.append(
             {
                 "price": round(ap, 2),
-                "text": f"${ap:.2f} ASK{shs_pill}",
-                "color": "#f43f5e" if idx == 0 else "#fb7185",
-                "actionHeader": f"🔴 L2 Ask Wall (${ap:.2f}" + (f" · {int(round(shs)):,} shs)" if shs > 0 else ")"),
-                "actionTake": f"Overhead supply shelf{not_txt}. Profit-harvest / resistance zone — avoid chasing into ask walls.",
+                "text": pill_tag,
+                "color": "#f43f5e" if rtier == "R2" else "#f97316",
+                "actionHeader": hdr,
+                "actionTake": f"Overhead supply / resistance shelf{not_txt}. Profit-harvest / rejection zone — avoid chasing into overhead ceilings.",
             }
         )
 
@@ -174,24 +321,31 @@ def _pick_dynamic_levels(
         ordered = sorted(support_levels[:3], key=lambda x: -x.price)
         for sup in ordered:
             col, hdr = tier_style.get(sup.tier, ("#38bdf8", f"🛡️ {sup.tier} Floor"))
-            sc = int(round(sup.factors.total_score))
             delta_tag = f"{sup.delta_status} ({sup.delta_pct:+.0f}%)" if sup.delta_pct is not None else sup.delta_status
             react_tag = (
                 f"{sup.reaction_label} {sup.reaction_holds}/{sup.reaction_touches} (+{sup.reaction_avg_bounce_pct:.1f}%)"
                 if sup.reaction_touches > 0
                 else "UNTESTED"
             )
-            shs_int = int(round(sup.cluster_bid_shares))
+            zone_b = (
+                aggregate_l2_zone_depth(l2_book, sup.price, side="bid", band_pct=0.01, support_assessment=sup)
+                if has_book_depth
+                else {}
+            )
+            q_b = max(int(sup.cluster_tick_count or 0), int(zone_b.get("queues", 0) or 0)) if has_book_depth else 0
+            shs_int = int(round(max(float(sup.cluster_bid_shares or 0.0), float(zone_b.get("shares", 0.0) or 0.0)))) if has_book_depth else 0
             shs_label = (
-                f"{shs_int:,} shs · {sup.cluster_tick_count} bids"
+                f"{q_b}+ bids · {shs_int:,} shs"
                 if shs_int > 0
-                else ("0 live shs (Mkt Closed)" if not (l2_book and (l2_book.effective_bid_levels > 0 or l2_book.effective_ask_levels > 0)) else "0 shs")
+                else ("0 live shs (Mkt Closed)" if not has_book_depth else "0 live bids in ±1%")
             )
-            pill_cnt = (
-                f"·{_fmt_shs_compact(shs_int)}"
-                if shs_int > 0
-                else (f"({sup.reaction_holds}/{sup.reaction_touches})" if sup.reaction_touches > 0 else f"({sc})")
-            )
+            if shs_int > 0:
+                q_tag = f"{q_b}B·" if q_b > 0 else "B·"
+                pill_cnt = f"{q_tag}{_fmt_shs_compact(shs_int)}"
+            elif has_book_depth:
+                pill_cnt = "0B"
+            else:
+                pill_cnt = "(0B)"
             levels.append(
                 {
                     "price": round(sup.price, 2),
@@ -199,7 +353,7 @@ def _pick_dynamic_levels(
                     "color": col,
                     "actionHeader": f"{hdr} (${sup.price:.2f} · {shs_label} · {sup.factors.total_score:.1f}/100)",
                     "actionTake": (
-                        f"Cluster ${sup.cluster_low:.2f}–${sup.cluster_high:.2f} ({sup.cluster_tick_count} bid ticks {sup.concentration_label}, {_fmt_usd_compact(sup.cluster_bid_usd)}) · "
+                        f"Cluster ${sup.cluster_low:.2f}–${sup.cluster_high:.2f} ({q_b} bid ticks {sup.concentration_label}, {_fmt_usd_compact(sup.cluster_bid_usd)}) · "
                         f"Competing Asks {_fmt_usd_compact(sup.competing_ask_usd)} · B/A {sup.local_imbalance_ratio:.2f}x (Book {sup.book_imbalance_ratio:.2f}x) · "
                         f"ΔTime {delta_tag} · Price React {react_tag}. "
                         f"RVOL Rule: Quiet red (<0.9x) + green bounce (>=1.5x) = HOLD; heavy red (>=1.5x) slice = BROKEN, wait for next floor!"
@@ -496,7 +650,14 @@ class ReusableHtmlChartRenderer:
         )
         display_l2_book = l2_book if has_live_l2 else (last_open_l2 or l2_book)
 
-        l2_levels, s1, s2, s3 = _pick_dynamic_levels(spot, display_l2_book, daily, weekly, support_levels)
+        is_market_mode = bool(render_ctx.get("is_market", False))
+        res_levels_hud = _select_resistance_levels(
+            spot, display_l2_book, daily, weekly, is_market=is_market_mode
+        )
+        r1_hud_px = round(float(res_levels_hud[0]["price"]), 2) if res_levels_hud else round(spot * 1.04, 2)
+        l2_levels, s1, s2, s3 = _pick_dynamic_levels(
+            spot, display_l2_book, daily, weekly, support_levels, is_market=is_market_mode
+        )
         l2_ratio = display_l2_book.bid_ask_ratio if display_l2_book else 1.0
 
         # Build compact L2 Canvas HUD payload for top-left Buyers vs Sellers overlay on View A
@@ -531,7 +692,7 @@ class ReusableHtmlChartRenderer:
                 "top_ask_str": (
                     f"${top_a_w.price:.2f} ({_fmt_shs_compact(top_a_w.shares)} shs)"
                     if top_a_w
-                    else f"R1 ${l2_levels[0]['price']:.2f}"
+                    else f"R1 ${r1_hud_px:.2f}"
                 ),
                 "ratio": round(l2_ratio, 2),
                 "inside_bid": float(render_ctx.get("inside_bid") or 0.0),
@@ -548,7 +709,7 @@ class ReusableHtmlChartRenderer:
                 "bid_usd": "$0",
                 "ask_usd": "$0",
                 "top_bid_str": f"S1 ${s1:.2f}",
-                "top_ask_str": f"R1 ${l2_levels[0]['price']:.2f}",
+                "top_ask_str": f"R1 ${r1_hud_px:.2f}",
                 "ratio": 1.0,
                 "inside_bid": float(render_ctx.get("inside_bid") or 0.0),
                 "inside_ask": float(render_ctx.get("inside_ask") or 0.0),
@@ -1337,18 +1498,17 @@ class ReusableHtmlChartRenderer:
             td_copy["timeframe"] = "Today"
             detections_payload.append(td_copy)
 
-        ask_cands = sorted(
-            {round(float(lv["price"]), 2) for lv in l2_levels if float(lv.get("price", 0.0)) > spot * 1.003}
+        res_levels = _select_resistance_levels(
+            spot, display_l2_book, daily, weekly, is_market=is_market_mode
         )
-        r1_price = ask_cands[0] if ask_cands else round(spot * 1.04, 2)
+        r1_price = round(float(res_levels[0]["price"]), 2) if res_levels else round(spot * 1.04, 2)
         neck_p = float((active_neckline or {}).get("price") or (risk_reward_box or {}).get("target") or 0.0)
-        higher_asks = [p for p in ask_cands if p > r1_price * 1.012]
-        if higher_asks:
-            r2_price = higher_asks[0]
+        if len(res_levels) >= 2 and float(res_levels[1]["price"]) > r1_price * 1.004:
+            r2_price = round(float(res_levels[1]["price"]), 2)
         elif neck_p > r1_price * 1.012:
             r2_price = round(neck_p, 2)
         else:
-            r2_price = round(r1_price * 1.05, 2)
+            r2_price = round(r1_price * (1.02 if is_market_mode else 1.05), 2)
 
         story_nodes = [
             {"x": 0.10, "y": 0.82, "lbl": f"S3 ${s3:.1f}", "c": "#818cf8"},
@@ -1377,21 +1537,150 @@ class ReusableHtmlChartRenderer:
         r1_dist = ((r1_price - spot) / spot * 100.0) if spot > 0 else 0.0
         r2_dist = ((r2_price - spot) / spot * 100.0) if spot > 0 else 0.0
 
+        # Detect active Storm / Macro Gate / Scandal Freeze so Hold Badge never contradicts a $0.00 Buy Freeze
+        mdr_ctx = render_ctx.get("market_drop_risk") or {}
+        mdr_pct_val = float(mdr_ctx.get("drop_risk_pct", 0.0) or 0.0)
+        mg_state_up = str(render_ctx.get("macro_gate_state", "") or "").strip().upper()
+        gov_blob = str(report.macro_gate_note or "").lower()
+        gov_freeze = any(k in gov_blob for k in GOVERNANCE_FREEZE_KEYWORDS)
+        freeze_tags: list[str] = []
+        if gov_freeze:
+            freeze_tags.append("Scandal / Filing Freeze")
+        if mdr_pct_val >= 55.0:
+            freeze_tags.append(f"Drop Risk {mdr_pct_val:.0f}%")
+        if any(k in mg_state_up for k in ("PRE-EVENT", "DAY-OF", "DAY-1", "FREEZE", "STORM")):
+            freeze_tags.append(f"{mg_state_up} Gate")
+        severe_freeze = gov_freeze or mdr_pct_val >= 75.0
+
         if spot >= s1:
-            hold_badge = f"🟢 HOLDING ABOVE S1 (${s1:.2f})"
-            hold_cls = "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-            hold_rule = f"HOLD while above S1 ${s1:.2f} (Must-Hold S2 ${s2:.2f}); upside ceilings R1 ${r1_price:.2f} & R2 ${r2_price:.2f}."
-            hold_color = "#10b981"
+            if freeze_tags:
+                ft_short = " · ".join(freeze_tags[:2])
+                hold_badge = f"🟠 ABOVE S1 (${s1:.2f}) — $0 NEW BUYS ({ft_short})"
+                hold_cls = (
+                    "border-rose-500/50 bg-rose-500/15 text-rose-200"
+                    if severe_freeze
+                    else "border-amber-500/50 bg-amber-500/15 text-amber-200"
+                )
+                hold_rule = (
+                    f"FREEZE ACTIVE ({', '.join(freeze_tags)}): $0.00 NEW BUYS! "
+                    f"Existing shares may hold while above S1 ${s1:.2f} (Must-Hold S2 ${s2:.2f}); "
+                    f"ceilings R1 ${r1_price:.2f} & R2 ${r2_price:.2f}."
+                )
+                hold_color = "#f43f5e" if severe_freeze else "#f59e0b"
+            else:
+                hold_badge = f"🟢 HOLDING ABOVE S1 (${s1:.2f})"
+                hold_cls = "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                hold_rule = f"HOLD while above S1 ${s1:.2f} (Must-Hold S2 ${s2:.2f}); upside ceilings R1 ${r1_price:.2f} & R2 ${r2_price:.2f}."
+                hold_color = "#10b981"
         elif spot >= s2:
-            hold_badge = f"🟡 INSIDE HOLD ZONE (${s2:.2f}–${s1:.2f})"
-            hold_cls = "border-amber-500/40 bg-amber-500/10 text-amber-300"
-            hold_rule = f"Testing Support Hold Zone; defend S2 ${s2:.2f} (reclaim S1 ${s1:.2f} -> R1 ${r1_price:.2f} / R2 ${r2_price:.2f})."
-            hold_color = "#f59e0b"
+            if freeze_tags:
+                ft_short = " · ".join(freeze_tags[:2])
+                hold_badge = f"🟠 HOLD ZONE (${s2:.2f}–${s1:.2f}) — $0 NEW BUYS ({ft_short})"
+                hold_cls = "border-rose-500/50 bg-rose-500/15 text-rose-200"
+                hold_rule = (
+                    f"FREEZE ACTIVE ({', '.join(freeze_tags)}): $0.00 NEW BUYS! "
+                    f"Defend Must-Hold S2 ${s2:.2f}; reclaim S1 ${s1:.2f} -> R1 ${r1_price:.2f} / R2 ${r2_price:.2f}."
+                )
+                hold_color = "#f43f5e"
+            else:
+                hold_badge = f"🟡 INSIDE HOLD ZONE (${s2:.2f}–${s1:.2f})"
+                hold_cls = "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                hold_rule = f"Testing Support Hold Zone; defend S2 ${s2:.2f} (reclaim S1 ${s1:.2f} -> R1 ${r1_price:.2f} / R2 ${r2_price:.2f})."
+                hold_color = "#f59e0b"
         else:
             hold_badge = f"🔴 BELOW S2 FLOOR (${s2:.2f})"
             hold_cls = "border-rose-500/40 bg-rose-500/10 text-rose-300"
             hold_rule = f"Lost S2 ${s2:.2f} Hold floor; protect capital & watch S3 ${s3:.2f} (ceilings R1 ${r1_price:.2f} / R2 ${r2_price:.2f})."
             hold_color = "#f43f5e"
+
+        # Build Row 2 Compact Business Engine Tag Strip + View C Business Health X-Ray Card
+        b_health = render_ctx.get("business_health") or None
+        business_health_strip_html = ""
+        business_health_viewc_card_html = ""
+        if isinstance(b_health, dict) and b_health.get("engine_tag"):
+            bh_col = str(b_health.get("engine_color", "slate"))
+            bh_cls_map = {
+                "emerald": "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
+                "amber": "border-amber-500/50 bg-amber-500/15 text-amber-200",
+                "rose": "border-rose-500/50 bg-rose-500/15 text-rose-200",
+                "sky": "border-sky-500/50 bg-sky-500/15 text-sky-200",
+                "slate": "border-slate-600/60 bg-slate-800/70 text-slate-200",
+            }
+            bh_cls = bh_cls_map.get(bh_col, bh_cls_map["slate"])
+            bh_val = b_health.get("valuation") or {}
+            bh_short_pill = str(b_health.get("short_pill") or b_health.get("engine_tag"))
+            bh_val_pill = str(bh_val.get("summary_pill") or "")
+            bh_hq_note = str(b_health.get("hq_geopolitical_note") or "")
+            bh_hq_short = (
+                (bh_hq_note[:72].rsplit(" ", 1)[0] + "…")
+                if len(bh_hq_note) > 72
+                else bh_hq_note
+            )
+            business_health_strip_html = (
+                '<div id="businessHealthStrip" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/60 text-[10px] tab-num">'
+                '<span class="font-bold text-slate-300">🏥 Business Engine:</span>'
+                f'<span title="{_esc(b_health.get("engine_tag", ""))}" class="px-1.5 py-0.5 rounded border font-extrabold cursor-help {bh_cls}">{_esc(bh_short_pill)}</span>'
+                + (
+                    f'<span title="Live Valuation Snapshot: EPS {_esc(bh_val.get("eps_str", "N/A"))} · P/E {_esc(bh_val.get("pe_str", "N/A"))} · PEG {_esc(bh_val.get("peg_str", "N/A"))} · P/S TTM {_esc(bh_val.get("ps_ttm_str", "N/A"))} · EV/Sales {_esc(bh_val.get("ev_sales_str", "N/A"))}" '
+                    f'class="px-1.5 py-0.5 rounded border border-slate-600/60 bg-slate-800/70 text-slate-200 font-semibold cursor-help">📊 {_esc(bh_val_pill)}</span>'
+                    if bh_val_pill
+                    else ""
+                )
+                + (
+                    f'<span title="{_esc(bh_hq_note)}" class="px-1.5 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-200 font-semibold cursor-help">🌍 {_esc(bh_hq_short)}</span>'
+                    if bh_hq_short
+                    else ""
+                )
+                + '</div>'
+            )
+
+            tug_rows_html: list[str] = []
+            for tl in (b_health.get("tug_of_war") or []):
+                tst = str(tl.get("status", "INFO"))
+                t_cls = (
+                    "border-emerald-500/35 bg-emerald-500/10"
+                    if tst == "PASS"
+                    else (
+                        "border-amber-500/35 bg-amber-500/10"
+                        if tst == "WARNING"
+                        else (
+                            "border-rose-500/35 bg-rose-500/10"
+                            if tst == "FAIL"
+                            else "border-slate-700/70 bg-slate-800/50"
+                        )
+                    )
+                )
+                tug_rows_html.append(
+                    f'<div class="rounded border p-2 {t_cls} space-y-0.5">'
+                    f'<div class="font-bold text-slate-100">{_esc(tl.get("icon", "•"))} {int(tl.get("num", 0))}. {_esc(tl.get("title", ""))}</div>'
+                    f'<div class="font-semibold text-cyan-200 leading-snug break-words">{_esc(tl.get("metric", ""))}</div>'
+                    f'<div class="muted-txt text-[9.5px] leading-snug break-words">{_esc(tl.get("meaning", ""))}</div>'
+                    f'</div>'
+                )
+
+            business_health_viewc_card_html = (
+                f'<div id="businessHealthCard" class="panel-bg rounded-lg border border-cyan-500/40 p-2.5 space-y-2 text-[10px] tab-num">'
+                '<div class="flex flex-wrap items-center justify-between gap-1.5">'
+                f'<span class="font-bold text-cyan-300">🏥 Business Health X-Ray &amp; Profit-vs-Debt Tug-of-War ({_esc(sym)})</span>'
+                f'<span class="px-2 py-0.5 rounded border font-extrabold {bh_cls}">{_esc(b_health.get("engine_tag", ""))}</span>'
+                '</div>'
+                '<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">'
+                f'<div class="strip-bg rounded border border-slate-700/80 px-2 py-1"><div class="muted-txt text-[9px]">EPS</div><div class="font-bold text-slate-100">{_esc(bh_val.get("eps_str", "N/A"))}</div></div>'
+                f'<div class="strip-bg rounded border border-slate-700/80 px-2 py-1"><div class="muted-txt text-[9px]">P/E Ratio</div><div class="font-bold text-slate-100">{_esc(bh_val.get("pe_str", "N/A"))}</div></div>'
+                f'<div class="strip-bg rounded border border-slate-700/80 px-2 py-1"><div class="muted-txt text-[9px]">PEG Ratio</div><div class="font-bold text-slate-100">{_esc(bh_val.get("peg_str", "N/A"))}</div></div>'
+                f'<div class="strip-bg rounded border border-slate-700/80 px-2 py-1"><div class="muted-txt text-[9px]">P/S (TTM / RR)</div><div class="font-bold text-slate-100">{_esc(bh_val.get("ps_ttm_str", "N/A"))} / {_esc(bh_val.get("ps_runrate_str", "N/A"))}</div></div>'
+                f'<div class="strip-bg rounded border border-slate-700/80 px-2 py-1"><div class="muted-txt text-[9px]">EV / Sales</div><div class="font-bold text-slate-100">{_esc(bh_val.get("ev_sales_str", "N/A"))}</div></div>'
+                '</div>'
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">'
+                + "".join(tug_rows_html)
+                + '</div>'
+                + (
+                    f'<div class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-amber-200"><b>🌍 HQ-Country Geopolitical Lens:</b> {_esc(bh_hq_note)}</div>'
+                    if bh_hq_note
+                    else ""
+                )
+                + '</div>'
+            )
 
         surge_conf = render_ctx.get("surge_confidence") or None
         surge_confidence_strip_html = ""
@@ -1777,6 +2066,51 @@ class ReusableHtmlChartRenderer:
             '</div>'
         )
 
+        # Build 1-Line Always-Visible Compact Summary Strip (Business Engine + Valuation + Drop Risk + Next Catalyst + Key Floors/Ceiling)
+        boss_parts: list[str] = []
+        if isinstance(b_health, dict) and b_health.get("short_pill"):
+            bh_val_b = b_health.get("valuation") or {}
+            bh_vs = str(bh_val_b.get("summary_pill") or "")
+            bh_c_map = {
+                "emerald": "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
+                "amber": "border-amber-500/50 bg-amber-500/15 text-amber-200",
+                "rose": "border-rose-500/50 bg-rose-500/15 text-rose-200",
+                "sky": "border-sky-500/50 bg-sky-500/15 text-sky-200",
+                "slate": "border-slate-600/60 bg-slate-800/70 text-slate-200",
+            }
+            bh_bc = bh_c_map.get(str(b_health.get("engine_color", "slate")), bh_c_map["slate"])
+            bh_lbl = str(b_health["short_pill"]) + (f" · {bh_vs}" if bh_vs else "")
+            boss_parts.append(
+                f'<span title="{_esc(b_health.get("engine_tag", ""))} (Click 4-Step Explanation for full Health X-Ray)" '
+                f'class="px-1.5 py-0.5 rounded border font-bold cursor-help {bh_bc}">{_esc(bh_lbl)}</span>'
+            )
+        if mdr_pct_val > 0:
+            dr_cls = (
+                "border-rose-500/50 bg-rose-500/15 text-rose-200"
+                if mdr_pct_val >= 55.0
+                else ("border-amber-500/50 bg-amber-500/15 text-amber-200" if mdr_pct_val >= 30.0 else "border-emerald-500/40 bg-emerald-500/10 text-emerald-300")
+            )
+            boss_parts.append(
+                f'<span title="7-Pillar Market Drop Risk % (click More Details for full breakdown)" '
+                f'class="px-1.5 py-0.5 rounded border font-bold cursor-help {dr_cls}">🌧️ Drop Risk {mdr_pct_val:.0f}%</span>'
+            )
+        if cat_events:
+            c0 = cat_events[0]
+            boss_parts.append(
+                f'<span title="{_esc(c0.get("title", ""))} ({_esc(c0.get("when", ""))})" '
+                f'class="px-1.5 py-0.5 rounded border border-sky-500/40 bg-sky-500/10 text-sky-200 font-semibold cursor-help">'
+                f'🔮 Next: {_esc(c0.get("title", ""))} ({_esc(c0.get("when", ""))})</span>'
+            )
+        boss_parts.append(
+            f'<span class="px-1.5 py-0.5 rounded border border-slate-600/60 bg-slate-800/70 text-slate-200 font-semibold">'
+            f'S1 ${s1:.2f} · S2 ${s2:.2f} · R1 ${r1_price:.2f}</span>'
+        )
+        boss_summary_strip_html = (
+            '<div id="bossSummaryStrip" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/60 text-[10px] tab-num">'
+            + "".join(boss_parts)
+            + '</div>'
+        )
+
         template = r"""<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -1819,7 +2153,7 @@ class ReusableHtmlChartRenderer:
       </div>
       <div class="flex flex-wrap items-baseline gap-1.5 tab-num">
         <span class="text-sm font-extrabold __CHG_CLS__" id="livePriceDisplay">$__SPOT_STR__</span>
-        <span class="text-[11px] font-bold __CHG_CLS__">__CHG_STR__ (RTH $__REG_STR__)</span>
+        <span class="text-[11px] font-bold __CHG_CLS__">__CHG_STR__ (RTH $__REG_STR__ · Mkt Val $__MKT_VAL__)</span>
         __RVOL_HEADER_BADGE__
         __RR_HEADER_BADGE__
         <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 font-semibold text-[10px]">__AS_OF__</span>
@@ -1842,12 +2176,12 @@ class ReusableHtmlChartRenderer:
           <span>🟡 Gold Neckline</span>
         </label>
         __RR_CHK_HTML__
-        <label class="flex items-center gap-1 cursor-pointer font-semibold text-amber-300">
-          <input id="chkTvRays" type="checkbox" checked class="cursor-pointer" />
+        <label class="flex items-center gap-1 cursor-pointer font-semibold text-amber-300" title="Optional: Historical TradingView swing rays & diagonal channels">
+          <input id="chkTvRays" type="checkbox" class="cursor-pointer" />
           <span>📐 TV Rays &amp; Channels</span>
         </label>
-        <label class="flex items-center gap-1 cursor-pointer font-semibold text-violet-400">
-          <input id="chkPat" type="checkbox" checked class="cursor-pointer" />
+        <label class="flex items-center gap-1 cursor-pointer font-semibold text-violet-400" title="Optional: 70-Pattern geometry & breakout triggers">
+          <input id="chkPat" type="checkbox" class="cursor-pointer" />
           <span>🔷 70-Pattern Overlay</span>
         </label>
         <label class="flex items-center gap-1 cursor-pointer font-semibold text-emerald-400">
@@ -1862,22 +2196,27 @@ class ReusableHtmlChartRenderer:
           <input id="chkVwap" type="checkbox" checked class="cursor-pointer" />
           <span>🟣 VWAP (Today)</span>
         </label>
-        <label class="flex items-center gap-1 cursor-pointer font-semibold text-rose-300" title="12M Unfilled Open Gaps, Vertical Calendar Event Markers, and Live Options Expected Move Cone.">
-          <input id="chkGaps" type="checkbox" checked class="cursor-pointer" />
-          <span>⚠️ Gaps &amp; Events</span>
+        <label class="flex items-center gap-1 cursor-pointer font-semibold text-rose-300" title="Optional: 12M Unfilled Open Gaps shaded bands & Options Expected Move Cone">
+          <input id="chkGaps" type="checkbox" class="cursor-pointer" />
+          <span>⚠️ Open Gaps &amp; Cone</span>
         </label>
       </div>
       <div class="flex items-center gap-1.5">
+        <button id="btnMoreDetails" type="button" class="px-2 py-0.5 rounded border border-violet-500/50 bg-violet-500/15 text-violet-200 font-bold cursor-pointer text-[10px]">⚙️ More Details ▾</button>
         <button id="btnDrawRay" type="button" class="px-2 py-0.5 rounded border btn-idle font-bold cursor-pointer text-[10px]">✏️ + Draw Line</button>
         <button id="btnClearRays" type="button" class="px-2 py-0.5 rounded border btn-idle font-semibold cursor-pointer text-[10px]">Clear</button>
       </div>
     </div>
-    __BIG_FORMULA_STRIP__
-    __ENTRY_SCORE_STRIP__
-    __CATALYST_PREDICTOR_STRIP__
-    __SURGE_CONFIDENCE_STRIP__
-    __L2_COUNT_STRIP__
-    <div id="patternBar" class="flex flex-wrap items-center gap-1.5"></div>
+    __BOSS_SUMMARY_STRIP__
+    <div id="moreDetailsDrawer" class="hidden space-y-1.5">
+      __BIG_FORMULA_STRIP__
+      __ENTRY_SCORE_STRIP__
+      __BUSINESS_HEALTH_STRIP__
+      __CATALYST_PREDICTOR_STRIP__
+      __SURGE_CONFIDENCE_STRIP__
+      __L2_COUNT_STRIP__
+      <div id="patternBar" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
   </div>
 
   <div id="coachStrip" class="rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition-colors">
@@ -1908,6 +2247,7 @@ class ReusableHtmlChartRenderer:
 
   <div id="viewC" class="hidden space-y-2">
     __SURGE_VIEWC_CARD__
+    __BUSINESS_HEALTH_VIEWC_CARD__
     __L2_VIEWC_CARD__
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
       <div class="panel-bg rounded-lg border border-emerald-500/50 p-2.5 space-y-1">
@@ -2147,7 +2487,8 @@ function drawMain() {
 
   var W = rect.width;
   var H = rect.height;
-  var padL = 12, padR = 154, padT = 18, padB = 26;
+  var hasCalStrip = (CALENDAR_MARKERS && CALENDAR_MARKERS.length > 0);
+  var padL = 12, padR = 156, padT = hasCalStrip ? 26 : 18, padB = 26;
   var plotW = W - padL - padR;
   var plotH = H - padT - padB;
   var volH = 56;
@@ -2167,15 +2508,17 @@ function drawMain() {
 
   var showNeckline = document.getElementById("chkNeckline") ? document.getElementById("chkNeckline").checked !== false : true;
   var showRrBox = document.getElementById("chkRrBox") ? document.getElementById("chkRrBox").checked !== false : true;
-  var showTvRays = document.getElementById("chkTvRays").checked !== false;
-  var showPat = document.getElementById("chkPat").checked !== false;
-  var showL2 = document.getElementById("chkL2").checked !== false;
-  var showSma = document.getElementById("chkSma").checked !== false;
-  var showGaps = document.getElementById("chkGaps") ? document.getElementById("chkGaps").checked !== false : true;
+  var showTvRays = document.getElementById("chkTvRays") ? document.getElementById("chkTvRays").checked === true : false;
+  var showPat = document.getElementById("chkPat") ? document.getElementById("chkPat").checked === true : false;
+  var showL2 = document.getElementById("chkL2") ? document.getElementById("chkL2").checked !== false : true;
+  var showSma = document.getElementById("chkSma") ? document.getElementById("chkSma").checked !== false : true;
+  var showGaps = document.getElementById("chkGaps") ? document.getElementById("chkGaps").checked === true : false;
 
   var tvKey = activeTf === "TODAY" ? "Today" : tfKeyForDetections(activeTf);
   var tvBundle = (TV_ANNOTATIONS && TV_ANNOTATIONS[tvKey]) ? TV_ANNOTATIONS[tvKey] : null;
-  var futureW = (showTvRays || showGaps || (showRrBox && RISK_REWARD_BOX && RISK_REWARD_BOX.eligible !== false)) ? Math.max(150, Math.round(plotW * 0.28)) : 0;
+  var futureW = (showTvRays || showGaps || hasCalStrip || (showRrBox && RISK_REWARD_BOX && RISK_REWARD_BOX.eligible !== false))
+    ? Math.max(135, Math.round(plotW * 0.24))
+    : 0;
   var candlesW = Math.max(120, plotW - futureW);
 
   var minP = Infinity, maxP = -Infinity, maxV = 1, sumV = 0, cntV = 0;
@@ -2311,37 +2654,29 @@ function drawMain() {
     });
   }
 
-  // Gap 1: Canvas Vertical Dashed Calendar Event Markers (Visible History + 14-21d Forecast Zone, collision-avoided)
-  if (showGaps && CALENDAR_MARKERS && CALENDAR_MARKERS.length) {
+  // Gap 1: Clean Top-Band Calendar Event Markers (reserved strip ABOVE padT — ZERO collision with price rays or candles!)
+  if (CALENDAR_MARKERS && CALENDAR_MARKERS.length) {
     var dateToIdx = {};
     bars.forEach(function(b, idx) {
       if (b.t) dateToIdx[String(b.t).slice(0, 10)] = idx;
     });
-    var usedMarkerXs = [];
-    CALENDAR_MARKERS.forEach(function(mk) {
+    var placedTagRight = -999;
+    var calShow = CALENDAR_MARKERS.filter(function(mk) { return mk.days_away >= -2; }).slice(0, 4);
+    calShow.forEach(function(mk) {
       var mx = null;
       if (!isIntradayView && dateToIdx[mk.date] !== undefined) {
         mx = xFor(dateToIdx[mk.date]);
-      } else if (mk.days_away >= 0 && futureW >= 90) {
-        var frac = Math.max(0.05, Math.min(0.92, (mk.days_away + 1) / 16.0));
-        mx = padL + candlesW + 10 + frac * (futureW - 22);
+      } else if (mk.days_away >= 0 && futureW >= 80) {
+        var frac = Math.max(0.08, Math.min(0.90, (mk.days_away + 1) / 16.0));
+        mx = padL + candlesW + 8 + frac * (futureW - 18);
       }
-      if (mx === null || mx < padL + 8 || mx > W - padR - 14) return;
-      // Collision-avoid vertical marker x-positions & stagger label rows
-      var rowSlot = 0;
-      usedMarkerXs.forEach(function(ux) {
-        if (Math.abs(ux.x - mx) < 34) {
-          if (Math.abs(ux.x - mx) < 12) mx = Math.min(W - padR - 18, ux.x + 14);
-          rowSlot = (ux.row + 1) % 3;
-        }
-      });
-      usedMarkerXs.push({ x: mx, row: rowSlot });
+      if (mx === null || mx < padL + 8 || mx > W - padR - 12) return;
       ctx.strokeStyle = mk.color || "#f59e0b";
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = 1.1;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 1.0;
       ctx.setLineDash([3, 4]);
       ctx.beginPath();
-      ctx.moveTo(mx, padT + 14);
+      ctx.moveTo(mx, padT);
       ctx.lineTo(mx, padT + priceH);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -2349,16 +2684,19 @@ function drawMain() {
 
       ctx.font = "bold 9px ui-monospace, SFMono-Regular, Menlo, monospace";
       var mTxt = mk.short_label + (mk.days_away === 0 ? " 0d" : (mk.days_away > 0 ? (" +" + mk.days_away + "d") : ""));
-      var mTw = ctx.measureText(mTxt).width + 8;
-      var mBx = Math.max(padL + 2, Math.min(W - padR - mTw - 2, mx - mTw / 2));
-      var mBy = padT + 2 + rowSlot * 15;
-      ctx.fillStyle = dark ? "rgba(15,23,42,0.92)" : "rgba(255,255,255,0.94)";
-      drawRoundedBox(ctx, mBx, mBy, mTw, 13, 3);
+      var mTw = Math.ceil(ctx.measureText(mTxt).width) + 8;
+      var mBx = Math.max(padL + 4, Math.min(W - padR - mTw - 4, mx - mTw / 2));
+      if (mBx < placedTagRight + 5) mBx = placedTagRight + 5;
+      if (mBx + mTw > W - padR - 2) return;
+      placedTagRight = mBx + mTw;
+      var mBy = 5;
+      ctx.fillStyle = dark ? "rgba(15,23,42,0.94)" : "rgba(255,255,255,0.96)";
+      drawRoundedBox(ctx, mBx, mBy, mTw, 15, 3);
       ctx.strokeStyle = mk.color || "#f59e0b";
       ctx.lineWidth = 1;
-      ctx.strokeRect(mBx, mBy, mTw, 13);
+      ctx.strokeRect(mBx, mBy, mTw, 15);
       ctx.fillStyle = mk.color || "#f59e0b";
-      ctx.fillText(mTxt, mBx + 4, mBy + 9.5);
+      ctx.fillText(mTxt, mBx + 4, mBy + 10.5);
     });
   }
 
@@ -2465,26 +2803,6 @@ function drawMain() {
         "Stop $" + rr.stop.toFixed(2) + " (" + rr.stop_tier + ", -$" + rr.risk_per_share.toFixed(2) + " / -" + rr.risk_pct.toFixed(1) + "%) · " +
         "1% Risk Size: " + rr.sized_shares.toFixed(2) + " shs" + rr.capped_note + " (Max Risk $" + rr.max_risk_usd.toFixed(2) + ")."
     };
-  } else if (RISK_REWARD_BOX && RISK_REWARD_BOX.eligible === false && futureW >= 80) {
-    var rrDis = RISK_REWARD_BOX;
-    var rxD = padL + candlesW + 8;
-    var rwD = Math.max(76, futureW - 14);
-    var ryD = Math.max(padT + 8, Math.min(padT + priceH - 42, yFor(Math.max(minP, Math.min(maxP, rrDis.entry))) - 16));
-    ctx.save();
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = dark ? "rgba(148,163,184,0.55)" : "rgba(100,116,139,0.55)";
-    ctx.lineWidth = 1.1;
-    ctx.strokeRect(rxD, ryD, rwD, 32);
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.rect(rxD + 2, ryD, rwD - 4, 32);
-    ctx.clip();
-    ctx.fillStyle = dark ? "#94a3b8" : "#475569";
-    ctx.font = "bold 9px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText("🚫 R:R HIDDEN (" + rrDis.rr_ratio.toFixed(2) + "x)", rxD + 5, ryD + 13);
-    ctx.font = "8.5px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText((rrDis.ineligible_reasons && rrDis.ineligible_reasons[0]) ? rrDis.ineligible_reasons[0] : "Fails >=2.0x gate", rxD + 5, ryD + 25);
-    ctx.restore();
   }
 
   // Event Highlight Boxes (TradingView catalyst rectangles, behind candles — hoverable!)
@@ -2582,16 +2900,23 @@ function drawMain() {
   if (showNeckline && ACTIVE_NECKLINE && ACTIVE_NECKLINE.price >= minP && ACTIVE_NECKLINE.price <= maxP) {
     var ny = yFor(ACTIVE_NECKLINE.price);
     ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.8;
     ctx.setLineDash([7, 4]);
     ctx.beginPath();
     ctx.moveTo(padL, ny);
     ctx.lineTo(W - padR, ny);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = dark ? "#fde047" : "#a16207";
-    ctx.font = "bold 11px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText(ACTIVE_NECKLINE.label, padL + candlesW + 8, Math.max(padT + 12, ny - 5));
+    if (futureW >= 110) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL + candlesW + 6, padT, futureW - 10, priceH);
+      ctx.clip();
+      ctx.fillStyle = dark ? "#fde047" : "#a16207";
+      ctx.font = "bold 10px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("NECKLINE $" + ACTIVE_NECKLINE.price.toFixed(2), padL + candlesW + 8, Math.max(padT + 12, ny - 5));
+      ctx.restore();
+    }
     rayPricesDrawn.push(ACTIVE_NECKLINE.price);
     pillsToDraw.push({
       y: ny,
@@ -2706,11 +3031,11 @@ function drawMain() {
     });
   }
 
-  // Existing L2 dashed levels (auto-skip duplicates already covered by solid TV rays)
+  // Existing L2 dashed levels (auto-skip duplicates already covered by Gold Neckline or solid TV rays)
   if (showL2) {
     L2_LEVELS.forEach(function(lv) {
       if (lv.price < minP || lv.price > maxP) return;
-      var dup = showTvRays && rayPricesDrawn.some(function(rp) { return Math.abs(rp - lv.price) / Math.max(SPOT, 1) < 0.015; });
+      var dup = rayPricesDrawn.some(function(rp) { return Math.abs(rp - lv.price) / Math.max(SPOT, 1) < 0.015; });
       if (dup) return;
       var y = yFor(lv.price);
       ctx.strokeStyle = lv.color;
@@ -2901,31 +3226,47 @@ function drawMain() {
     ctx.fillText(hudTxt, padL + 12, padT + 16);
   }
 
-  // Crystal-Clear Top-Left L2 Buyers vs. Sellers HUD Box directly on View A Canvas
+  // Compact, Clipped Top-Left L2 Buyers vs. Sellers HUD Box (zero text overflow!)
   if (showL2 && L2_CANVAS_HUD) {
     var l2Y = (showPat && det) ? (padT + 28) : (padT + 4);
-    var l2Line1, l2Line2;
+    ctx.font = "bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     if (L2_CANVAS_HUD.has_depth) {
-      l2Line1 = "🟢 Buyers (" + L2_CANVAS_HUD.mode + "): " + L2_CANVAS_HUD.bid_levels.toLocaleString() + " lvls · " + L2_CANVAS_HUD.bid_shares.toLocaleString() + " shs (" + L2_CANVAS_HUD.bid_usd + ") · Top " + L2_CANVAS_HUD.top_bid_str;
-      l2Line2 = "🔴 Sellers (" + L2_CANVAS_HUD.ratio.toFixed(2) + "x B/A): " + L2_CANVAS_HUD.ask_levels.toLocaleString() + " lvls · " + L2_CANVAS_HUD.ask_shares.toLocaleString() + " shs (" + L2_CANVAS_HUD.ask_usd + ") · Top " + L2_CANVAS_HUD.top_ask_str;
+      var l2Line1 = "🟢 Buyers (" + L2_CANVAS_HUD.mode + "): " + L2_CANVAS_HUD.bid_levels.toLocaleString() + " lvls · " + L2_CANVAS_HUD.bid_usd + " · Top " + L2_CANVAS_HUD.top_bid_str;
+      var l2Line2 = "🔴 Sellers (" + L2_CANVAS_HUD.ratio.toFixed(2) + "x): " + L2_CANVAS_HUD.ask_levels.toLocaleString() + " lvls · " + L2_CANVAS_HUD.ask_usd + " · Top " + L2_CANVAS_HUD.top_ask_str;
+      var l2W = Math.min(candlesW - 10, Math.max(ctx.measureText(l2Line1).width, ctx.measureText(l2Line2).width) + 16);
+      ctx.fillStyle = dark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.94)";
+      drawRoundedBox(ctx, padL + 4, l2Y, l2W, 32, 6);
+      ctx.strokeStyle = dark ? "rgba(56,189,248,0.45)" : "rgba(2,132,199,0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL + 4, l2Y, l2W, 32);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL + 6, l2Y, l2W - 6, 32);
+      ctx.clip();
+      ctx.fillStyle = dark ? "#6ee7b7" : "#047857";
+      ctx.fillText(l2Line1, padL + 10, l2Y + 12.5);
+      ctx.fillStyle = dark ? "#fda4af" : "#be123c";
+      ctx.fillText(l2Line2, padL + 10, l2Y + 26);
+      ctx.restore();
     } else {
       var insTxt = (L2_CANVAS_HUD.inside_bid > 0 && L2_CANVAS_HUD.inside_ask > 0)
-        ? (" · Inside $" + L2_CANVAS_HUD.inside_bid.toFixed(2) + " / $" + L2_CANVAS_HUD.inside_ask.toFixed(2))
+        ? (" · Inside $" + L2_CANVAS_HUD.inside_bid.toFixed(2) + "/$" + L2_CANVAS_HUD.inside_ask.toFixed(2))
         : "";
-      l2Line1 = "🟢 Buyers Waiting (L2 Closed): 0 live lvls · Primary Floor " + L2_CANVAS_HUD.top_bid_str + insTxt;
-      l2Line2 = "🔴 Sellers Waiting (L2 Closed): 0 live lvls · Overhead Wall " + L2_CANVAS_HUD.top_ask_str;
+      var closedLine = "⏰ L2 Closed · " + L2_CANVAS_HUD.top_bid_str + " · " + L2_CANVAS_HUD.top_ask_str + insTxt;
+      var l2Wc = Math.min(candlesW - 10, ctx.measureText(closedLine).width + 16);
+      ctx.fillStyle = dark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.94)";
+      drawRoundedBox(ctx, padL + 4, l2Y, l2Wc, 20, 5);
+      ctx.strokeStyle = dark ? "rgba(148,163,184,0.45)" : "rgba(100,116,139,0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL + 4, l2Y, l2Wc, 20);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL + 6, l2Y, l2Wc - 6, 20);
+      ctx.clip();
+      ctx.fillStyle = dark ? "#cbd5e1" : "#334155";
+      ctx.fillText(closedLine, padL + 10, l2Y + 13.5);
+      ctx.restore();
     }
-    ctx.font = "bold 9.8px ui-monospace, SFMono-Regular, Menlo, monospace";
-    var l2W = Math.min(candlesW - 8, Math.max(ctx.measureText(l2Line1).width, ctx.measureText(l2Line2).width) + 16);
-    ctx.fillStyle = dark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.92)";
-    drawRoundedBox(ctx, padL + 4, l2Y, l2W, 34, 6);
-    ctx.strokeStyle = dark ? "rgba(56,189,248,0.45)" : "rgba(2,132,199,0.45)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(padL + 4, l2Y, l2W, 34);
-    ctx.fillStyle = dark ? "#6ee7b7" : "#047857";
-    ctx.fillText(l2Line1, padL + 10, l2Y + 13);
-    ctx.fillStyle = dark ? "#fda4af" : "#be123c";
-    ctx.fillText(l2Line2, padL + 10, l2Y + 27);
   }
 
   if (SPOT >= minP && SPOT <= maxP) {
@@ -3004,9 +3345,9 @@ function drawMain() {
   pillsToDraw.sort(function(a, b) { return a.y - b.y; });
   var lastY = -999;
   pillsToDraw.forEach(function(pl, idx) {
-    var drawY = pl.y;
+    var drawY = Math.max(padT + 9, pl.y);
     if (drawY - lastY < 18) drawY = lastY + 18;
-    if (drawY > padT + priceH - 6) return;
+    if (drawY > padT + priceH - 8) return;
     lastY = drawY;
     var rx = W - padR + 4;
     var rw = padR - 8;
@@ -3019,9 +3360,14 @@ function drawMain() {
       ctx.lineWidth = 1.5;
       ctx.strokeRect(rx, ry, rw, rh);
     }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(rx + 2, ry, rw - 4, rh);
+    ctx.clip();
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillText(pl.text, rx + 4, ry + 11.5);
+    ctx.restore();
     lastRenderedPills.push({ x: rx, y: ry, w: rw, h: rh, actionHeader: pl.actionHeader, actionTake: pl.actionTake });
   });
 
@@ -3605,6 +3951,17 @@ document.getElementById("btnTheme").addEventListener("click", function() {
   if (!document.getElementById("viewB").classList.contains("hidden")) drawStory(activeStoryStep);
 });
 
+var btnMoreEl = document.getElementById("btnMoreDetails");
+if (btnMoreEl) {
+  btnMoreEl.addEventListener("click", function() {
+    var drw = document.getElementById("moreDetailsDrawer");
+    if (!drw) return;
+    drw.classList.toggle("hidden");
+    var open = !drw.classList.contains("hidden");
+    btnMoreEl.textContent = open ? "⚙️ Hide Details ▴" : "⚙️ More Details ▾";
+  });
+}
+
 window.addEventListener("resize", function() {
   drawMain();
   if (!document.getElementById("viewB").classList.contains("hidden")) drawStory(activeStoryStep);
@@ -3646,8 +4003,10 @@ drawMain();
             "__R2__": f"{r2_price:.2f}",
             "__MKT_VAL__": f"{mkt_val:.2f}",
             "__L2_COUNT_STRIP__": l2_count_strip_html,
+            "__BOSS_SUMMARY_STRIP__": boss_summary_strip_html,
             "__BIG_FORMULA_STRIP__": big_formula_strip_html,
             "__ENTRY_SCORE_STRIP__": entry_score_strip_html,
+            "__BUSINESS_HEALTH_STRIP__": business_health_strip_html,
             "__CATALYST_PREDICTOR_STRIP__": catalyst_predictor_strip_html,
             "__SURGE_CONFIDENCE_STRIP__": surge_confidence_strip_html,
             "__RVOL_HEADER_BADGE__": rvol_header_badge_html,
@@ -3656,6 +4015,7 @@ drawMain();
             "__SMA_CROSS_TAG__": sma_cross_tag,
             "__L2_VIEWC_CARD__": l2_viewc_card_html,
             "__SURGE_VIEWC_CARD__": surge_viewc_card_html,
+            "__BUSINESS_HEALTH_VIEWC_CARD__": business_health_viewc_card_html,
             "__L2_FOOTER_BADGE__": _esc(l2_footer_badge),
             "__CONF_CNT__": str(len(confirmed)),
             "__FAIL_CNT__": str(len(failed)),

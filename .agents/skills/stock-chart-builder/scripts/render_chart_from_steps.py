@@ -33,6 +33,7 @@ ENGINE_ROOT = Path(__file__).resolve().parent
 if str(ENGINE_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINE_ROOT))
 
+from trading_chart_engine.business_health import extract_symbol_financials
 from trading_chart_engine.chart_index import JsonlChartIndexStore
 from trading_chart_engine.coordinator import (
     TradingChartCoordinator,
@@ -595,6 +596,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--portfolio-step", help="Optional live get_portfolio step ID or JSON path.")
     p.add_argument("--positions-step", help="Optional live get_equity_positions step ID or JSON path.")
     p.add_argument("--earnings-step", help="Optional get_earnings_results step ID or JSON path (cached per symbol+date).")
+    p.add_argument("--financials-step", help="Optional get_financials step ID or JSON path (cached per symbol+date).")
     p.add_argument("--ratings-step", help="Optional get_equity_analyst_ratings step ID or JSON path (cached per symbol+date).")
     p.add_argument("--meta-json", help="Optional JSON file path or inline JSON with events, surge_context, option_id_meta, prev_day_bar, etc.")
     p.add_argument("--peers", default="", help="Comma-separated peer ticker symbols (e.g. AMD,AVGO,TSM).")
@@ -709,6 +711,17 @@ def run_fast_pipeline(argv: list[str] | None = None) -> int:
     else:
         earnings_results = cached_static.get("earnings_results") or []
 
+    if args.financials_step:
+        financials_rows = extract_symbol_financials(load_step_or_inline(args.financials_step, steps_dir), sym)
+        if financials_rows:
+            cache_updates["financials"] = financials_rows
+    elif "financials" in meta:
+        financials_rows = extract_symbol_financials(meta["financials"], sym)
+        if financials_rows:
+            cache_updates["financials"] = financials_rows
+    else:
+        financials_rows = cached_static.get("financials") or []
+
     if args.ratings_step:
         analyst_ratings = extract_analyst_ratings(load_step_or_inline(args.ratings_step, steps_dir), sym)
         if analyst_ratings:
@@ -806,6 +819,8 @@ def run_fast_pipeline(argv: list[str] | None = None) -> int:
         "inside_ask": _to_f(sym_q.get("ask_price")),
         "inside_quote_time": str(sym_q.get("bid_time") or sym_q.get("ask_time") or ""),
         "earnings_results": earnings_results,
+        "financials": financials_rows,
+        "health_context": meta.get("health_context") or {},
         "fundamentals": sym_fund,
         "macro_quotes": {k: {"cur": v["cur"], "pct": v["pct"]} for k, v in qmap.items()},
         "vix": vix_live,
@@ -815,9 +830,11 @@ def run_fast_pipeline(argv: list[str] | None = None) -> int:
         "macro_next_event": args.macro_next_event or meta.get("macro_next_event", ""),
         "weather_tag": weather_tag,
         "macro_gate_note": macro_note,
-        "macro_events": meta.get("macro_events") or [],
+        "macro_events": meta.get("macro_events") or meta.get("events") or [],
         "micro_events": meta.get("micro_events") or [],
-        "corporate_events": meta.get("corporate_events") or [],
+        "corporate_events": meta.get("corporate_events") or [
+            f"{e.get('date', '')}: {e.get('title', '')}" for e in (meta.get("events") or []) if isinstance(e, dict)
+        ],
         "options_flow": options_flow,
         "option_horizons": option_horizons,
         "spy_daily": spy_daily_series,

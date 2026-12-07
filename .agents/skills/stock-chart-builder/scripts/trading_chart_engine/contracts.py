@@ -361,6 +361,24 @@ class SymbolStaticCacheProtocol(Protocol):
         ...
 
 
+class BusinessHealthXRayProtocol(Protocol):
+    """Computes live Valuation Strip (EPS, P/E, PEG, P/S, EV/Sales), 3-Color Business Engine Tag, and 4-Line Profit-vs-Debt Tug-of-War."""
+
+    def evaluate(
+        self,
+        *,
+        symbol: str,
+        spot: float,
+        fundamentals: dict[str, Any] | None = None,
+        financials: list[dict[str, Any]] | None = None,
+        earnings_results: list[dict[str, Any]] | None = None,
+        health_context: dict[str, Any] | None = None,
+        macro_note: str = "",
+        is_market: bool = False,
+    ) -> dict[str, Any]:
+        ...
+
+
 class TradingChartCoordinatorProtocol(Protocol):
     """MVVMC Router orchestrating data ingestion, 70-pattern scan, validation, and rendering."""
 
