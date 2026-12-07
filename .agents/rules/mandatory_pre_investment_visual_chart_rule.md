@@ -1,67 +1,58 @@
 ---
 trigger: model_decision
 description: >-
-  Mandatory 9-Layer Stock + 5-Layer Broad Market Chart Creation, Master Visual
-  Clarity, & 4-Gate Validation Standard for interactive HTML/Canvas <agent-embed>
-  charts. Load via stock-chart-builder skill whenever creating, updating, or
-  auditing any chart.
+  Master Code-First Chart Rule (Single Source of Truth) for interactive 9-Layer
+  Stock/ETF charts and 5-Layer Broad Market charts (SPY/QQQ). Python engine
+  trading_chart_engine owns UI, 70-Pattern detection, 12-Factor validation, L2
+  scoring, Pill-Hover, and 4-Gate verification; this rule governs live Robinhood
+  MCP ingestion, HQ-country geopolitics, Business Health X-Ray, and 30-second
+  human clarity.
 ---
 
-# 📊 MANDATORY FULL CHART CREATION STANDARD (`TODAY / 1M / 3M / 6M` CLEAN 4-ROW COCKPIT)
+# 📊 MASTER CODE-FIRST CHART RULE (SINGLE SOURCE OF TRUTH)
 
-> [!IMPORTANT]
-> **Modular Task Routing (Under `24 KB` Limit):** Whenever creating, updating, or auditing any chart (`"[TICKER] chart"`, `"market chart"`, `"balance sheet chart"`), activate the **[stock-chart-builder](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/SKILL.md)** skill and load its full detailed specifications:
-> * [stock_9layer_spec.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/references/stock_9layer_spec.md)
-> * [market_5layer_spec.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/references/market_5layer_spec.md)
-> * [validate_chart_contract.py](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/scripts/validate_chart_contract.py)
-
----
-
-## 🛑 1. Core Prohibitions (Non-Negotiable Across Every Chart)
-* **NEVER** reuse residual text, slider bounds, narrative copy, or prices from a prior stock template (e.g., `[FOREIGN_TICKER]` inside `[TARGET_TICKER]`). Every variable, label, pill dictionary, preset, and card must originate 100% from the target ticker's fresh live bundle.
-* **NEVER** strip any of the **4 Clean Timeframe Tabs** (`TODAY (5m)`, `1M (~22d)`, `3M (~63d)`, `6M (126d)`) or **3 View Tabs** (`Chart`, `Simple 4-Step Graph`, `4-Step Explanation`).
-* **NEVER** let the **Purple Dashed Target Line (`★ $XX.XX`)** vanish on zoomed intraday tabs (pin at top/bottom edge with `▲/▼` badge when out of range).
-* **NEVER** invent OHLC bars, VWAPs, or options IV; ingest live Robinhood MCP + 3 orthogonal web searches in the current turn.
-* **NEVER** embed with `file=...`, `height=...`, or `title=...` — ALWAYS use `<agent-embed src="file:///..."></agent-embed>` plus clickable markdown link, writing updates to a fresh anti-cache filename (`*_v2.html`).
-* **NEVER** conflate a prior-day session low with a live L2 Bid Floor (label prior lows accurately and quote live L2 Bid/Ask depth transparently).
+## 🛑 1. Architecture Contract (Zero Copy-Paste — Code IS the Spec)
+* **Executable Single Source of Truth:** All chart UI (**Clean 4-Row Cockpit**: Rows 1–4, zero Row 0 bloat, `TODAY (5m) / 1M / 3M / 6M`, View A/B/C, Direct Pill-Hover, Always-On Purple Target `★`), **70-Pattern Engine** (`chart_patterns.py` + `candle_patterns.py`), **12-Factor Market Validation** (`market_validation.py`), **6-Factor L2 Bid Floor Scoring** (`support_levels.py`), **7-Pillar Market Drop Risk %** (`market_drop_risk.py`), **12M Open Gaps** (`open_gap_scanner.py`), and **4-Gate Verification** (`validate_chart_contract.py` + macOS `jsc`) are enforced directly in Python via **[render_chart_from_steps.py](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/scripts/render_chart_from_steps.py) `--verify`**.
+* **Non-Negotiable Prohibitions:**
+  * NEVER reuse text, prices, bars, or labels from any prior ticker (`mandatory_zero_data_leak_and_privacy_isolation_rule.md`).
+  * NEVER invent OHLC bars, L2 shares, options IV, or buyer headcount (L2 shows aggregate resting shares & `$` depth only; show `0B/0A Market Closed` transparently when markets are closed).
+  * NEVER embed with `file=`, `height=`, or `title=` — ALWAYS use `<agent-embed src="file:///..."></agent-embed>` + clickable file link, writing revisions to a fresh anti-cache filename (`*_v2.html`).
 
 ---
 
-## 🧩 2. Required Clean 4-Row Cockpit Architecture & 9-Layer / 5-Layer Parity
-
-1. **MVVMC Plan First (Rules 3 & 4):** Write a `<ticker>_chart_plan.md` artifact before HTML generation.
-2. **Streamlined 4-Row Widget UI (Zero `:root` CSS overrides, Zero raw backticks inside HTML/JS, allowlisted `gstatic` Tailwind CDN, Light/Dark adaptive canvas):**
-   * **Separation of Concerns (Zero Row 0 Bloat):** Bloated top banners (Row 0 Red Alert/Cash-Vault, Row 1B Market Value banner, and Row 2B Target Slider & Presets) are **EXCLUDED from the chart UI** to prevent clutter and template leaks. Full macro weather, inflation trinity, calendar tables, and valuation writeups live in the companion text report.
-   * **Row 1 (Header Bar):** `[TICKER]`, 4 Timeframe Switchers (`TODAY (5m)`, `1M`, `3M`, `6M`), Live Tape Price/Change, RVOL & R:R badges, 3 View Tabs (`Chart`, `Simple 4-Step Graph`, `4-Step Explanation`) + `🌓` theme toggle.
-   * **Row 2 (`#ctrlStrip` & `#coachStrip`):** Contextual overlay checkboxes (`Gold Neckline`, `R:R Box`, `TV Rays & Channels`, `70-Pattern Overlay`, `L2 Bid Floor & Counts`, `20/50/200-SMA`, `VWAP`, `⚠️ Gaps & Events`) + compact **4-Pillar Big Formula**, **Entry Score (`3/3`) & R:R Gate**, **Business Engine Tag** (`🟢 Cash Fortress` / `🟡 Debt Fighting Profit — Long-Term Caution` / `🔴 Burn or Dilution Trap`), **🔮 Catalyst Predictor** (Micro+Macro If/Then, Live Options Telemetry, 12M Gaps badge), **Live L2 Counts**, and Synchronized Coach Strip.
-   * **Row 3 (`#viewA`, `#viewB`, `#viewC`):** View A candlestick canvas (Live Robinhood L2 Bid Floors `S1/S2/S3` + Floor-Anchor Scaling on `TODAY`, Canvas Vertical Calendar Event Markers, 12M Unfilled Open Gaps bands, Live Options Expected Move Cone, Always-On / Edge-Pinned `▲/▼ ★ TARGET`, VWAP, Direct Pill-Hover Guidance Engine), View B 4-Step Graph (`1->4`), View C `2x2` Explanation Cards + 12-Factor Market Validation + Layer 7 Corporate Events + Layer 8 Risk Ticket + Layer 9 3–5 Peer Matrix + `🧸 Kid-Level Summary`.
-   * **Row 4:** Masked Account `••••3782` Footer Strip + Live L2 Summary + S1/S2/S3 + Wall St Market Value.
-3. **Clean-Cockpit L2 Order Flow Parity:** Show Bid/Ask shares, `$M` depth, level counts, and `±15%` ratio across `#l2CountStrip`, View A Top-Left HUD & Right-Axis Pills (ALL 4 TFs), View B, View C L2 Card, and Row 4 Footer — noting transparently when closed/overnight L2 books show `0B/0A` levels.
-4. **9 Individual Stock Layers (`stock_9layer_spec.md`):** `(1)` Market Weather First, `(2)` Live News, HQ-Country/Regional Geopolitical Impact (`🟢 Tailwind / 🟡 Volatility / 🔴 Headwind` even when ticker isn't named) & 3-Link Ecosystem, `(3)` Company Health X-Ray (`EPS`, `P/E`, `PEG`, `P/S`, `EV/Sales` when debt-heavy, 4-Line **Profit vs. Debt Tug-of-War** — Demand, Op Profit vs. Interest Coverage, CapEx/D&A Drag, Net Income & Dilution — plus Wall St Market Value), `(4)` 4-TF Technicals (`TODAY / 1M / 3M / 6M`) & `12M` Gaps (`252d` `200-SMA`), `(5)` Live L2 Order Flow & Options Odds, `(6)` Account `••••3782` Reality, `(7)` Corporate Events & Catalyst Calendar, `(8)` Risk Management & Trade Validation (`Entry/Stop/T1–T3/R:R/Size/MaxLoss/Invalidation`), `(9)` Sector & 3–5 Competitor Matrix.
-5. **5 Broad Market Macro Layers for `SPY`/`QQQ` (`market_5layer_spec.md`):** `(1)` Breadth (`A/D`, `% > 50/200 SMA`, `52W H/L`, `RSP` vs `SPY`), `(2)` Liquidity & Credit (`2Y/10Y`, `HYG/JNK` vs `TLT`, Fed QE/QT, TGA/RRP), `(3)` Volatility/Sentiment (`VIX`, `VVIX`, Put/Call, Term Structure, Fear & Greed), `(4)` Global Confirmation (`DXY/UUP`, `GLD`, `USO`, `EFA`, `EEM`), `(5)` Leadership & Rotation (`VUG/VTV`, `IWM/SPY`, `XLK/SPY`, Defensive vs Cyclical).
-
----
-
-## 🎨 2B. Master Visual Clarity & Instant Human Understanding Standard
-A chart succeeds ONLY if **both a pro trader AND a total beginner understand the exact story in 30 seconds**:
-1. **5-Second Glance Hierarchy:** Candlesticks, current live price, key Support Floors (`S1/S2/S3`), key Resistance/Ask Wall (`R1/R2`), and Purple Target (`★`) must dominate visually; secondary overlays stay cleanly toggleable so candles are never buried.
-2. **Plain-English Dual-Label Law:** Every Wall Street term shown on hover or inside View C (`L2`, `RVOL`, `VWAP`, `P/S`, `P/E`, `PEG`, `Interest Coverage`, `R:R`) MUST pair its live number with a **1-line everyday translation** (e.g., `Interest Coverage 0.24x — Danger: operating profit covers only 24¢ per $1 of interest` vs. `10.3x — Safe fortress`).
-3. **3-Audience Progressive Views:**
-   * **View A (`Chart`):** Pro interactive cockpit — hover any right-axis price pill for an instant **Why It Matters + Exact Action** callout.
-   * **View B (`Simple 4-Step Graph`):** 10-second visual story (`1. Where Price Is -> 2. Safe Floor -> 3. Target Ceiling -> 4. Exact Move`) with zero jargon.
-   * **View C (`4-Step Explanation + Health X-Ray`):** Plain-English `2x2` cards, **Business Health X-Ray** (`EPS`, `P/E`, `PEG`, `P/S` + `EV/Sales` auto-fallback when `EPS` is negative, plus 4-Line **Profit vs. Debt Tug-of-War**: Demand, Op Profit vs. Interest Coverage, CapEx/D&A Drag, Net Income & Dilution), Risk Ticket, Peer Table, and `🧸 30-Second Kid Summary`.
-4. **Strict Color Semantics (Never Mix Meanings):**
-   * 🟢 **Green** = Support / Buyers / Healthy profit / Safe coverage
-   * 🔴 **Red** = Resistance / Sellers / Warning / Debt or dilution danger
-   * 🟣 **Purple** = Target (`★`) / Expected Move
-   * 🟡 **Gold / Amber** = Breakout Pivot / Neckline / Caution Watch
-5. **Zero-Overlap Multi-Width Readability:** Collision-avoided right-axis pills (`>= 12px`), `ZERO_TRUNCATE=PASS`, and zero label overlap across `680 / 920 / 1200 px`.
+## 📡 2. Mandatory Live Data Ingestion (100% Fresh Every Chart)
+1. **Robinhood MCP Live Pull (Zero Static Fallbacks):**
+   * `get_equity_quotes`: `[TICKER]`, `SPY`, `QQQ`, `IWM`, `XLK`, `XLP`, `XLV`, `XLU`, `XLE`, `TLT`, `SHY`, `SGOV`, `HYG`, `IAU`, plus `3–5` live sector peers (verify global leaders & US-listed foreign ADRs live via `search`).
+   * `get_index_quotes`: `VIX`, `SPX`, `NDX` (plus commodity IDs Brent `e316e480-6263-4c8c-8687-114fd4381b49` & Gold `aee755c2-b2b2-4a9b-984f-e66d383b9980` when needed).
+   * `get_equity_historicals`: `5minute/extended` (2-day intraday), `day` (`>= 15M` warm-up for `200-SMA` & `12M` gaps), `week` (`>= 2Y`), `month` (`>= 5Y`), plus `SPY` `day` (`>= 15M`).
+   * `get_equity_price_book` (live L2 Bid/Ask walls), `get_equity_fundamentals`, `get_financials` (quarterly `limit: 4`), `get_earnings_results`, `get_equity_analyst_ratings`, and optional `get_option_chains`/`get_option_quotes` (`0D–14M`) & `preview_scan`.
+   * Live Account `••••3782` (`868333782` masked): `get_portfolio`, `get_equity_positions`, `get_equity_orders` (`state_group: "open"`).
+2. **3 Orthogonal Live `search_web` Queries:**
+   * **(a) Macro & HQ-Country Geopolitics:** Next `72h/14d` economic calendar (`FOMC`, `CPI`, `PPI`, `NFP`, `10Y`, `CME FedWatch`, Brent oil) + **HQ-Country & Manufacturing-Region Geopolitical News** (e.g., Israel, Taiwan, South Korea, EU, Middle East, US tariffs — even when `[TICKER]` is not named in the headline, tagging impact as `🟢 Tailwind / 🟡 Volatility / 🔴 Headwind`).
+   * **(b) Breaking Wire News:** Unfiltered latest company catalysts, product/contract news, and `>= 1.5%` relative index divergence check.
+   * **(c) Adversarial & Solvency Sweep:** Latest 10-Q/10-K Operating Profit vs. Net Interest Expense (`Interest Coverage`), Total Debt vs. Cash, CapEx/Depreciation stacking, Share Dilution vs. Buybacks, and any regulatory/audit/legal probes.
 
 ---
 
-## ✅ 3. Mandatory Pre-Delivery Validation Gate (`render_chart_from_steps.py --verify`)
-Run the built-in 4-Gate `--verify` suite (or standalone [validate_chart_contract.py](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/scripts/validate_chart_contract.py)) on every generated HTML file before responding:
-```bash
-python3 "/Users/karthik/Desktop/AI Resume/.agents/skills/stock-chart-builder/scripts/validate_chart_contract.py" "<chart.html>" "<TICKER>" --peers "<PEER1,PEER2>"
-```
-Do **NOT** deliver any chart unless ALL **8/8** contract checks (zero foreign-ticker leaks, privacy mask, 4-TF buttons, 3 views, pill-hover + L2 floors, Kid Summary, bar arrays), `ZERO_TRUNCATE=PASS`, View B zero-overlap (`680/920/1200 px`), `R:R Box` visibility, and macOS `jsc` syntax validation exit `0`! Always pair `<agent-embed src="file:///..."></agent-embed>` with the companion 9-Layer summary, Split Fair Decision, Green/Red Bullets (`Live Price` beside `Wall St Market Value`), and 30s Kid Summary.
+## 🧱 3. Required 9 Stock Layers (or 5 Broad Market Layers) & 30-Second Master Clarity
+* **Individual Stock Charts (9 Layers in Chart + Companion Report):**
+  1. **Market Weather FIRST** (`XLK` vs `XLP` vs `TLT`/`SGOV`, `VIX`, Drop Risk %, `72h/14d` Calendar Gate).
+  2. **Live News, HQ-Country Geopolitics & 3-Link Ecosystem** (Suppliers -> Customers -> Competitors).
+  3. **Business Health X-Ray & Profit vs. Debt Tug-of-War:** Always report **`EPS`**, **`P/E`** & **`PEG`** (marked `N/A (Net Loss)` when `EPS < 0`), **`P/S`** (trailing & run-rate), **`EV / Sales`** (mandatory when debt is material), **Wall St Market Value (`Cap / Shares`, diluted if `> 3%`)**, **3-Color Engine Tag** (`🟢 Cash Fortress` / `🟡 Debt Fighting Profit — Long-Term Caution` / `🔴 Burn or Dilution Trap`), and **4-Line Tug-of-War** (`Demand/Backlog` · `Op Profit vs. Interest Coverage` · `CapEx/D&A Stacking` · `Net Income, FCF & Dilution vs. Buybacks`).
+  4. **4-TF Technicals & 12M Map** (`TODAY / 1M / 3M / 6M`, `20/50/200-SMA`, `12M` Open Gaps, 4 Structural Zones `Floor -> Pivot -> Vacuum -> Neckline`).
+  5. **Live L2 Order Flow, 70-Patterns & Options Odds** (transparent `0B/0A` when closed; 5-day live RVOL table via `mandatory_5day_rvol_footprint_and_green_points_rule.md`).
+  6. **Account `••••3782` Reality** (shares, avg cost, open orders, Split Fair Decision `Existing Shares` vs. `New Cash`).
+  7. **Corporate Events & Catalyst Calendar** (earnings, regulatory hearings, offerings, lockups).
+  8. **Risk Ticket & Trade Validation** (Entry or `$0.00` Freeze, Stop, `T1–T3`, `R:R >= 2:1`, `1%` sizing).
+  9. **Live Sector & `3–5` Competitor Matrix** (discovered live, including US-listed foreign ADRs).
+* **Broad Market Charts (`SPY` / `QQQ` — `--is-market`):** Follow [market_5layer_spec.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/references/market_5layer_spec.md) for all 5 macro layers (Breadth, Liquidity/Credit, Volatility/Sentiment, Global Confirmation, Leadership/Rotation).
+* **Master 30-Second Human Clarity Law:** Pair every metric (`L2`, `RVOL`, `VWAP`, `P/S`, `P/E`, `PEG`, `Interest Coverage`, `R:R`) with a 1-line plain-English translation; keep strict color language (🟢 Support/Safe · 🔴 Resistance/Danger · 🟣 Target `★` · 🟡 Pivot/Caution); close with `🟢/🔴` bullets (`Live Price` beside `Wall St Market Value`), `🧸 30-Second Kid Summary`, and the 1-Line Quick Chart Links Bar.
+
+---
+
+## ✅ 4. Mandatory 4-Gate Pre-Delivery Proof
+Never deliver a chart unless `render_chart_from_steps.py --verify` exits `0`:
+1. **Gate 1:** `8/8` Contract & `0` foreign-ticker/privacy leaks (`validate_chart_contract.py`)
+2. **Gate 2:** `ZERO_TRUNCATE=PASS`
+3. **Gate 3:** View B `0`-overlap across `680 / 920 / 1200 px` (macOS `jsc`)
+4. **Gate 4:** `R:R Box` visibility proof + macOS `jsc` syntax check `exit 0`
