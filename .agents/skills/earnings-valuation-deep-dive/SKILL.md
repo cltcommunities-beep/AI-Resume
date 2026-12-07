@@ -20,7 +20,8 @@ Use this skill whenever the user asks for a full fundamental deep-dive, earnings
   * [mandatory_6_column_institutional_earnings_benchmark_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_6_column_institutional_earnings_benchmark_rule.md)
   * [post_earnings_dip_discipline_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/post_earnings_dip_discipline_rule.md)
 
-## Module 2: Dual Solvency Tables, Cash Fortress & Anti-CapEx Reversal
+## Module 2: Valuation Strip, Profit-vs-Debt Tug-of-War & Dual Solvency Tables
+* **Valuation & Engine Health Strip (Mandatory on Every Valuation/Fundamental Audit):** Always display **`EPS`** (latest quarter & trailing), **`P/E`** & **`PEG`** (marked `N/A (Net Loss)` whenever `EPS < 0`), **`P/S`** (trailing 12M & latest-quarter run-rate), and **`EV / Sales`** (mandatory whenever debt is material so debt is never hidden), paired with the **3-Color Business Engine Tag** (`🟢 Cash Fortress` / `🟡 Debt Fighting Profit — Long-Term Caution` / `🔴 Burn or Dilution Trap`) and **4-Line Profit vs. Debt Tug-of-War** (`Demand/Backlog` · `Operating Profit vs. Net Interest = Interest Coverage` · `CapEx/Depreciation Stacking Drag` · `Final Net Income, FCF & Dilution vs. Buybacks`).
 * Render **BOTH** the Compact `5-Column` Executive Solvency Summary Table AND the Full `17-Column` Solvency Audit Table (`Cap / Shares`, Diluted Fair Value, Cash, Debt, CapEx, Pre-Paid RPO, FCF, Dual Future Net Surplus, Share Dilution vs. Buybacks).
 * Run the **5-Filter CapEx Reversal Screen** (`>50%` pre-paid CapEx, `CFO > CapEx`, Net Debt/EBITDA `< 2.0x`, asset-light software moat, `<= 30%` customer cap).
 * Linked Rules:
