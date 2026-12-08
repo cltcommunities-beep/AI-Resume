@@ -1,0 +1,16 @@
+{
+  "name": "morning_market_briefing",
+  "description": "Parallel daily SPY morning briefing pipeline: Macro Weather & Calendar + Account ••••3782 Risk Audit + Top Holdings Breaking News.",
+  "entry": "main.py",
+  "args": {
+    "type": "object",
+    "properties": {
+      "focus_tickers": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Optional priority tickers to check alongside live portfolio holdings."
+      }
+    },
+    "additionalProperties": false
+  }
+}

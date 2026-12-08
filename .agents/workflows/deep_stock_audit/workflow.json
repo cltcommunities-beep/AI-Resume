@@ -1,0 +1,16 @@
+{
+  "name": "deep_stock_audit",
+  "description": "Parallel 3-angle deep-dive audit for a single ticker: News/Crisis + SEC 10-Q Solvency (Business Health X-Ray) + Live Tape/L2 Technicals.",
+  "entry": "main.py",
+  "args": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "description": "Target stock ticker symbol (e.g. AAPL, MSFT, TSM)."
+      }
+    },
+    "required": ["symbol"],
+    "additionalProperties": false
+  }
+}

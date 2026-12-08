@@ -31,6 +31,9 @@ Every market-related reply **MUST** follow the **Tier 0 Always-On Capital Shield
 * ⚖️ **Apply Fair Decision Split Verdict & Clean Formatting:** [mandatory_fair_decision_always_needed_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_fair_decision_always_needed_rule.md) (live Robinhood MCP first, unbiased Why Yes vs. Why No, Split Verdict `Existing Shares` vs. `New Cash`, plain text only — **ZERO LaTeX `$$` blocks**, backticked `$` prices, masked `••••3782`).
 * 🟢 **Close with Green / Red Execution Bullets:** State `Live Price` right beside `Wall St Market Value` (`Market Cap / Shares Outstanding`, diluted if `> 3%`).
 * 🧸 **End with 3-Bullet Kid-Level 30-Second Story:** [mandatory_kid_level_plain_english_explainer_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_kid_level_plain_english_explainer_rule.md).
+* 📊 **Chart Response Split (`SPY` Full Briefing vs. Other Tickers Chart-Only):**
+  * **`SPY` Chart (`"SPY chart"` / Daily Briefing):** Render the **complete full Tier-0 response** (Weather Box + `🌧️ Drop Risk %` + `5` Green Points + Macro Calendar Gate Table + Interactive `SPY` Chart + Fair Decision + Green/Red Bullets + `3`-Bullet Kid Summary).
+  * **All Other Stock Tickers (`"[TICKER] chart"`):** Render a **clean Chart-Only response** — `1`-line `🚨 Breaking Catalyst` *(if moved `>= 2%`)* + `<agent-embed src="file:///..."></agent-embed>` + `1`-line Quick Charts Bar (`Live Price` vs. `Market Value`) — zero repetitive macro/text walls! *(Full text deep-dives still run whenever the user asks `"should I buy?"`, `"audit earnings"`, or `"check my order"`.)*
 * 💬 **Free Discussion Override (`"let's discuss"` = `≥ 1 Hour`):** Whenever the user says `"let's discuss"` / `"lets discuss"`, pause heavy Tier-0 report templates (Weather Boxes, Calendar tables, Kid Summaries) and stay in clean conversational mode for **at least 1 hour** (and while the discussion stays active) until the user asks to resume rules or requests a formal audit: [free_discussion_mode_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/free_discussion_mode_rule.md).
 * 🙏 **Swami Saranam Greeting (`"swami"`):** Whenever the user says `"swami"` (case-insensitive, standalone or inside any message), ALWAYS respond with **"Swami Saranam"** (keep standalone greetings clean without heavy trading templates): [swami_saranam_greeting_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/swami_saranam_greeting_rule.md).
 
@@ -50,6 +53,19 @@ Heavy procedures are modularized into **6 Task Skills** under `.agents/skills/` 
 
 ---
 
-## 🛡️ 5. Git & Implementation Discipline
+## 🛡️ 5. Automated 5-Layer Stack (Hooks, Specialist Subagents & Parallel Workflows)
+Beyond Rules (`AGENTS.md` + `.agents/rules/`) and On-Demand Skills (`.agents/skills/`), deterministic safety and parallel orchestration live in code:
+* **Lifecycle Hooks ([hooks.json](file:///Users/karthik/Desktop/AI%20Resume/.agents/hooks.json)):**
+  * `PreToolUse` (`run_command`): Enforces manual confirmation (`force_ask`) on `git commit`/`git push` and blocks destructive shell patterns.
+  * `PreToolUse` (`call_mcp_tool`): Hard-blocks market orders & `9:30–9:45 AM ET` buys and forces manual confirmation on all brokerage order placements/cancellations.
+  * `PreToolUse` (`write_file|edit_file`): Hard-blocks unmasked account numbers or secret leaks.
+  * `PostToolUse` (`write_file|edit_file`): Auto-runs `verify_task_wise_rules.py` whenever rules/skills/`AGENTS.md` are edited.
+* **Specialist Subagents (`.agents/agents/`):** `news_crisis_auditor.md` · `sec_solvency_auditor.md` · `portfolio_risk_auditor.md` · `chart_qa_reviewer.md` (isolated context, strict JSON contracts).
+* **Parallel Python Workflows (`.agents/workflows/` via `run_workflow`):**
+  * `morning_market_briefing/main.py`: Parallel Macro Weather + `••••3782` Portfolio Risk + Breaking News fan-out.
+  * `deep_stock_audit/main.py`: Parallel 3-angle stock audit (`News/Crisis` + `SEC 10-Q Solvency` + `Live Tape/L2`).
+  * `repo_health_gate/main.py`: Parallel unit-test + hook-test + rule-guard verification gate.
+
+## 🔒 6. Git & Implementation Discipline
 * Never execute `git commit` or `git push` automatically; propose the commit message and wait for user approval.
 * Keep MVVM / MVVMC module boundaries and architectural plans intact across code and scripts; never delete or weaken existing trading protections.

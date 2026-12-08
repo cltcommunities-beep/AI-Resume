@@ -45,8 +45,9 @@ description: >-
   7. **Corporate Events & Catalyst Calendar** (earnings, regulatory hearings, offerings, lockups).
   8. **Risk Ticket & Trade Validation** (Entry or `$0.00` Freeze, Stop, `T1–T3`, `R:R >= 2:1`, `1%` sizing).
   9. **Live Sector & `3–5` Competitor Matrix** (discovered live, including US-listed foreign ADRs).
-* **Broad Market Charts (`SPY` / `QQQ` — `--is-market`):** Follow [market_5layer_spec.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/references/market_5layer_spec.md) for all 5 macro layers (Breadth, Liquidity/Credit, Volatility/Sentiment, Global Confirmation, Leadership/Rotation).
-* **Master 30-Second Human Clarity Law:** Pair every metric (`L2`, `RVOL`, `VWAP`, `P/S`, `P/E`, `PEG`, `Interest Coverage`, `R:R`) with a 1-line plain-English translation; keep strict color language (🟢 Support/Safe · 🔴 Resistance/Danger · 🟣 Target `★` · 🟡 Pivot/Caution); close with `🟢/🔴` bullets (`Live Price` beside `Wall St Market Value`), `🧸 30-Second Kid Summary`, and the 1-Line Quick Chart Links Bar.
+* **Broad Market Charts (`SPY` / `QQQ` — `--is-market`):** Follow [market_5layer_spec.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/skills/stock-chart-builder/references/market_5layer_spec.md) for all 5 macro layers (Breadth, Liquidity/Credit, Volatility/Sentiment, Global Confirmation, Leadership/Rotation) and deliver the **Complete Daily Full Briefing** on `SPY` charts.
+* **Chart-Only Output for Non-`SPY` Stock Charts:** When the user asks only for `"[TICKER] chart"`, deliver a **clean Chart-Only response** (`1`-line Breaking Catalyst if `>= 2%` move + `<agent-embed>` + `1`-line Quick Bar) since the chart itself already carries Row 1 Live Price/Market Value, Row 2 Compact Business Engine + Drop Risk + `S1/S2/R1` + `⚙️ More Details ▾`, View A clean overlays with live `S1/S2/S3/R1/R2` L2 counts, View B Support & Hold cards, and View C Health X-Ray & Kid Summary.
+* **Master 30-Second Human Clarity Law:** Pair every metric (`L2`, `RVOL`, `VWAP`, `P/S`, `P/E`, `PEG`, `Interest Coverage`, `R:R`) with a 1-line plain-English translation; keep strict color language (🟢 Support/Safe · 🔴 Resistance/Danger · 🟣 Target `★` · 🟡 Pivot/Caution).
 
 ---
 

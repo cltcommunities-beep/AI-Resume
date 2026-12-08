@@ -1,0 +1,62 @@
+{
+  "git-and-shell-safety": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/pre_git_and_shell_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "broker-order-safety": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/pre_order_safety_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "privacy-and-secret-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/pre_privacy_leak_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "auto-rule-validator": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/post_edit_auto_validator.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

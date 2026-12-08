@@ -13,6 +13,7 @@ Checks:
 from __future__ import annotations
 
 import glob
+import json
 import os
 import re
 import sys
@@ -20,8 +21,12 @@ import sys
 
 REPO_ROOT = "/Users/karthik/Desktop/AI Resume"
 AGENTS_MD = os.path.join(REPO_ROOT, "AGENTS.md")
-RULES_DIR = os.path.join(REPO_ROOT, ".agents", "rules")
-SKILLS_DIR = os.path.join(REPO_ROOT, ".agents", "skills")
+AGENTS_ROOT = os.path.join(REPO_ROOT, ".agents")
+RULES_DIR = os.path.join(AGENTS_ROOT, "rules")
+SKILLS_DIR = os.path.join(AGENTS_ROOT, "skills")
+SUBAGENTS_DIR = os.path.join(AGENTS_ROOT, "agents")
+WORKFLOWS_DIR = os.path.join(AGENTS_ROOT, "workflows")
+HOOKS_JSON = os.path.join(AGENTS_ROOT, "hooks.json")
 
 MAX_FILE_BYTES = 24_000
 MAX_ALWAYS_ON_TOKENS = 16_000
@@ -219,9 +224,10 @@ def main() -> int:
     if uncovered:
         failures.append(f"Rules not routed to Tier 0 or Tasks 1-6 ({len(uncovered)}): {uncovered}")
 
-    # Gate 6: Universal Static-Data Guard across ALL rules + ALL skill markdown files
+    # Gate 6: Universal Static-Data Guard across ALL rules + ALL skill & subagent markdown files
     static_violations: list[str] = []
     skill_md_files = sorted(glob.glob(os.path.join(SKILLS_DIR, "**", "*.md"), recursive=True))
+    subagent_md_files = sorted(glob.glob(os.path.join(SUBAGENTS_DIR, "*.md"))) if os.path.isdir(SUBAGENTS_DIR) else []
     with open(AGENTS_MD, "r", encoding="utf-8") as f:
         static_violations.extend(check_static_data("AGENTS.md", f.read()))
     for path in rule_files:
@@ -232,10 +238,45 @@ def main() -> int:
         rel = os.path.relpath(path, SKILLS_DIR)
         with open(path, "r", encoding="utf-8") as f:
             static_violations.extend(check_static_data(f"skills/{rel}", f.read()))
+    for path in subagent_md_files:
+        rel = os.path.basename(path)
+        with open(path, "r", encoding="utf-8") as f:
+            static_violations.extend(check_static_data(f"agents/{rel}", f.read()))
     if static_violations:
         failures.extend(f"Static data violation — {v}" for v in static_violations)
 
-    total_guarded = len(rule_files) + len(skill_md_files) + 1
+    # Gate 7: 5-Layer Integrity Guard (Hooks + Specialist Subagents + Parallel Workflows)
+    hooks_count = 0
+    if os.path.exists(HOOKS_JSON):
+        try:
+            hcfg = json.loads(open(HOOKS_JSON, "r", encoding="utf-8").read())
+            hooks_count = len(hcfg)
+            for hname, hspec in hcfg.items():
+                for ev in ("PreToolUse", "PostToolUse", "SessionStart", "PreInvocation", "PostInvocation", "Stop"):
+                    for grp in hspec.get(ev, []):
+                        handlers = grp.get("hooks", [grp]) if isinstance(grp, dict) else []
+                        for h in handlers:
+                            cmd = str(h.get("command", ""))
+                            py_arg = next((p for p in cmd.split() if p.endswith(".py")), "")
+                            if py_arg and not os.path.exists(os.path.join(AGENTS_ROOT, py_arg)):
+                                failures.append(f"Broken hook script in hooks.json ({hname}): {py_arg}")
+        except Exception as exc:
+            failures.append(f"Invalid .agents/hooks.json: {exc}")
+
+    workflow_count = 0
+    if os.path.isdir(WORKFLOWS_DIR):
+        for wf_json in sorted(glob.glob(os.path.join(WORKFLOWS_DIR, "*", "workflow.json"))):
+            wf_dir = os.path.dirname(wf_json)
+            try:
+                wcfg = json.loads(open(wf_json, "r", encoding="utf-8").read())
+                entry = str(wcfg.get("entry", "main.py"))
+                if not os.path.exists(os.path.join(wf_dir, entry)):
+                    failures.append(f"Missing workflow entry script: {wf_dir}/{entry}")
+                workflow_count += 1
+            except Exception as exc:
+                failures.append(f"Invalid workflow.json ({wf_json}): {exc}")
+
+    total_guarded = len(rule_files) + len(skill_md_files) + len(subagent_md_files) + 1
     print("=== TASK-WISE RULES & SKILLS VERIFICATION GATE ===")
     print(f"  AGENTS.md size          : {agents_bytes:,} B (~{agents_bytes // 4:,} tok) [cap {MAX_FILE_BYTES:,} B]")
     print(f"  always_on rules ({len(always_on_files)})    : {always_on_bytes:,} B (~{always_on_bytes // 4:,} tok)")
@@ -247,6 +288,9 @@ def main() -> int:
     print(f"  Missing frontmatter     : {len(missing_fm)}")
     print(f"  Empty descriptions      : {len(empty_desc)}")
     print(f"  Task skills verified    : {len(EXPECTED_SKILLS)}")
+    print(f"  Lifecycle hooks verified: {hooks_count} (.agents/hooks.json)")
+    print(f"  Specialist subagents    : {len(subagent_md_files)} (.agents/agents/)")
+    print(f"  Parallel workflows      : {workflow_count} (.agents/workflows/)")
     print(f"  Static-data guard ({total_guarded} files): {len(static_violations)} violations")
 
     if failures:

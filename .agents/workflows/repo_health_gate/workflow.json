@@ -1,0 +1,16 @@
+{
+  "name": "repo_health_gate",
+  "description": "Runs chart engine unit tests, lifecycle hook unit tests, and the 90-file task-wise rule/static-data guard in parallel.",
+  "entry": "main.py",
+  "args": {
+    "type": "object",
+    "properties": {
+      "verbose": {
+        "type": "boolean",
+        "description": "Print full command output on pass as well as failure.",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

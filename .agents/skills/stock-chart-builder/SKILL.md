@@ -32,9 +32,11 @@ Follow this lean 5-step execution pipeline whenever generating or updating any c
      --out "<artifactDir>/<ticker>_live_chart.html" --quotes-step "<ID>" --index-step "<ID>" \
      --l2-step "<ID>" --fund-step "<ID>" --bars-5m-step "<ID>" \
      [--bars-d-step "<ID>" --bars-w-step "<ID>" --bars-m-step "<ID>" --spy-d-step "<ID>"] \
-     [--earnings-step "<ID>" --ratings-step "<ID>" --portfolio-step "<ID>" --positions-step "<ID>" --meta-json "<meta.json>"] \
+     [--earnings-step "<ID>" --financials-step "<ID>" --ratings-step "<ID>" --portfolio-step "<ID>" --positions-step "<ID>" --meta-json "<meta.json>"] \
      [--is-market] --peers "<PEER1,PEER2>" --default-tf TODAY --verify
    ```
    *(Same-day static histories cache cleanly per symbol+date via `SymbolIsolatedStaticCache`; live quotes, L2, 5m bars, VIX, and Account `••••3782` balances are NEVER cached.)*
-4. **Embed Cleanly:** Output `<agent-embed src="file:///..."></agent-embed>` ONLY (zero `file=`, `height=`, or `title=` attributes) + clickable file link + companion executive report (Weather Light, Macro Calendar Gate, Business Health X-Ray & Profit-vs-Debt Tug-of-War, 1-Week RVOL, Split Fair Decision, Green/Red Bullets, `🧸 30s Kid Summary`).
+4. **Embed Cleanly (2-Speed Output Contract):**
+   * **Broad Market (`SPY` Chart):** Output full Tier-0 Daily Briefing (Weather Box + `🌧️ Drop Risk %` + `5` Green Points + Macro Calendar Gate Table + `<agent-embed src="file:///..."></agent-embed>` + Fair Decision + Green/Red Bullets + `🧸 30s Kid Summary`).
+   * **All Other Stock Tickers (`[TICKER] chart`):** Output **Chart-Only** — `1`-line `🚨 Breaking Catalyst` *(if `>= 2%` move)* + `<agent-embed src="file:///..."></agent-embed>` + `1`-line Quick Chart Links Bar (`Live Price` vs. `Market Value`) with zero repetitive text walls. *(Never use `file=`, `height=`, or `title=` on `<agent-embed>`.)*
 5. **Append Quick Chart Links Bar:** Include the auto-generated `QUICK_BAR` (`JsonlChartIndexStore`) on the final line linking to `[📚 Full Chart Index](file:///...)`.
