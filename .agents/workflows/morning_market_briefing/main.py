@@ -15,8 +15,8 @@ tasks = [
         "Macro Weather & Calendar",
         f"""Fetch live US market macro weather right now:
 1. Pull live Robinhood MCP quotes for SPY, QQQ, XLK, XLP, TLT, SHY, SGOV, HYG, GLD, USO and live VIX via get_index_quotes.
-2. Run a live web search for today's 10Y Treasury yield, CME FedWatch odds, and the 72h / 14d US economic calendar (FOMC, CPI, PPI, NFP, Retail Sales).
-3. Return structured JSON summarizing Weather Light, Drop Risk %, active Bond/Fed regime, and next 3 macro events.""",
+2. Run live web searches for today's 10Y Treasury yield, BOTH Kalshi (Robinhood Prediction Markets) AND CME FedWatch meeting-by-meeting FOMC odds (next meeting + forward 2-3 meetings, checking agreement vs. divergence and priced-in baseline vs. surprise risk), and the 72h / 14d US economic calendar (FOMC, CPI, PPI, NFP, Retail Sales).
+3. Return structured JSON summarizing Weather Light, Drop Risk %, active Bond/Fed regime, Kalshi vs. CME FedWatch odds, and next 3 macro events.""",
         {
             "type": "object",
             "properties": {
@@ -25,10 +25,13 @@ tasks = [
                 "ten_year_yield": {"type": "string"},
                 "vix": {"type": "number"},
                 "xlp_minus_xlk_pct": {"type": "number"},
+                "kalshi_fomc_odds": {"type": "string"},
+                "cme_fedwatch_odds": {"type": "string"},
+                "rate_odds_agreement_or_divergence": {"type": "string"},
                 "next_events": {"type": "array", "items": {"type": "object"}},
                 "summary": {"type": "string"},
             },
-            "required": ["weather_light", "summary"],
+            "required": ["weather_light", "kalshi_fomc_odds", "cme_fedwatch_odds", "summary"],
         },
     ),
     (

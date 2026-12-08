@@ -28,7 +28,7 @@ description: >-
    * `get_equity_price_book` (live L2 Bid/Ask walls), `get_equity_fundamentals`, `get_financials` (quarterly `limit: 4`), `get_earnings_results`, `get_equity_analyst_ratings`, and optional `get_option_chains`/`get_option_quotes` (`0D–14M`) & `preview_scan`.
    * Live Account `••••3782` (`868333782` masked): `get_portfolio`, `get_equity_positions`, `get_equity_orders` (`state_group: "open"`).
 2. **3 Orthogonal Live `search_web` Queries:**
-   * **(a) Macro & HQ-Country Geopolitics:** Next `72h/14d` economic calendar (`FOMC`, `CPI`, `PPI`, `NFP`, `10Y`, `CME FedWatch`, Brent oil) + **HQ-Country & Manufacturing-Region Geopolitical News** (e.g., Israel, Taiwan, South Korea, EU, Middle East, US tariffs — even when `[TICKER]` is not named in the headline, tagging impact as `🟢 Tailwind / 🟡 Volatility / 🔴 Headwind`).
+   * **(a) Macro & HQ-Country Geopolitics:** Next `72h/14d` economic calendar (`FOMC`, `CPI`, `PPI`, `NFP`, `10Y`, **BOTH live Kalshi / Robinhood Prediction Markets AND CME FedWatch** across next + forward 2–3 FOMC meetings, Brent oil) + **HQ-Country & Manufacturing-Region Geopolitical News** (e.g., Israel, Taiwan, South Korea, EU, Middle East, US tariffs — even when `[TICKER]` is not named in the headline, tagging impact as `🟢 Tailwind / 🟡 Volatility / 🔴 Headwind`).
    * **(b) Breaking Wire News:** Unfiltered latest company catalysts, product/contract news, and `>= 1.5%` relative index divergence check.
    * **(c) Adversarial & Solvency Sweep:** Latest 10-Q/10-K Operating Profit vs. Net Interest Expense (`Interest Coverage`), Total Debt vs. Cash, CapEx/Depreciation stacking, Share Dilution vs. Buybacks, and any regulatory/audit/legal probes.
 

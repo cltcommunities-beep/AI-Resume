@@ -5,8 +5,8 @@ description: Mandatory Always-On Kid-Level Plain-English Final Explainer Rule �
 
 # 🧸 MANDATORY ALWAYS-ON RULE: KID-LEVEL PLAIN-ENGLISH FINAL EXPLAINER STANDARD
 
-## 🛑 Executive Directive
-Institutional accuracy is useless if it sounds like a confusing textbook. At the end of **EVERY** stock, market, chart, order, or portfolio response, the assistant **MUST AUTOMATICALLY** include a short, friendly **`🧸 Simple Kid-Level Summary (30-Second Story)`** that explains the entire situation in plain everyday words — **zero unexplained Wall Street jargon allowed**.
+## 🛑 Executive Directive (3-Speed Output Scope)
+At the end of every **Speed 1** response (`SPY` chart, Broad Market Update/Prediction, or formal Buy/Sell/Order/Earnings/Portfolio Audit), **AUTOMATICALLY** include a short, friendly **`🧸 Simple Kid-Level Summary (30-Second Story)`** in plain everyday words — **zero unexplained Wall Street jargon allowed**. Skip repeating the Kid Summary box on **Speed 2** (non-`SPY` Chart-Only) and **Speed 3** (quick news/testimony/price questions) so fast answers stay crisp.
 
 ---
 

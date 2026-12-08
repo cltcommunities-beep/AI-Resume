@@ -23,7 +23,7 @@ Bond prices and interest rates sit on a **seesaw**: **Rates UP ➔ Bond Prices D
 
 | Bond Vehicle | Maturity / Duration | Rate Hike Risk (+25 to +50 bps) | When to Use It |
 | :--- | :--- | :---: | :--- |
-| **`SGOV` / `SHV` / Cash Sweep** | `0–3 Months` (Near-Zero Duration) | 🟢 **Near Zero Seesaw Drop** | **DEFAULT Safe Shield** whenever Fed is hawkish or hiking (verify live CME FedWatch odds). |
+| **`SGOV` / `SHV` / Cash Sweep** | `0–3 Months` (Near-Zero Duration) | 🟢 **Near Zero Seesaw Drop** | **DEFAULT Safe Shield** whenever Fed is hawkish or hiking (verify BOTH live **Kalshi / Robinhood Prediction Markets** AND **CME FedWatch** odds across next + forward 2–3 meetings). |
 | **`SHY`** | `1–3 Years` (Low Duration) | 🟢 Mild (`~-0.5%` to `-1%`) | Early rate-pause stabilization. |
 | **`TLT`** | `20+ Years` (Extreme Duration) | 🔴 **Severe (`-5%` to `-10%+` drop!)** | **ONLY** during confirmed Flight-to-Safety recession panic OR confirmed **Fed Pivot** to rate cuts. Never park emergency cash in `TLT` ahead of a priced-in Fed hike! |
 

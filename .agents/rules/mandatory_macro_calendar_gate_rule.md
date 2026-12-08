@@ -5,8 +5,8 @@ description: Mandatory Macro Calendar Gate — before any stock analysis, order,
 
 # 🗓️ MANDATORY RULE: MACRO CALENDAR GATE (CHART-INTEGRATED)
 
-## 🛑 Executive Directive
-Whenever the assistant analyzes **ANY stock or ETF (`[TICKER]`)**, evaluates a buy/sell/hold, audits or stages an order, or builds an interactive chart (`<agent-embed>`), it MUST first check the **economic calendar** for the next **72 hours** and **14 days**. Stocks move on scheduled data and events, so no order level or price target may be given without knowing what releases next.
+## 🛑 Executive Directive (3-Speed Output Scope)
+Whenever the assistant runs a **Speed 1 response** (`SPY` chart, Broad Market Update/Prediction, or any formal Buy/Sell/Hold/Order/Earnings/Portfolio Audit) or builds an interactive chart (`<agent-embed>`), it MUST check the **economic calendar** for the next **72 hours** and **14 days** and render the Macro Calendar Gate Table (Speed 1) or chart pill/markers (Speed 2). On **Speed 3** quick news/status/price questions, mention only directly relevant upcoming dates cleanly without repeating the full Macro Calendar table.
 
 This rule **complements** (never replaces) [mandatory_inflation_trinity_and_valuation_multiple_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_inflation_trinity_and_valuation_multiple_rule.md) (PPI/CPI/Core PCE) and [mandatory_daily_macro_and_micro_event_headline_audit_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_daily_macro_and_micro_event_headline_audit_rule.md) (same-day Actual vs. Expected).
 
@@ -17,7 +17,10 @@ Run a live `search_web` for the **exact dates, times, and consensus** of upcomin
 
 `"US economic calendar this week next week [Current Month Year] jobs report FOMC CPI PCE GDP ISM retail sales consensus"`
 
-Pair it with Robinhood MCP `get_earnings_calendar` (ticker and direct peers) and the live `10Y` / `VIX` / `CME FedWatch` readings the other always-on rules already require.
+Pair it with Robinhood MCP `get_earnings_calendar` (ticker and direct peers), live `10Y` / `VIX`, and the **Dual Rate-Prediction Mandate (BOTH Kalshi / Robinhood Prediction Markets AND CME FedWatch)**:
+* **Always Check BOTH Sources Together (Never Single-Source):** Pull live meeting-by-meeting probabilities from **BOTH Kalshi (Robinhood Prediction Markets)** AND **CME FedWatch (Institutional Fed Funds Futures)** — covering **both the next FOMC meeting AND the forward 2–3 meetings**.
+* **Never Rely on Vague Summaries:** Verify exact hike / maintain / cut `%` odds per meeting (note that Robinhood MCP does not yet expose event contracts, so always verify Kalshi live via `search_web` or user screenshot alongside CME FedWatch).
+* **Priced-In Baseline vs. New Surprise Rule:** Markets move on **surprises vs. what BOTH Kalshi and CME already price in**. Explicitly state whether both sources agree or diverge, treat the consensus path as already priced into current equity levels, and define exact upside/downside triggers (e.g., fewer hikes / cooler print = relief bounce; more hikes / hotter print than both price in = deeper correction / Bear Market risk).
 
 ---
 

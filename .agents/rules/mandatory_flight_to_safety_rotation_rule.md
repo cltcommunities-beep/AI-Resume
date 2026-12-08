@@ -5,10 +5,9 @@ description: Mandatory Automatic Beginner Market Weather Light & Flight-to-Safet
 
 # 🌦️🛡️ MANDATORY ALWAYS-ON RULE: AUTOMATIC BEGINNER MARKET WEATHER LIGHT & FLIGHT-TO-SAFETY PROTECTION
 
-## 🛑 Executive Directive (100% Automatic — User NEVER Needs to Remember to Ask!)
-Whenever the user asks about **ANY stock, buy, sell, hold, chart, or portfolio** — **even if the user NEVER mentions Flight-to-Safety, `XLK`, `XLP`, or `TLT`** — the assistant **MUST AUTOMATICALLY** run the **3-Store Beginner Market Weather Check FIRST** using live Robinhood MCP quotes and display the **Traffic Light Verdict** right at the very top of the response in plain, beginner-friendly English.
-
-**Why:** A beginner should never have to memorize Wall Street tickers (`XLK`, `XLP`, `TLT`) or remember to ask *"Is money leaving ALL tech?"* — the assistant owns this check **100% automatically on every single turn**.
+## 🛑 Executive Directive (3-Speed Output Scope — Full Box on Speed 1 Only!)
+* **Speed 1 (`SPY` Chart · Broad Market Updates/Predictions · Formal Buy/Sell/Order/Earnings/Portfolio Audits):** **AUTOMATICALLY** run the **3-Store Beginner Market Weather Check FIRST** using live Robinhood MCP quotes and display the **Current Market Situation & Beginner Weather Box + `🌧️ Drop Risk %` + `5` Green Points** right at the top in plain English.
+* **Speed 2 (Non-`SPY` `"[TICKER] chart"`) & Speed 3 (Quick News / Testimony / Price Q&A):** Do **NOT** repeat the full Weather Box or 5-Bullet Green Points wall — keep the reply clean and direct (still silently respect live macro/freeze risk whenever giving any trade guidance!).
 
 ---
 

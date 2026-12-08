@@ -12,7 +12,7 @@ description: >-
 Execute these **4 Sequential Gates** before recommending or placing any buy, sell, or limit order on Account `••••3782` (`868333782`). **No confirmation = No trade (`$0.00` freeze).**
 
 ## Gate 1: Macro & Opening-Clock Veto
-* Verify Today's Weather Light, Core Calendar Gate (`72h` Tier 1 freeze), Weekly Catalysts, and Active Macro Pressure Gauges (`10Y >= 5.0%`, `VIX >= 25`, Brent Oil).
+* Verify Today's Weather Light, Core Calendar Gate (`72h` Tier 1 freeze), Weekly Catalysts, Active Macro Pressure Gauges (`10Y >= 5.0%`, `VIX >= 25`, Brent Oil), and **Dual Rate-Prediction Odds** (**BOTH live Kalshi / Robinhood Prediction Markets AND CME FedWatch** meeting-by-meeting across the next + forward 2–3 FOMC meetings, framing market risk around **new surprise vs. priced-in baseline**).
 * Enforce **`9:30–9:45 AM ET` Opening Ban** & **`10:30 AM ET` Cutoff** (`9:45–10:30 AM ET` confirmed setup window only).
 * Linked Rules:
   * [mandatory_pre_investment_market_audit_gate_rule.md](file:///Users/karthik/Desktop/AI%20Resume/.agents/rules/mandatory_pre_investment_market_audit_gate_rule.md)
